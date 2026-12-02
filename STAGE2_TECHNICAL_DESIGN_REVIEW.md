@@ -41,29 +41,31 @@ The system architecture and data-flow diagram below specifies all components and
 
 ```mermaid
 flowchart LR
-    subgraph BIM_Layer["BIM Authoring & CLI Layer"]
-      R["Autodesk Revit 3D Model (LOD 200)"]
-      PY["pyRevit / CLI Script (carborevit_leed_v5_cli.py)"]
-      R -- "FilteredElementCollector {ElementId, BuiltInCategory, Volume ft3, Area ft2}" --> PY
+    subgraph Entry_Layer["Who Needs What: 3-Tier Delivery Channels"]
+      W["1. Browser Users (Teacher / Clients) — Web Link"]
+      D["2. Windows + Revit 2024 / SketchUp 2024 — Desktop Kit (.rvt / .skp)"]
+      G["3. Rhino 8 Designers — Grasshopper Components (Later Rhino Package)"]
     end
 
     subgraph Data_Layer["Decoupled Carbon Data Layer"]
       DB[("leed_v5_carbon_factors.csv")]
-      CSV["Revit Schedule CSV (sample_revit_schedule_*.csv)"]
+      CSV["Normalized Metric Schedule CSV {m3, m2, RebarRatio}"]
     end
 
-    subgraph Web_Engine["CarboRevit Web Simulator (index.html)"]
+    subgraph Web_Engine["Unified CarboRevit LEED v5 Engine (index.html)"]
       VAL["CSV Parser & Schema Validator"]
       CALC["LEED v5 A1-A3 & Solar PV Engine"]
       UI["3D SVG Heatmap & KPI Scorecard UI"]
     end
 
-    PY -- "Exports Normalized Metric Schedule {m3, m2, RebarRatio}" --> CSV
-    CSV -- "FileReader Upload {CSV Text Rows}" --> VAL
+    D -- "Unzip & Double-Click Extractor {.rvt / .skp Geometry}" --> CSV
+    G -- "Grasshopper Component Export {Brep Volume / Area}" --> CSV
+    W -- "Zero-Install Web Upload / Built-in Samples" --> VAL
+    CSV -- "Normalized Schedule {CSV Text Rows}" --> VAL
     DB -- "Baseline GWP & Rebar Factors {kgCO2e/unit}" --> CALC
     VAL -- "Validated Category Array {qty, baseMatGwp, rebarRatio}" --> CALC
     CALC -- "Computed Metrics {propTons, redPct, mrc2Pts, heatColorHex}" --> UI
-    UI -- "Blob Download {CarboRevit_LEEDv5_Compliance_Report.csv}" --> U("Architect / LEED Consultant")
+    UI -- "Blob Download {CarboRevit_LEEDv5_Compliance_Report.csv}" --> U("Architect / Client / Reviewer")
 ```
 
 ---

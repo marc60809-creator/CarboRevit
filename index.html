@@ -479,11 +479,11 @@
         <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
           <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">1. Finalized Computational Task</div>
           <blockquote class="p-3.5 rounded-lg bg-[var(--background)] border-l-4 border-emerald-500 text-xs md:text-sm leading-relaxed">
-            Given <strong>an early-stage (LOD 200) Autodesk Revit BIM model or exported Revit category quantity schedule (CSV) together with user-selected decarbonization parameters (SCM concrete %, EAF recycled rebar %, CLT mass timber swap %, and rooftop solar PV coverage %)</strong>, the system <strong>validates the schema and units, imputes missing LOD 200 structural reinforcement weight (kg/m³), calculates upfront embodied carbon (LEED v5 MRp2/MRc2 A1–A3) and operational solar PV carbon offset (EAp1/EAc1) against a decoupled CLF/ABRI baseline database</strong>, and produces <strong>a live LEED v5 credit scorecard (0–4 points), a 3D category carbon hotspot heatmap (Red/Amber/Emerald), and an exportable compliance report CSV</strong>.
+            Given <strong>an early-stage (LOD 200) building model via our 3-tier delivery channels—Browser Web CSV, Windows Desktop Kit (<code>.rvt</code> / <code>.skp</code> for Revit 2024 &amp; SketchUp 2024), or Rhino 8 Grasshopper Components—together with user-selected decarbonization parameters (SCM concrete %, EAF recycled rebar %, CLT mass timber swap %, and rooftop solar PV coverage %)</strong>, the system <strong>validates the schema and units, imputes missing LOD 200 structural reinforcement weight (kg/m³), calculates upfront embodied carbon (LEED v5 MRp2/MRc2 A1–A3) and operational solar PV carbon offset (EAp1/EAc1) against a decoupled CLF/ABRI baseline database</strong>, and produces <strong>a live LEED v5 credit scorecard (0–4 points), a 3D category carbon hotspot heatmap (Red/Amber/Emerald), and an exportable compliance report CSV</strong>.
           </blockquote>
           <div class="text-xs text-[var(--muted-foreground)] space-y-1">
-            <div><strong>Target Users:</strong> Architects, BIM Coordinators, and LEED AP Sustainability Consultants during Schematic Design (LOD 200).</div>
-            <div><strong>Significant System Integrations:</strong> (1) BIM CSV Schedule Import/Export &amp; Schema Validation, (2) Decoupled LEED v5 Carbon Factor Database (<code class="text-sky-400">leed_v5_carbon_factors.csv</code>), and (3) Autodesk Revit API / pyRevit script integration (<code class="text-emerald-400">FilteredElementCollector</code> &amp; <code class="text-emerald-400">OverrideGraphicSettings</code>).</div>
+            <div><strong>Who Needs What (3-Tier Delivery):</strong> (1) <em>Browser users</em> (teachers, classmates, clients) → Zero-install <strong>Web Link</strong>; (2) <em>Windows + Revit 2024 / SketchUp 2024 users</em> (direct <code>.rvt</code>/<code>.skp</code>) → Unzip &amp; double-click <strong>Desktop Kit</strong>; (3) <em>Rhino 8 designers</em> → Built <strong>Grasshopper Components</strong> (later Rhino Package).</div>
+            <div><strong>Significant System Integrations:</strong> (1) Multi-platform BIM/3D extraction (<code>.rvt</code>/<code>.skp</code> Desktop Kit &amp; Rhino 8 Grasshopper), (2) BIM CSV Schedule Import/Export &amp; Schema Validation, and (3) Decoupled LEED v5 Carbon Factor Database (<code class="text-sky-400">leed_v5_carbon_factors.csv</code>).</div>
           </div>
         </div>
 
@@ -543,29 +543,31 @@ flowchart TD
           <div class="bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 overflow-x-auto">
             <pre class="mermaid text-xs">
 flowchart LR
-    subgraph BIM_Layer["BIM Authoring &amp; CLI Layer"]
-      R["Autodesk Revit 3D Model (LOD 200)"]
-      PY["pyRevit / CLI Script (carborevit_leed_v5_cli.py)"]
-      R -- "FilteredElementCollector {ElementId, BuiltInCategory, Volume ft3, Area ft2}" --> PY
+    subgraph Entry_Layer["Who Needs What: 3-Tier Delivery Channels"]
+      W["1. Browser Users (Teacher / Clients) — Web Link"]
+      D["2. Windows + Revit 2024 / SketchUp 2024 — Desktop Kit (.rvt / .skp)"]
+      G["3. Rhino 8 Designers — Grasshopper Components (Later Rhino Package)"]
     end
 
     subgraph Data_Layer["Decoupled Carbon Data Layer"]
       DB[("leed_v5_carbon_factors.csv")]
-      CSV["Revit Schedule CSV (sample_revit_schedule_*.csv)"]
+      CSV["Normalized Metric Schedule CSV {m3, m2, RebarRatio}"]
     end
 
-    subgraph Web_Engine["CarboRevit Web Simulator (index.html)"]
+    subgraph Web_Engine["Unified CarboRevit LEED v5 Engine (index.html)"]
       VAL["CSV Parser &amp; Schema Validator"]
       CALC["LEED v5 A1-A3 &amp; Solar PV Engine"]
       UI["3D SVG Heatmap &amp; KPI Scorecard UI"]
     end
 
-    PY -- "Exports Normalized Metric Schedule {m3, m2, RebarRatio}" --> CSV
-    CSV -- "FileReader Upload {CSV Text Rows}" --> VAL
+    D -- "Unzip &amp; Double-Click Extractor {.rvt / .skp Geometry}" --> CSV
+    G -- "Grasshopper Component Export {Brep Volume / Area}" --> CSV
+    W -- "Zero-Install Web Upload / Built-in Samples" --> VAL
+    CSV -- "Normalized Schedule {CSV Text Rows}" --> VAL
     DB -- "Baseline GWP &amp; Rebar Factors {kgCO2e/unit}" --> CALC
     VAL -- "Validated Category Array {qty, baseMatGwp, rebarRatio}" --> CALC
     CALC -- "Computed Metrics {propTons, redPct, mrc2Pts, heatColorHex}" --> UI
-    UI -- "Blob Download {CarboRevit_LEEDv5_Report.csv}" --> U("Architect / LEED Consultant")
+    UI -- "Blob Download {CarboRevit_LEEDv5_Compliance_Report.csv}" --> U("Architect / Client / Reviewer")
             </pre>
           </div>
         </div>
@@ -638,15 +640,15 @@ sequenceDiagram
     // =========================================================================
     const SLIDES_DATA = [
       {
-        part: "AEC COMPUTATIONAL TOOL • STAGE 2 & MVP",
-        title: "CarboRevit: LEED v5 Decarbonization Platform",
-        subtitle: "1-Click Embodied Carbon & Green Energy Assessment Across Web, Revit/SketchUp & Rhino 8",
+        part: "AEC COMPUTATIONAL TOOL • WHO NEEDS WHAT (3-TIER DELIVERY)",
+        title: "CarboRevit: LEED v5 Multi-Platform Decarbonization Tool",
+        subtitle: "One Unified LEED v5 Carbon Engine — Delivered to Match What Each User Already Has",
         cards: [
-          { tag: "Part A • LEED v5", title: "Why Early Carbon Matters?", desc: "LEED v5 makes upfront embodied carbon mandatory (MRp2) and awards 1–4 pts (MRc2) + Solar PV (EAp1)." },
-          { tag: "Part B • Multi-Platform", title: "Web + Desktop Kit + Rhino 8", desc: "Zero-install Web Link, unzip-&-click Revit/SketchUp 2024 Desktop Kit, and built Grasshopper components." },
-          { tag: "Part C • Live MVP", title: "CSV Validator & 3D Heatmap", desc: "Schema-validated BIM CSV import, LOD 200 rebar imputation, 3D Red/Green heatmap & instant What-If swaps." }
+          { tag: "Tier 1 • Browser", title: "A Web Link (Nothing to Install)", desc: "For most people (teacher, classmates, clients) with a browser—open the live web link for instant LEED v5 simulation & 3D heatmap." },
+          { tag: "Tier 2 • Revit / SketchUp 2024", title: "Unzip & Double-Click Desktop Kit", desc: "For Windows users with Revit 2024 or SketchUp 2024 who want to import .rvt / .skp files directly—just unzip and double-click." },
+          { tag: "Tier 3 • Rhino 8", title: "Grasshopper Components Ready", desc: "For designers working in Rhino 8—use our already-built Grasshopper components now, with a Rhino package planned next." }
         ],
-        note: "【白話講稿】老師、各位同學好，我們是 CarboRevit 團隊。我們開發了一套針對最新 LEED v5 的前期減碳與綠能計算平台，支援瀏覽器網頁版、Revit/SketchUp 桌面套件，以及 Rhino 8 Grasshopper 元件，讓不同軟體的使用者都能一鍵算出碳排分數。<br/>(English: Today we present CarboRevit—a multi-platform LEED v5 embodied carbon and green energy tool supporting Web browsers, Revit/SketchUp 2024 via a Desktop Kit, and Rhino 8 Grasshopper components.)"
+        note: "【白話講稿】老師、各位同學好，我們是 CarboRevit 團隊。我們以『Who Needs What（誰需要什麼）』的思維打造這套 LEED v5 減碳工具，依照使用者的現有環境提供三種交付方式：第一、老師、同學與業主只要有瀏覽器，給他們免安裝的網頁連結；第二、Windows + Revit 2024 / SketchUp 2024 想直接匯入 .rvt/.skp 的使用者，提供解壓縮就能雙擊使用的 Desktop Kit；第三、Rhino 8 設計師，直接提供我們已經做好的 Grasshopper 元件（未來打包成 Rhino Package）。<br/>(English: Today we present CarboRevit—designed around a 'Who Needs What' 3-tier delivery strategy: a zero-install Web Link for browser users, an unzip-and-double-click Desktop Kit for Windows Revit 2024 / SketchUp 2024 users importing .rvt/.skp directly, and already-built Grasshopper components for Rhino 8 designers.)"
       },
       {
         part: "PART A • LEED V5 DECARBONIZATION",
@@ -693,15 +695,15 @@ sequenceDiagram
         note: "【白話講稿】我們的論文建立在三篇頂尖文獻上：參考 Jalaei (2015) 的 Revit 外掛架構、參考 Röck (2018) 的 3D 碳排熱區著色法、以及 Alzara (2023) 的材料替換實驗，並全面升級支援最新 LEED v5。<br/>(English: Our research builds on three core papers: Jalaei 2015 for plugin architecture, Röck 2018 for 3D heatmaps, and Alzara 2023 for material swaps—upgraded for LEED v5.)"
       },
       {
-        part: "PART B • STANDARD REVIT PLUGIN",
-        title: "How CarboRevit Works Inside Revit",
-        subtitle: "Three Native Revit API Features",
+        part: "PART B • MULTI-PLATFORM ARCHITECTURE",
+        title: "How CarboRevit Connects Each User Environment",
+        subtitle: "Three Front-End Entry Points Sharing One Decoupled LEED v5 Engine",
         cards: [
-          { tag: "1. Geometry Extractor", title: "FilteredElementCollector", desc: "Automatically grabs volumes (m³) and areas (m²) of columns, beams, floors, walls, windows, and roofs." },
-          { tag: "2. In-App Panel", title: "Dockable Scorecard UI", desc: "Shows live LEED v5 points right next to the Revit 3D viewport." },
-          { tag: "3. Data Storage", title: "Shared Parameters", desc: "Saves carbon numbers and EPD status directly inside each BIM element." }
+          { tag: "1. Web Link (Browser)", title: "Zero-Install Simulator & CSV", desc: "Runs directly in any browser—upload Revit schedules, validate schemas, test What-If sliders, and export CSV reports." },
+          { tag: "2. Desktop Kit (Windows)", title: "Direct .rvt / .skp Extraction", desc: "Unzip & double-click kit for Revit 2024 / SketchUp 2024—auto-extracts volumes (m³) & areas (m²) via FilteredElementCollector." },
+          { tag: "3. Rhino 8 (Grasshopper)", title: "Parametric GH Components", desc: "Already-built Grasshopper components compute real-time Brep carbon inside Rhino 8, ready to wrap as a Rhino Package." }
         ],
-        note: "【白話講稿】在技術上，我們透過 Revit API 的 FilteredElementCollector 自動抓取柱、樑、樓板、外牆與屋頂的體積與面積，直接顯示在 Revit 視窗內。<br/>(English: Technically, we use Revit's FilteredElementCollector to extract element volumes and areas automatically and display scores inside a dockable panel.)"
+        note: "【白話講稿】在技術架構上，三種交付版本背後共用同一套 LEED v5 碳排與含鋼率核心：網頁版支援免安裝瀏覽器即時模擬與 CSV 防呆驗證；桌面版 Desktop Kit 針對 Windows + Revit 2024 / SketchUp 2024 直接讀取 .rvt/.skp 幾何體積與面積；Rhino 8 則透過我們已開發完成的 Grasshopper 元件在參數化設計階段即時運算。<br/>(English: All three delivery channels share one unified LEED v5 calculation core: the zero-install Web Simulator for browser users, the unzip-and-click Desktop Kit for direct .rvt/.skp extraction on Revit/SketchUp 2024, and our already-built Grasshopper components for Rhino 8.)"
       },
       {
         part: "PART B • MULTI-PLATFORM DELIVERY (WHO NEEDS WHAT)",
@@ -736,24 +738,24 @@ sequenceDiagram
       {
         part: "PART C • OBSERVED EVIDENCE",
         title: "The Cost of Manual Carbon Calculation",
-        subtitle: "Comparing Manual Excel Takeoff vs. CarboRevit Plugin",
+        subtitle: "Comparing Manual Excel Takeoff vs. CarboRevit Multi-Platform Workflow",
         cards: [
           { tag: "16 Hours Wasted", title: "Manual Takeoff Time", desc: "Average time spent exporting and cleaning Excel sheets per design iteration." },
           { tag: "30% Error Rate", title: "Unit & Material Mismatches", desc: "Mistakes from converting imperial/metric units and missing rebar weight." },
-          { tag: "0 Seconds (Instant)", title: "CarboRevit 1-Click Result", desc: "Instant feedback right inside Revit while the architect is modeling." }
+          { tag: "0 Seconds (Instant)", title: "CarboRevit Instant Feedback", desc: "Zero-setup feedback in Browser, Revit/SketchUp 2024 Desktop Kit, or Rhino 8 Grasshopper." }
         ],
-        note: "【白話講稿】數據顯示傳統手動算一次要花 16 小時，且有 30% 的單位換算失誤率；用我們的外掛只要按一下，0 秒就能在模型裡看到結果。<br/>(English: Manual takeoffs waste 16 hours per iteration with a 30% mismatch rate. CarboRevit reduces this to instant, zero-second feedback inside Revit.)"
+        note: "【白話講稿】數據顯示傳統手動算一次要花 16 小時，且有 30% 的單位換算失誤率；透過 CarboRevit 的多平台方案，不論在瀏覽器、Revit/SketchUp 桌面套件或 Rhino 8 都能即時看到碳排結果。<br/>(English: Manual takeoffs waste 16 hours per iteration with a 30% mismatch rate. CarboRevit delivers instant feedback across Browser, Revit/SketchUp 2024 Desktop Kit, and Rhino 8 Grasshopper.)"
       },
       {
         part: "PART C • COMPUTATIONAL SOLUTION",
-        title: "3 Core Features of CarboRevit",
-        subtitle: "What the Architect Sees & Uses in Revit",
+        title: "3 Core Features Across Every Platform",
+        subtitle: "What Every User Gets—Browser, Desktop Kit & Rhino 8 Grasshopper",
         cards: [
-          { tag: "Feature 1", title: "1-Click Volume & Area Parser", desc: "Reads all structural & envelope elements and adds rebar carbon automatically." },
+          { tag: "Feature 1", title: "Auto-Parser & CSV Validator", desc: "Extracts .rvt/.skp/Rhino geometry or validates CSV schedules, auto-imputing LOD 200 rebar carbon." },
           { tag: "Feature 2", title: "3D Carbon Heatmap", desc: "Colors the top 20% carbon hotspots Red, medium Amber, and low-carbon Green in 3D." },
-          { tag: "Feature 3", title: "What-If Material Swap", desc: "Live sliders to swap normal concrete for slag concrete, EAF rebar, or CLT timber." }
+          { tag: "Feature 3", title: "What-If Material Swap & Export", desc: "Live sliders to swap normal concrete for slag concrete, EAF rebar, or CLT timber + 1-click CSV export." }
         ],
-        note: "【白話講稿】我們外掛有三大功能：第一「一鍵解析體積與含鋼率」、第二「3D 紅黃綠碳排熱區圖」、第三「What-If 低碳材料即時替換模擬」。<br/>(English: CarboRevit delivers three features: 1-Click geometry & rebar parsing, an in-viewport 3D Carbon Heatmap, and live What-If material swaps.)"
+        note: "【白話講稿】不論使用者選擇哪一個平台版本，都能用到我們的核心三大功能：第一「自動解析幾何與 CSV 驗證補齊含鋼率」、第二「3D 紅黃綠碳排熱區圖」、第三「What-If 低碳材料即時替換與一鍵匯出報告」。<br/>(English: Across Web, Desktop Kit, and Rhino 8, CarboRevit delivers three core features: automated geometry parsing & CSV validation with rebar imputation, 3D Carbon Heatmaps, and live What-If swaps with CSV export.)"
       },
       {
         part: "PART C • SYSTEM ARCHITECTURE",
