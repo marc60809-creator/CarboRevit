@@ -9,7 +9,7 @@
   <script>
     document.addEventListener("DOMContentLoaded", function() {
       if (window.mermaid) {
-        mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+        mermaid.initialize({ startOnLoad: false, theme: 'dark' });
       }
     });
   </script>
@@ -638,15 +638,15 @@ sequenceDiagram
     // =========================================================================
     const SLIDES_DATA = [
       {
-        part: "AEC COMPUTATIONAL TOOL PROPOSAL • STAGE 1",
-        title: "CarboRevit: LEED v5 Decarbonization Plugin",
-        subtitle: "1-Click Carbon & Green Energy Calculator Inside Autodesk Revit",
+        part: "AEC COMPUTATIONAL TOOL • STAGE 2 & MVP",
+        title: "CarboRevit: LEED v5 Decarbonization Platform",
+        subtitle: "1-Click Embodied Carbon & Green Energy Assessment Across Web, Revit/SketchUp & Rhino 8",
         cards: [
-          { tag: "Part A", title: "Why LEED v5?", desc: "New green building rules require upfront carbon calculation at early design." },
-          { tag: "Part B", title: "Revit Plugin", desc: "Built directly inside Revit using Python (pyRevit) & C# .NET API." },
-          { tag: "Part C", title: "Our Solution", desc: "1-Click carbon score, 3D red/green heatmap, and instant material swaps." }
+          { tag: "Part A • LEED v5", title: "Why Early Carbon Matters?", desc: "LEED v5 makes upfront embodied carbon mandatory (MRp2) and awards 1–4 pts (MRc2) + Solar PV (EAp1)." },
+          { tag: "Part B • Multi-Platform", title: "Web + Desktop Kit + Rhino 8", desc: "Zero-install Web Link, unzip-&-click Revit/SketchUp 2024 Desktop Kit, and built Grasshopper components." },
+          { tag: "Part C • Live MVP", title: "CSV Validator & 3D Heatmap", desc: "Schema-validated BIM CSV import, LOD 200 rebar imputation, 3D Red/Green heatmap & instant What-If swaps." }
         ],
-        note: "【白話講稿】老師、各位同學好，我們要開發的是 CarboRevit：一個裝在 Revit 裡面的外掛，讓建築師在設計一開始就能一鍵算出最新 LEED v5 的碳排放與綠能分數。<br/>(English: Today we present CarboRevit—a native Revit plugin that lets architects calculate LEED v5 carbon and green energy scores in one click during early design.)"
+        note: "【白話講稿】老師、各位同學好，我們是 CarboRevit 團隊。我們開發了一套針對最新 LEED v5 的前期減碳與綠能計算平台，支援瀏覽器網頁版、Revit/SketchUp 桌面套件，以及 Rhino 8 Grasshopper 元件，讓不同軟體的使用者都能一鍵算出碳排分數。<br/>(English: Today we present CarboRevit—a multi-platform LEED v5 embodied carbon and green energy tool supporting Web browsers, Revit/SketchUp 2024 via a Desktop Kit, and Rhino 8 Grasshopper components.)"
       },
       {
         part: "PART A • LEED V5 DECARBONIZATION",
@@ -704,15 +704,23 @@ sequenceDiagram
         note: "【白話講稿】在技術上，我們透過 Revit API 的 FilteredElementCollector 自動抓取柱、樑、樓板、外牆與屋頂的體積與面積，直接顯示在 Revit 視窗內。<br/>(English: Technically, we use Revit's FilteredElementCollector to extract element volumes and areas automatically and display scores inside a dockable panel.)"
       },
       {
-        part: "PART B • IMPLEMENTATION STANDARD",
-        title: "Two Development Frameworks Ready",
-        subtitle: "Comparing pyRevit (Python) vs. C# .NET Add-In",
+        part: "PART B • MULTI-PLATFORM DELIVERY (WHO NEEDS WHAT)",
+        title: "Who Needs What: 3-Tier User Delivery Strategy",
+        subtitle: "Matching the Right Package to Every AEC Stakeholder Without Setup Friction",
         cards: [
-          { tag: "Option 1: Rapid MVP", title: "pyRevit (Python Script)", desc: "Fast to edit and test without restarting Revit. Great for academic formula verification." },
-          { tag: "Option 2: Production", title: "C# .NET Add-In (WPF)", desc: "Compiled .dll plugin with high speed for large models and native dockable windows." },
-          { tag: "Decoupled Data", title: "Local CSV Carbon Database", desc: "Follows our Midterm 'Content-Presentation Decoupling' principle—update carbon factors in CSV without touching code!" }
+          { tag: "1. Browser Users", title: "A Web Link (Zero Install)", desc: "For teachers, classmates & clients with only a browser—open our GitHub Pages link and run live simulations immediately." },
+          { tag: "2. Revit / SketchUp 2024", title: "Unzip & Double-Click Desktop Kit", desc: "For Windows users importing .rvt / .skp models directly—bundled desktop kit with no manual dependency setup." },
+          { tag: "3. Rhino 8 Designers", title: "Grasshopper Components Ready", desc: "Already built Grasshopper components for Rhino 8 parametric workflows, with a roadmap to ship as a Rhino Package." }
         ],
-        note: "【白話講稿】我們目前已經同時寫好 Python (pyRevit) 與 C# 兩種版本的原型，而且延續我們期中報告「資料與程式分離（Decoupling）」的精神，把碳排係數獨立放在 CSV 表中。<br/>(English: We have prepared both pyRevit Python and C# .NET prototypes, keeping carbon factors decoupled in a clean CSV database just like our midterm JSON architecture.)"
+        table: {
+          headers: ["User", "What they have", "What to give them"],
+          rows: [
+            ["Most people (teacher, classmates, clients)", "A browser", "A web link. Nothing to install"],
+            ["Revit or SketchUp users importing .rvt / .skp directly", "Windows + Revit 2024 or SketchUp 2024", "A desktop kit they unzip and double-click"],
+            ["Designers working in Rhino / Grasshopper", "Rhino 8", "The Grasshopper components (already built), later as a Rhino package"]
+          ]
+        },
+        note: "【白話講稿】這頁是我們組員 Chin-Yi 整理的「三層跨平台交付策略（Who Needs What）」：第一、老師、同學與業主只要有瀏覽器，直接點網頁連結免安裝就能用；第二、使用 Windows 搭配 Revit 2024 或 SketchUp 2024 想直接匯入 .rvt/.skp 的人，我們提供解壓縮後雙擊即用的 Desktop Kit；第三、使用 Rhino 8 的設計師，我們已經做好 Grasshopper 元件，未來會進一步打包成正式的 Rhino Package。<br/>(English: Here is our 'Who Needs What' multi-platform delivery matrix: browser users get a zero-install web link; Windows Revit 2024 / SketchUp 2024 users who want direct .rvt/.skp import get an unzip-and-double-click desktop kit; and Rhino 8 designers get our already-built Grasshopper components, to be distributed later as a Rhino package.)"
       },
       {
         part: "PART C • CURRENT SITUATION",
@@ -749,14 +757,14 @@ sequenceDiagram
       },
       {
         part: "PART C • SYSTEM ARCHITECTURE",
-        title: "4-Step Automated Pipeline",
-        subtitle: "From Revit 3D Geometry to LEED v5 Scorecard",
+        title: "4-Step Multi-Platform Automated Pipeline",
+        subtitle: "Unified LEED v5 Engine Connecting Web, Revit/SketchUp & Rhino 8",
         cards: [
-          { tag: "1. Input & 2. Engine", title: "Revit Model → API Parser", desc: "Extracts Floors, Beams, Columns, Walls, Windows & Roofs + converts ft³ to m³." },
-          { tag: "3. Benchmark DB", title: "LEED v5 CSV Baseline", desc: "Matches element categories with CLF/EC3 & Taiwan ABRI carbon factors + rebar ratios." },
-          { tag: "4. Visual Output", title: "Scorecard + 3D Heatmap", desc: "Displays % reduction, LEED v5 points (0–4 pts), solar PV offset, and colors the 3D view." }
+          { tag: "1. Multi-Source Input", title: "Web CSV / .rvt & .skp / Rhino 8", desc: "Accepts direct .rvt/.skp Desktop Kit extraction, Grasshopper geometry components, or validated schedule CSVs." },
+          { tag: "2. Validator & DB", title: "Schema Check + CSV Baseline", desc: "Validates units (ft³→m³) & quantities, imputes LOD 200 rebar (kg/m³), and matches CLF/Taiwan ABRI CSV factors." },
+          { tag: "3. Visual Output", title: "Scorecard + 3D Heatmap + Export", desc: "Outputs LEED v5 MRc2 points (0–4 pts), solar PV offset, 3D Red/Amber/Green heatmap, and compliance CSV." }
         ],
-        note: "【白話講稿】這是系統的四步驟流程：從 Revit 讀取幾何 → API 自動換算公制單位 → 比對 CSV 碳排基準表 → 輸出 LEED v5 分數與 3D 彩色熱區圖。<br/>(English: Our four-step pipeline flows from Revit geometry extraction to API unit conversion, CSV baseline matching, and 3D heatmap + scorecard output.)"
+        note: "【白話講稿】在系統架構上，無論資料來自網頁 CSV 上傳、Revit/SketchUp 桌面套件（.rvt/.skp），或是 Rhino 8 Grasshopper 元件，都會進入同一套驗證與碳排運算核心：自動檢查格式與換算公制單位、補算含鋼率、比對獨立 CSV 碳排資料庫，最後輸出 LEED v5 分數、3D 熱區圖與合規報告。<br/>(English: Regardless of entry point—Web CSV, Revit/SketchUp 2024 Desktop Kit, or Rhino 8 Grasshopper—all geometry flows through our unified schema validator, LOD 200 rebar imputer, decoupled CSV baseline DB, and 3D heatmap + compliance export engine.)"
       },
       {
         part: "PART C • CASE STUDY VERIFICATION",
@@ -770,37 +778,37 @@ sequenceDiagram
         note: "【白話講稿】我們用一棟 8 層樓辦公大樓實測：原本基準碳排是 1,248 噸，透過外掛找出樓板與樑柱是紅色熱點，一鍵替換為低碳混凝土與再生鋼筋後，碳排大減 45%，直接拿滿 LEED v5 最高的 4 分！（等一下我會在 Page 1 現場拉動拉桿示範給大家看）<br/>(English: On our 8-story test building, swapping the red hotspot slabs and beams to low-carbon concrete and EAF rebar cuts carbon by 45%—jumping from 1 point to the maximum 4 LEED v5 points!)"
       },
       {
-        part: "DISCUSSION & ADVISOR FEEDBACK",
-        title: "3 Key Decisions for Advisor Discussion",
-        subtitle: "Confirming Scope for Our Master's Thesis & MVP",
+        part: "DISCUSSION & DEPLOYMENT ROADMAP",
+        title: "3 Key Decisions & Packaging Roadmap",
+        subtitle: "Aligning Database, BIM Scope & Multi-Platform Distribution",
         cards: [
-          { tag: "Question 1: Database", title: "Local CSV vs. Cloud API", desc: "We recommend using our local CSV baseline first for 100% offline reliability and Taiwan factor support." },
-          { tag: "Question 2: BIM Scope", title: "Top 6 Structural & Envelope Parts", desc: "Focusing on Floors, Beams, Columns, Walls, Glazing & Roofs (>80% of building carbon)." },
-          { tag: "Question 3: Code Stack", title: "pyRevit vs. C# .NET Add-In", desc: "Both scripts are ready—confirming which UI format is preferred for final defense." }
+          { tag: "Decision 1: Database", title: "Decoupled Local CSV First", desc: "Using leed_v5_carbon_factors.csv for 100% offline reliability and Taiwan ABRI factor support, before cloud EC3 API." },
+          { tag: "Decision 2: BIM Scope", title: "Top 6 Structural & Envelope Parts", desc: "Focusing on Floors, Beams, Columns, Walls, Glazing & Roofs (>80% of building upfront carbon) with CSV validation." },
+          { tag: "Decision 3: Delivery", title: "Web + Desktop Kit + Rhino Pkg", desc: "Web Link live now; Revit/SketchUp 2024 unzip-&-click Desktop Kit + Rhino 8 Grasshopper → Rhino Package roadmap." }
         ],
-        note: "【白話講稿】最後有三個問題想請教老師：第一、先採用離線穩定的本地端 CSV 碳排資料庫；第二、範圍鎖定佔碳排 80% 以上的六大構件；第三、確認最終展示以 pyRevit 還是 C# 介面為主。<br/>(English: We seek advisor feedback on three choices: using our reliable local CSV database, focusing on the top 6 structural/envelope categories, and selecting between pyRevit or C# WPF for final presentation.)"
+        note: "【白話講稿】這頁整理我們目前的三大架構定案：第一、採用離線穩定的獨立 CSV 碳排資料庫；第二、鎖定佔比 80% 以上的六大構件並加上嚴格防呆驗證；第三、交付形式已確立為「網頁版連結 + Revit/SketchUp 桌面免安裝包 + Rhino 8 Grasshopper 元件（後續打包為 Rhino Package）」。<br/>(English: Three core decisions guide our MVP and roadmap: offline decoupled CSV factors, the top 6 structural/envelope categories with validation, and our 3-tier delivery across Web, Revit/SketchUp 2024 Desktop Kit, and Rhino 8 Grasshopper.)"
       },
       {
-        part: "LIVE WEB DEMO & GITHUB REPOSITORY",
+        part: "LIVE WEB DEMO & TECHNICAL DESIGN REVIEW",
         title: "Try Our Live Interactive Simulator Now!",
-        subtitle: "Switch to Page 1 above to drag the LEED v5 Carbon Sliders live",
+        subtitle: "Switch to Page 1 for Live Demo or Page 4 for Stage 2 Architecture Diagrams",
         cards: [
-          { tag: "Live Page 1", title: "6 Interactive Carbon Sliders", desc: "Drag concrete SCM %, EAF rebar %, CLT timber %, and Solar PV % in real time." },
-          { tag: "Live Page 2", title: "Full English Proposal PDF", desc: "Read or download our complete 6-page Master's Research Proposal PDF & Word doc." },
-          { tag: "Open Source", title: "GitHub & CSV Decoupling", desc: "Hosted on GitHub Pages with clean CSV database decoupling." }
+          { tag: "Live Page 1", title: "CSV Validator & 6 Sliders", desc: "Upload Revit CSVs, test invalid input error handling, drag 6 sliders, and export LEED v5 compliance reports." },
+          { tag: "Live Page 2 & 4", title: "Proposal PDF & Tech Diagrams", desc: "Inspect the Research Proposal PDF (Page 2) and live Mermaid Workflow, Data-Flow & Sequence diagrams (Page 4)." },
+          { tag: "Multi-Platform", title: "Web + Desktop Kit + Rhino 8", desc: "Zero-install web link for reviewers, plus Revit/SketchUp 2024 Desktop Kit and built Rhino 8 Grasshopper components." }
         ],
-        note: "【白話講稿】接下來我直接切換到網站頂部的「Page 1: Interactive Carbon Simulator」，現場拉動拉桿示範如何從 0 分調到 4 分滿分！<br/>(English: Now let's switch to Page 1 of our live website to demonstrate the interactive LEED v5 carbon sliders and 3D heatmap in real time!)"
+        note: "【白話講稿】接下來我會切換到 Page 1 現場操作 CSV 錯誤防呆測試、拉動減碳拉桿與匯出報告，也可以在 Page 4 查看完整的 Mermaid 系統架構圖與 AI 開發除錯紀錄！<br/>(English: Next, let's switch to Page 1 to test CSV validation, drag the carbon sliders live, and export a report—or open Page 4 for our Mermaid architecture diagrams and AI record!)"
       },
       {
-        part: "STAGE 1 & 2 CONCEPT PROPOSAL",
+        part: "STAGE 2 TECHNICAL DESIGN REVIEW & MVP",
         title: "Thank You — Questions & Discussion",
         subtitle: "Chu-Shian Tsau (M11513039) • Khaing Thinzar (D11513802) • Chin-Yi Yang (R14544029)",
         cards: [
-          { tag: "Click Above", title: "🎛️ Go to Page 1 (Simulator)", desc: "Test live What-If material swaps and 3D Carbon Heatmap." },
-          { tag: "Click Above", title: "📄 Go to Page 2 (Proposal PDF)", desc: "Review full literature table, equations, and advisor questions." },
-          { tag: "Desktop File", title: "📊 PowerPoint (.PPTX) Ready", desc: "All 15 slides are also saved in CarboRevit_ LEED v5 Decarbonization Plugin.pptx." }
+          { tag: "Click Above", title: "🎛️ Page 1: Interactive Simulator", desc: "Test live CSV upload/validation, What-If material swaps & 3D Carbon Heatmap." },
+          { tag: "Click Above", title: "🛠️ Page 4: Tech Design Review", desc: "Review Workflow, Architecture/Data-Flow & Sequence diagrams + AI Error Record." },
+          { tag: "Delivery Kits", title: "📦 Web, Desktop Kit & Rhino 8", desc: "Browser link for everyone; Revit/SketchUp 2024 desktop kit & Grasshopper components ready." }
         ],
-        note: "【白話講稿】感謝老師與各位同學的聆聽！現在我們可以切到 Page 1 現場操作拉桿，也歡迎老師給予指導。<br/>(English: Thank you for listening! We welcome your feedback and questions as we switch to the live simulator.)"
+        note: "【白話講稿】感謝老師與各位同學的聆聽！現在我們可以切到 Page 1 現場操作 Demo，或到 Page 4 查看架構圖，也歡迎老師給予指導。<br/>(English: Thank you for listening! We welcome your feedback and questions as we jump into the live demo on Page 1 and architecture review on Page 4.)"
       }
     ];
 
@@ -833,17 +841,39 @@ sequenceDiagram
         `;
       }).join('');
 
+      const tableHtml = s.table ? `
+        <div class="mb-5 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--background)]">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-emerald-400 bg-[var(--card)]/60">
+                ${s.table.headers.map(h => `<th class="py-2.5 px-3.5 font-bold">${h}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              ${s.table.rows.map(row => `
+                <tr>
+                  <td class="py-2.5 px-3.5 font-semibold text-[var(--foreground)]">${row[0]}</td>
+                  <td class="py-2.5 px-3.5 text-[var(--muted-foreground)]">${row[1]}</td>
+                  <td class="py-2.5 px-3.5 font-bold text-sky-400">${row[2]}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      ` : '';
+
       document.getElementById('slide-stage').innerHTML = `
         <div>
           <div class="text-xs font-extrabold tracking-wider text-emerald-400 uppercase">${s.part}</div>
           <h2 class="text-2xl md:text-3xl font-extrabold mt-2">${s.title}</h2>
           <p class="text-sm md:text-base text-[var(--muted-foreground)] mt-1">${s.subtitle}</p>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-5">
           ${cardsHtml}
         </div>
+        ${tableHtml}
         <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] pt-3 border-t border-[var(--border)]">
-          <span>CarboRevit: LEED v5 Decarbonization Plugin</span>
+          <span>CarboRevit: LEED v5 Multi-Platform Decarbonization Tool</span>
           <span>Slide ${currentSlideIdx + 1} of ${SLIDES_DATA.length}</span>
         </div>
       `;
@@ -900,7 +930,10 @@ sequenceDiagram
 
       if (pageNum === 3) renderCurrentSlide();
       if (pageNum === 4 && window.mermaid) {
-        setTimeout(() => { window.mermaid.run(); }, 50);
+        setTimeout(() => {
+          const nodes = document.querySelectorAll('#page-4-container .mermaid:not([data-processed])');
+          if (nodes.length > 0) window.mermaid.run({ nodes });
+        }, 50);
       }
     }
 

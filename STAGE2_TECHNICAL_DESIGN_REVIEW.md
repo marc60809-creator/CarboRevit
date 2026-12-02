@@ -121,6 +121,14 @@ Our interface is implemented as a responsive dark-mode engineering dashboard (`i
 | **BIM / CLI Script** | Python 3 / pyRevit (`revit_plugin/carborevit_leed_v5_cli.py`) | Supports both inside-Revit execution and standalone CLI CSV verification without requiring a Revit license on the grading machine. |
 | **Decoupled Data Storage** | CSV (`data/leed_v5_carbon_factors.csv` & `data/sample_revit_schedule_*.csv`) | Enforces Content-Presentation Decoupling so regional GWP factors (CLF / Taiwan ABRI) can be updated without modifying application code. |
 
+### Multi-Platform Delivery Matrix ("Who Needs What")
+
+| User | What they have | What to give them |
+| :--- | :--- | :--- |
+| **Most people (teacher, classmates, clients)** | A browser | **A web link.** Nothing to install |
+| **Revit or SketchUp users importing `.rvt` / `.skp` directly** | Windows + Revit 2024 or SketchUp 2024 | **A desktop kit** they unzip and double-click |
+| **Designers working in Rhino / Grasshopper** | Rhino 8 | **The Grasshopper components** (already built), later as a Rhino package |
+
 ---
 
 ## 8. Working Proof-of-Concept (PoC)

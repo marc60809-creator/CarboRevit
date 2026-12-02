@@ -155,7 +155,14 @@ sequenceDiagram
 
 ---
 
-## 10. Installation / Setup Instructions
+## 10. Installation / Setup Instructions & Multi-Platform Delivery
+
+### Who Needs What (3-Tier User Delivery Matrix)
+| User | What they have | What to give them |
+| :--- | :--- | :--- |
+| **Most people (teacher, classmates, clients)** | A browser | **A web link.** Nothing to install (`https://marc60809-creator.github.io/CarboRevit`) |
+| **Revit or SketchUp users importing `.rvt` / `.skp` directly** | Windows + Revit 2024 or SketchUp 2024 | **A desktop kit** they unzip and double-click |
+| **Designers working in Rhino / Grasshopper** | Rhino 8 | **The Grasshopper components** (already built), later distributed as a Rhino package |
 
 ### Option A: Live Web Application (Zero Installation)
 Open the deployed GitHub Pages portal directly in any browser:  
