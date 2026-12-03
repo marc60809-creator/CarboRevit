@@ -250,7 +250,7 @@
 
           <div class="space-y-1.5">
             <div class="flex justify-between text-xs font-semibold">
-              <span>2. Recycled Electric-Arc-Furnace (EAF) Rebar %</span>
+              <span>2. Recycled EAF Rebar (Reinforcing Steel Bar) %</span>
               <span id="lbl-rebar-eaf" class="text-emerald-500 font-bold">30%</span>
             </div>
             <input id="slider-rebar-eaf" type="range" min="0" max="100" step="5" value="30" oninput="updateSimulation()"
@@ -276,7 +276,7 @@
 
           <div class="space-y-1.5">
             <div class="flex justify-between text-xs font-semibold">
-              <span>4. LOD 200 Parametric Rebar Density Factor</span>
+              <span>4. LOD 200 Parametric Rebar (Steel) Density Factor</span>
               <span id="lbl-rebar-density" class="text-amber-500 font-bold">100% (Standard)</span>
             </div>
             <input id="slider-rebar-density" type="range" min="75" max="120" step="5" value="100" oninput="updateSimulation()"
@@ -836,11 +836,11 @@ sequenceDiagram
         title: "4 Early-Stage BIM Problems & How We Fix Them",
         subtitle: "Solving the Real Bottlenecks Architects Face at LOD 200",
         cards: [
-          { tag: "Fix #1: Missing Rebar", title: "Auto-Adds Steel Ratio", desc: "Early models only have concrete blocks. We auto-impute standard rebar (80–200 kg/m³) so ~35% steel carbon isn't missed." },
+          { tag: "Fix #1: Missing Rebar (Steel)", title: "Auto-Adds Reinforcing Bar Ratio", desc: "Early models only have concrete blocks. We auto-impute standard rebar (reinforcing steel bar, 80–200 kg/m³) so ~35% steel carbon isn't missed." },
           { tag: "Fix #2: Generic Materials", title: "Auto-Baseline + 1-Click Swap", desc: "Early elements lack EPDs. We map CLF/Taiwan ABRI defaults and let users run instant What-If sensitivity swaps." },
           { tag: "Fix #3 & #4: Exports & Visibility", title: "OpenBIM .IFC + 3D Heatmap", desc: "Skips error-prone gbXML by reading .ifc / CAD geometry directly in browser and highlighting carbon hotspots in 3D." }
         ],
-        note: "【白話講稿】前期模型有四大痛點：第一、沒畫鋼筋（會漏算約 35% 結構碳排），我們用含鋼率公式（80–200 kg/m³）自動補上；第二、材質尚未定案，我們對應預設基準值並提供一鍵敏感度替換；第三、跳過容易破面的 gbXML，直接讀取 .ifc 或 3D 幾何；第四、直接在 3D 畫面把高碳排構件塗成紅色熱點！<br/>(English: Early BIM models face four bottlenecks: missing 3D rebar (~35% of RC carbon), generic materials, fragile gbXML exports, and low visibility. CarboRevit auto-imputes rebar ratios, maps baseline defaults, reads .ifc/CAD directly, and highlights hotspots in 3D.)"
+        note: "【白話講稿】前期模型有四大痛點：第一、沒畫鋼筋（rebar，也就是 reinforcing steel bar，漏算會少掉約 35% 結構碳排），我們用含鋼率公式（80–200 kg/m³）自動補上；第二、材質尚未定案，我們對應預設基準值並提供一鍵敏感度替換；第三、跳過容易破面的 gbXML，直接讀取 .ifc 或 3D 幾何；第四、直接在 3D 畫面把高碳排構件塗成紅色熱點！<br/>(English: Early BIM models face four bottlenecks: missing 3D rebar—short for reinforcing steel bar, ~35% of RC carbon—generic materials, fragile gbXML exports, and low visibility. CarboRevit auto-imputes rebar ratios, maps baseline defaults, reads .ifc/CAD directly, and highlights hotspots in 3D.)"
       },
       {
         part: "PART A • LITERATURE & LEED V5 MRp2 COMPLIANCE AUDIT",
