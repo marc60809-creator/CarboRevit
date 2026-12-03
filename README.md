@@ -233,8 +233,13 @@ python revit_plugin/carborevit_leed_v5_cli.py data/sample_invalid_schedule_for_t
 
 ---
 
-## 13. Known Limitations & LEED v5 MRp2 Technical Review (Khaing Thinzar, 2 Dec 2026)
-**Authoritative Reference:** *USGBC, LEED v5 BD+C Rating System, February 2026 edition, printed pp. 127–128 (MRp2) and pp. 132–136 (MRc2: up to 6 points for New Construction and 8 points for Core & Shell).*
+## 13. Known Limitations & LEED v5 MRp2 / MRc2 Technical Review (Khaing Thinzar & USGBC 2026)
+**Authoritative References:**
+- *USGBC, LEED v5 BD+C Rating System, February 2026 edition*, printed pp. 127–128 (MRp2) and pp. 132–136 (MRc2: up to 6 points for New Construction and 8 points for Core & Shell).
+- *USGBC, LEED v5 BD+C Reference Guide, July 2026 edition* (`LEED_v5_MR_Documentation_Guide_Jul2026.pdf`, embedded on Page 2):
+  - **MRp2 (p. 378):** Requires data source hierarchy justification (manufacturer EPDs → regional/software defaults), project drawings/specs, **3 primary contributors** & reduction strategy evaluation, A1–A3 WBLCA output or **Bill of Materials (BOM) worksheet**, and Core & Shell IPp4 Tenant Guidelines.
+  - **MRc2 (p. 397):** Requires confirming **as-constructed quantities** (or as-designed quantities within **≤ 10%** change) across **Option 1 WBLCA** (Baseline & Proposed reports + raw **CSV** output + LCA assumptions/scope/process), **Option 2 EPD Analysis** (Path 1 Project-Average or Path 2 Materials-Type Type III EPDs), or **Option 3 Construction Activity Carbon Tracking** (monthly tracking logs, photos, and inbound/outbound shipment logs).
+  - *Other MR credits in guide:* MRp1 Zero Waste (p. 372), MRc1 Building & Materials Reuse (p. 387), MRc3 Low-Emitting Materials (p. 413), MRc4 Building Product Selection & Procurement (p. 423), MRc5 C&D Waste Diversion (p. 433).
 
 1. **Preliminary Inventory Coverage vs. Total Building Carbon:** In our IFC prototype audit, **7 of 15 elements (46.7% by element count)** were quantified (`30,694 kg CO₂e` = `19,963 kg` concrete [65%] + `10,731 kg` estimated rebar [35%]; element-level check verified a `150 mm` RC wall of `5.664 m³` = `1,807.95 kg` concrete + `901.71 kg` rebar = **`2,709.66 kg CO₂e`**). Partial inventories must be explicitly labeled **preliminary quantified carbon**, not total building carbon, and sensitivity runs (e.g., `-20%` concrete EF & `-30%` steel EF → `23,482.1 kg CO₂e`, saving `7,211.9 kg` / `-23.5%`) are design sensitivity analyses rather than full MRc2 proof.
 2. **All 9 Required MRp2 Material Categories:** LEED v5 MRp2 requires A1–A3 GWP for structure, enclosure, hardscape, and ancillary structures across 9 material categories (*Asphalt, Concrete, Masonry, Structural steel, Insulation, Aluminum extrusions, Structural wood & composites, Cladding, Glass*). Future UI updates must display all 9 categories—distinguishing **confirmed absence** from **missing data**—and separate unquantified window glass and aluminum frame quantities.

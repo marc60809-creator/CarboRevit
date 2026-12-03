@@ -163,7 +163,11 @@ Both the web application and the Python CLI verification script are fully functi
 
 ## 10. Major Technical Risks, Limitations & LEED v5 MRp2 Technical Review
 
-*(Incorporating Khaing Thinzar's Technical Review & Development Recommendations, 2 Dec 2026 — Reference: USGBC LEED v5 BD+C Rating System, Feb 2026, pp. 127–128 & 132–136)*
+*(Incorporating Khaing Thinzar's Technical Review, 2 Dec 2026 — References: USGBC LEED v5 BD+C Rating System, Feb 2026, pp. 127–128 & 132–136; and USGBC LEED v5 BD+C Reference Guide, July 2026, MRp2 p. 378 & MRc2 p. 397 — embedded on Page 2 as `LEED_v5_MR_Documentation_Guide_Jul2026.pdf`)*
+
+- **Official USGBC Submittal Alignment (July 2026 Reference Guide):**
+  - **MRp2 (p. 378):** Data hierarchy justification (EPDs → regional/software defaults), 3 primary contributors & strategy evaluation, Bill of Materials (A1–A3) or WBLCA software output (aligned with CarboRevit's Page 1 Top-3 Hotspots, 9-category checklist & CSV export), plus Core & Shell IPp4 Tenant Guidelines.
+  - **MRc2 (p. 397):** Confirm as-constructed quantities (or ≤ 10% variance from as-designed) across **Option 1 WBLCA** (Baseline/Proposed raw CSV + assumptions/scope/process), **Option 2 EPD Analysis** (Path 1 Project-Average / Path 2 Type III EPDs), or **Option 3 Construction Activity Carbon Tracking** (monthly & shipment logs).
 
 1. **LOD 200 Missing 3D Reinforcement & Override Control:** Schematic BIM models lack modeled 3D rebar (~35% of structural carbon; verified on a `150 mm` RC wall of `5.664 m³`: `1,807.95 kg` concrete + `901.71 kg` rebar = **`2,709.66 kg CO₂e`**). *Mitigation:* Impute empirical rebar density (`80–200 kg/m³`) as explicit engineering assumptions (not LEED rules), allow manual overrides, and disable automatic rebar estimates when actual reinforcement is modeled.
 2. **Partial Inventory Coverage & 9-Category MRp2 Gap:** In our IFC prototype audit, **7 of 15 elements (46.7%)** yielded **`30,694 kg CO₂e`** (`65%` concrete, `35%` rebar), with `-23.5%` sensitivity savings (`23,482.1 kg CO₂e`) under `-20%` concrete / `-30%` steel EF cuts. *Mitigation:* Label partial outputs strictly as **preliminary quantified carbon** (not total building carbon), display all **9 required MRp2 categories** (*Asphalt, Concrete, Masonry, Structural steel, Insulation, Aluminum extrusions, Structural wood & composites, Cladding, Glass*) distinguishing confirmed absence from missing data, and separate window glass & frame quantities.

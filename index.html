@@ -39,7 +39,7 @@
         </button>
         <button id="nav-btn-page2" onclick="switchPage(2)"
           class="px-3.5 py-2 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition">
-          📄 Page 2: Proposal &amp; Tech Review (PDFs)
+          📄 Page 2: Proposal, Audit &amp; USGBC MR Docs
         </button>
         <button id="nav-btn-page3" onclick="switchPage(3)"
           class="px-3.5 py-2 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition">
@@ -406,6 +406,47 @@
           <div id="mrp2-9cat-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
         </div>
       </div>
+
+      <!-- Official USGBC LEED v5 BD+C Reference Guide (July 2026) Submittal Mapping -->
+      <div class="bg-[var(--card)] border border-sky-500/30 rounded-xl p-5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+          <div>
+            <h2 class="text-sm font-bold">📑 USGBC LEED v5 MRp2 &amp; MRc2 Official Submittal Alignment (Reference Guide, July 2026)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Direct mapping between CarboRevit outputs and official USGBC MR documentation tables (MRp2 p. 378 &amp; MRc2 p. 397)
+            </p>
+          </div>
+          <button onclick="switchPage(2)" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 hover:bg-sky-500/25 transition shrink-0">
+            📄 Open USGBC MR Guide PDF (Page 2) ↗
+          </button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-bold text-emerald-400">MRp2 Quantify &amp; Assess (Ref. Guide p. 378)</div>
+            <ul class="list-disc list-inside text-[var(--muted-foreground)] space-y-1 leading-relaxed">
+              <li><strong>Data Hierarchy:</strong> Manufacturer EPDs first; regional/software defaults with justification.</li>
+              <li><strong>3 Primary Contributors + Strategies:</strong> Automated live above &amp; exported in CSV.</li>
+              <li><strong>A1–A3 Deliverable:</strong> WBLCA software output (if attempting MRc2) or Bill of Materials worksheet (CSV export).</li>
+              <li><strong>Core &amp; Shell:</strong> Communicate measurements &amp; suppliers in IPp4 Tenant Guidelines.</li>
+            </ul>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-bold text-sky-400">MRc2 Option 1 &amp; 2 (Ref. Guide p. 397)</div>
+            <ul class="list-disc list-inside text-[var(--muted-foreground)] space-y-1 leading-relaxed">
+              <li><strong>Quantity Rule:</strong> Confirm <em>as-constructed</em> quantities OR <em>as-designed</em> within <strong>≤ 10%</strong> change.</li>
+              <li><strong>Option 1 (WBLCA):</strong> Baseline &amp; Proposed LCA reports + raw output file (<strong>CSV</strong>) + assumptions/scope/process.</li>
+              <li><strong>Option 2 (EPD Analysis):</strong> Path 1 Project-Average (industry avg vs. project-specific sum) or Path 2 Materials-Type (Type III EPDs).</li>
+            </ul>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-bold text-amber-400">MRc2 Option 3 &amp; Full MR Scope (pp. 372–433)</div>
+            <ul class="list-disc list-inside text-[var(--muted-foreground)] space-y-1 leading-relaxed">
+              <li><strong>Option 3 (Construction Tracking):</strong> Tracking process description + monthly logs, photos &amp; inbound/outbound shipment logs.</li>
+              <li><strong>Full LEED v5 MR Suite:</strong> MRp1 Zero Waste (p. 372), <strong>MRp2 (p. 378)</strong>, MRc1 Reuse (p. 387), <strong>MRc2 (p. 397)</strong>, MRc3 Low-Emitting (p. 413), MRc4 Procurement (p. 423), MRc5 C&amp;D Waste (p. 433).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- ======================================================================= -->
@@ -435,7 +476,11 @@
           </a>
           <a href="04.pdf" target="_blank" download="Khaing_Thinzar_LEEDv5_MRp2_Technical_Review.pdf"
             class="px-4 py-2 text-xs font-bold rounded-lg bg-sky-500 text-white hover:bg-sky-600 transition inline-flex items-center gap-1.5">
-            ⬇️ Download Khaing's Tech Review (.PDF)
+            ⬇️ Khaing's Tech Review (.PDF)
+          </a>
+          <a href="LEED_v5_MR_Documentation_Guide_Jul2026.pdf" target="_blank" download
+            class="px-4 py-2 text-xs font-bold rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400 transition inline-flex items-center gap-1.5">
+            ⬇️ USGBC MR Guide Jul 2026 (.PDF)
           </a>
         </div>
       </div>
@@ -445,7 +490,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
             <span class="px-2 py-0.5 text-xs font-bold rounded bg-sky-500/15 text-sky-400 border border-sky-500/30">
-              Technical Review • Khaing Thinzar (D11513802) • 2 Dec 2026
+              Document 1 • Technical Review • Khaing Thinzar (D11513802) • 2 Dec 2026
             </span>
             <div class="text-sm font-bold mt-1.5">
               📋 BIM-Based Embodied Carbon Application — Technical Review &amp; Development Recommendations (LEED v5 MRp2)
@@ -463,12 +508,40 @@
             </a>
           </div>
         </div>
-        <div class="w-full h-[620px] rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--background)]">
+        <div class="w-full h-[600px] rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--background)]">
           <iframe src="04.pdf" class="w-full h-full" title="Khaing Thinzar LEED v5 MRp2 Technical Review PDF"></iframe>
         </div>
       </div>
 
-      <!-- Document 2: Master's Research Proposal (Research_Proposal_For_Professor_EN.pdf) -->
+      <!-- Document 2: Official USGBC LEED v5 BD+C Reference Guide (July 2026) — Materials & Resources -->
+      <div class="bg-[var(--card)] border border-amber-500/35 rounded-xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="px-2 py-0.5 text-xs font-bold rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
+              Document 2 • Official USGBC LEED v5 BD+C Reference Guide (July 2026)
+            </span>
+            <div class="text-sm font-bold mt-1.5">
+              📑 Materials &amp; Resources (MR) Official Documentation Tables — MRp1 to MRc5 (pp. 372–433)
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)]">
+              Official USGBC submittal requirements for <strong>MRp2 (p. 378)</strong> (data hierarchy, 3 primary contributors, BOM A1–A3 / WBLCA output, Core &amp; Shell IPp4) and <strong>MRc2 (p. 397)</strong> (≤10% as-built quantity check, Option 1 WBLCA CSV, Option 2 EPD Analysis, Option 3 Construction Tracking).
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0">
+            <a href="LEED_v5_MR_Documentation_Guide_Jul2026.pdf" target="_blank" download class="text-xs font-bold text-emerald-400 hover:underline">
+              ⬇️ Download PDF
+            </a>
+            <a href="LEED_v5_MR_Documentation_Guide_Jul2026.pdf" target="_blank" class="text-xs font-semibold text-amber-400 hover:underline">
+              Open PDF in Full Tab ↗
+            </a>
+          </div>
+        </div>
+        <div class="w-full h-[600px] rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--background)]">
+          <iframe src="LEED_v5_MR_Documentation_Guide_Jul2026.pdf" class="w-full h-full" title="USGBC LEED v5 MR Documentation Reference Guide July 2026"></iframe>
+        </div>
+      </div>
+
+      <!-- Document 3: Master's Research Proposal (Research_Proposal_For_Professor_EN.pdf) -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm space-y-3">
         <div class="flex items-center justify-between">
           <span class="text-xs font-bold text-[var(--muted-foreground)]">📄 Embedded PDF Preview (Research_Proposal_For_Professor_EN.pdf)</span>
@@ -700,7 +773,7 @@ sequenceDiagram
                 <strong class="text-[var(--foreground)]">2. Material Naming, Native Formats &amp; Imperial Units:</strong> Elements are classified by bilingual material/layer names (<code class="text-sky-400">Concrete/混凝土</code>, <code class="text-sky-400">Steel/鋼</code>, <code class="text-sky-400">Glass/玻璃</code>, <code class="text-sky-400">Brick/磚</code>, <code class="text-sky-400">Timber/木</code>); Revit/SketchUp direct conversion takes 1–3 min via local server and Archicad <code class="text-sky-400">.pln</code> requires IFC export. <em>Mitigation:</em> Missing-data right-panel diagnostics, strict CSV schema validation, and built-in Archicad IFC export steps.
               </div>
               <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
-                <strong class="text-[var(--foreground)]">3. LEED v5 MRp2 Compliance Audit &amp; Scope Guardrails (Khaing Thinzar Review, 2 Dec 2026):</strong> Ref: <em>USGBC LEED v5 BD+C Rating System (Feb 2026, pp. 127–128 &amp; 132–136)</em>. Current output uses generic A1–A3 defaults (avoiding A4 transport mixing) and must be labeled <strong>preliminary quantified carbon</strong> when partial elements are counted (e.g., 7/15 = 46.7% elements → <code class="text-emerald-400">30,694 kg CO₂e</code>; verified 150 mm RC wall <code class="text-sky-400">5.664 m³ = 2,709.66 kg CO₂e</code>). High-priority next steps: display all 9 MRp2 categories (distinguishing confirmed absence from missing data), separate window glass/frame quantities, add editable sourced factors, and disable rebar assumptions when actual rebar is modeled.
+                <strong class="text-[var(--foreground)]">3. LEED v5 MRp2 / MRc2 Compliance Audit &amp; Submittal Guardrails:</strong> Ref: <em>USGBC LEED v5 BD+C Rating System (Feb 2026, pp. 127–128, 132–136)</em> &amp; <em>Reference Guide (July 2026, MRp2 p. 378 &amp; MRc2 p. 397)</em>. Current output uses generic A1–A3 defaults (justified under USGBC data hierarchy when EPDs are unavailable; no A4 mixing) and must be labeled <strong>preliminary quantified carbon</strong> when partial elements are counted (7/15 = 46.7% → <code class="text-emerald-400">30,694 kg CO₂e</code>; 150 mm RC wall <code class="text-sky-400">5.664 m³ = 2,709.66 kg CO₂e</code>). Full MRc2 submittal requires confirming as-constructed quantities (or ≤10% change from as-designed) across Option 1 (WBLCA + raw CSV), Option 2 (EPD Analysis), or Option 3 (Construction Tracking).
               </div>
             </div>
           </div>
@@ -773,7 +846,7 @@ sequenceDiagram
         <div class="space-y-1">
           <div class="font-extrabold text-sky-400">🎯 Higher Accuracy via BIM Element Classes</div>
           <p class="text-[var(--muted-foreground)] leading-relaxed">
-            Unlike generic mesh files (<code>.obj/.dxf</code>), <code>.ifc</code> preserves BIM classes for element-specific rebar ratios (<code>IfcColumn 200</code>, <code>IfcBeam 160</code>, <code>IfcSlab 90</code>, <code>IfcWall 80 kg/m³</code>) and auto-excludes non-MRp2 furniture &amp; MEP.
+            Unlike generic mesh files (<code>.obj/.dxf</code>), <code>.ifc</code> preserves BIM classes for element-specific rebar ratios (<code>IfcColumn 200</code>, <code>IfcBeam 160</code>, <code>IfcSlab 90</code>, <code>IfcWall 80 kg/m³</code>), auto-excludes non-MRp2 furniture/MEP, and supports <strong>MRp2 BOM (p. 378) &amp; MRc2 Option 1/2 (p. 397)</strong> submittal workflows.
           </p>
         </div>
         <div class="space-y-1">
@@ -810,15 +883,23 @@ sequenceDiagram
         note: "【白話講稿】老師、各位同學好，我們是 CarboRevit 團隊。我們以『Who Needs What（誰需要什麼）』打造這套 LEED v5 減碳平台：第一、老師、同學與業主只要有瀏覽器，給他們免安裝、免 .cmd 的網頁連結（最推薦使用 .ifc 直接算碳排）；第二、Windows + Revit 2024 / SketchUp 2024 想直接匯入原始 .rvt/.skp 的人，提供解壓縮雙擊即用的 Desktop Kit；第三、Rhino 8 設計師，提供已完成的 Grasshopper 元件（後續打包為 Rhino Package）。<br/>(English: Today we present CarboRevit—designed around a 'Who Needs What' 3-tier delivery strategy: a zero-install Web Link for browser users (with .ifc recommended and no .cmd needed), an unzip-and-click Desktop Kit for Windows Revit/SketchUp 2024 direct .rvt/.skp import, and built Grasshopper components for Rhino 8.)"
       },
       {
-        part: "PART A • LEED V5 DECARBONIZATION (USGBC FEB 2026)",
+        part: "PART A • LEED V5 DECARBONIZATION (USGBC FEB & JULY 2026)",
         title: "What Changed in LEED v5 BD+C?",
-        subtitle: "Ref: USGBC LEED v5 BD+C Rating System (Feb 2026, pp. 127–128 & 132–136)",
+        subtitle: "Ref: USGBC Rating System (Feb 2026, pp. 127–136) & Reference Guide (July 2026, MRp2 p. 378 & MRc2 p. 397)",
         cards: [
-          { tag: "MRp2 (pp. 127–128)", title: "Mandatory A1–A3 & 9 Categories", desc: "Requires A1–A3 GWP for structure, enclosure, hardscape & ancillary structures, plus top 3 hotspots & reduction strategies." },
-          { tag: "MRc2 (pp. 132–136)", title: "Up to 6 pts (NC) / 8 pts (C&S)", desc: "Pathway-specific embodied carbon reductions (e.g., 10%–40%+ tiers) earn up to 6 pts for New Construction & 8 pts for Core & Shell." },
+          { tag: "MRp2 (p. 127 / p. 378)", title: "Mandatory A1–A3 & Submittal Docs", desc: "Requires data hierarchy justification (EPDs → regional defaults), 9 categories, 3 primary contributors, reduction strategies & BOM/WBLCA A1–A3 output." },
+          { tag: "MRc2 (p. 132 / p. 397)", title: "3 Official Options (6 NC / 8 C&S)", desc: "Verify as-constructed quantities (or ≤10% change): Option 1 WBLCA (raw CSV), Option 2 EPD Analysis (Project-Avg / Type III), or Option 3 Construction Tracking." },
           { tag: "Green Energy (EAp1)", title: "Operational Carbon & Solar", desc: "Tracks annual electricity carbon alongside embodied carbon and rewards on-site rooftop solar PV generation." }
         ],
-        note: "【白話講稿】根據組員 Khaing Thinzar 查核最新 2026 年 2 月版 USGBC LEED v5 BD+C 規範（第 127–128 頁與 132–136 頁）：第一、MRp2 強制要求計算結構、外殼、景觀鋪面與附屬構造的 A1–A3 隱含碳排，且須點出前三大碳熱點與減碳策略；第二、MRc2 依路徑最高可拿 6 分（新建建築）或 8 分（核心與外殼）；第三、EAp1 則同步評估營運碳排與屋頂太陽能。<br/>(English: Per the February 2026 USGBC LEED v5 BD+C Rating System (pp. 127–128, 132–136): MRp2 mandates A1–A3 GWP across 9 material categories plus the top 3 carbon hotspots and reduction strategies; MRc2 offers up to 6 points for New Construction and 8 for Core & Shell; and EAp1 integrates operational solar PV.)"
+        table: {
+          headers: ["USGBC LEED v5 Credit (July 2026 Ref. Guide)", "Official Documentation Requirement", "How CarboRevit Supports It"],
+          rows: [
+            ["MRp2 Quantify & Assess (p. 378)", "Data hierarchy justification, 3 primary contributors, strategies, BOM A1–A3 / WBLCA & IPp4", "Page 1 Live Top-3 Hotspots, 9-Cat Audit & CSV Export"],
+            ["MRc2 Opt 1 WBLCA & Opt 2 EPD (p. 397)", "≤10% as-built quantity check, Baseline/Proposed raw CSV output & Type III EPD sums", "Validated CSV I/O, What-If Baseline vs. Proposed & .IFC 3D"],
+            ["MRc2 Opt 3 Construction Tracking (p. 397)", "Tracking process, monthly logs, photos & inbound/outbound shipment emission estimates", "Future construction-phase tracking module"]
+          ]
+        },
+        note: "【白話講稿】結合 USGBC 2026 年 2 月版評分系統與 2026 年 7 月版官方 Reference Guide（MRp2 第 378 頁、MRc2 第 397 頁）：MRp2 強制要求交代資料來源層級（優先 EPD、其次區域預設值）、列出前三大碳熱點、減碳策略與 A1–A3 物料清單（BOM）或 WBLCA 輸出；MRc2 則提供三大路徑——Option 1 全生命週期 WBLCA（須附原始 CSV 檔）、Option 2 EPD 分析（專案平均或 Type III EPD）、Option 3 施工碳排追蹤，且須確認竣工數量與設計值誤差在 10% 以內！<br/>(English: Combining the Feb 2026 Rating System and July 2026 Reference Guide (MRp2 p. 378, MRc2 p. 397): MRp2 mandates data-hierarchy justification, the 3 primary contributors, reduction strategies, and A1–A3 BOM/WBLCA outputs; MRc2 requires verifying ≤10% as-built quantity variance across Option 1 WBLCA raw CSV, Option 2 EPD Analysis, or Option 3 Construction Tracking.)"
       },
       {
         part: "PART A • EARLY STAGE IMPACT",
@@ -979,8 +1060,8 @@ sequenceDiagram
         title: "Explore All 5 Live Portal Tabs Now!",
         subtitle: "Complete End-to-End LEED v5 Assessment Across All 3 Teammates' Modules",
         cards: [
-          { tag: "Page 1 • Simulator & MRp2", title: "🎛️ Sliders + 9-Cat Checklist", desc: "Upload Revit CSVs, test invalid input errors, track Live Top-3 Hotspots & All 9 MRp2 Categories, and export reports with assumptions." },
-          { tag: "Page 2 & 4 • Audits & Diagrams", title: "📄 Khaing PDF + Mermaid Specs", desc: "Read Khaing Thinzar's full LEED v5 MRp2 Technical Review PDF & Proposal (Page 2), plus Mermaid diagrams & AI Record (Page 4)." },
+          { tag: "Page 1 • Simulator & MRp2", title: "🎛️ Sliders + MRp2/MRc2 Docs", desc: "Upload Revit CSVs, test invalid input errors, view Live Top-3 Hotspots, All 9 MRp2 Categories & July 2026 USGBC submittal checklist + CSV export." },
+          { tag: "Page 2 & 4 • Audits & Docs", title: "📄 3 PDFs + Mermaid Specs", desc: "Inspect Khaing's Tech Review PDF, Official USGBC MR Guide (Jul 2026) & Proposal (Page 2), plus Mermaid diagrams & AI Record (Page 4)." },
           { tag: "Page 5 • 3D Viewer (.ifc)", title: "🧊 Chin-Yi 3D Carbon Viewer", desc: "Open .ifc (Recommended—zero .cmd) plus .dwg/.dxf/.3dm/.obj/.glb/.stl locally in browser + 1-click sample model downloads." }
         ],
         note: "【白話講稿】接下來我們可以直接在網站現場 Demo 全部五個分頁：Page 1 看 CSV 防呆、即時前三大碳熱點與九大 MRp2 材料檢核表；Page 2 看 Khaing 的 LEED v5 技術審查 PDF 與提案書；Page 4 看三張 Mermaid 架構圖；Page 5 直接用瀏覽器打開 Chin-Yi 的 3D 隱含碳檢視器！<br/>(English: Now let's demo our 5-tab live portal: Page 1 for CSV validation, Live Top-3 Hotspots & the 9-category MRp2 checklist; Page 2 for Khaing's Technical Review PDF & Proposal; Page 4 for Mermaid architecture diagrams; and Page 5 for Chin-Yi's .ifc-recommended 3D Carbon Viewer!)"
@@ -1387,9 +1468,10 @@ sequenceDiagram
       const top3 = [...LAST_COMPUTED_ROWS].sort((a, b) => b.propTons - a.propTons).slice(0, 3);
       const lines = [
         '# CarboRevit LEED v5 Preliminary Embodied Carbon Assessment Report (A1-A3 Only)',
-        '# Reference: USGBC LEED v5 BD+C Rating System (Feb 2026, pp. 127-128 MRp2 & pp. 132-136 MRc2)',
-        '# Boundary & Assumptions: Preliminary design-stage estimate using generic CLF/Taiwan ABRI defaults; excludes A4 transport and B-C stages; LOD 200 rebar ratios are engineering assumptions.',
-        `# Top 3 Carbon Hotspots: ${top3.map((r, i) => `#${i + 1} ${r.shortName} (${r.propTons.toFixed(1)} tCO2e)`).join(' | ')}`,
+        '# References: USGBC LEED v5 BD+C Rating System (Feb 2026, pp. 127-128 & 132-136) & Reference Guide (July 2026, MRp2 p. 378 & MRc2 p. 397)',
+        '# Submittal Alignment: MRp2 Bill of Materials (A1-A3) / MRc2 Option 1 Raw WBLCA CSV & Option 2 Path 1 Industry-Average vs. Project-Specific Summary (Verify <=10% as-built quantity change for MRc2)',
+        '# Data Hierarchy & Assumptions: Manufacturer EPDs prioritized when available; currently using generic CLF/Taiwan ABRI defaults for preliminary design stage; excludes A4 transport and B-C stages; LOD 200 rebar ratios are engineering assumptions.',
+        `# Top 3 Primary Contributors: ${top3.map((r, i) => `#${i + 1} ${r.shortName} (${r.propTons.toFixed(1)} tCO2e)`).join(' | ')}`,
         '',
         'Dataset,Revit_BuiltInCategory,Category_Name,Quantity,Unit,Baseline_tCO2e,Proposed_tCO2e,Reduction_Pct,Heatmap_Status'
       ];
