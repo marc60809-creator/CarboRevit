@@ -137,7 +137,10 @@
       <!-- Top KPI Scorecard Row -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
-          <div class="text-xs font-medium text-[var(--muted-foreground)]">Total Upfront Embodied Carbon (A1–A3)</div>
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">Preliminary Embodied Carbon (A1–A3)</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">Preliminary</span>
+          </div>
           <div class="flex items-baseline gap-2 mt-1">
             <span id="kpi-proposed-ec" class="text-2xl font-bold">1,057.1</span>
             <span class="text-xs font-semibold text-[var(--muted-foreground)]">tCO₂e</span>
@@ -151,27 +154,30 @@
         </div>
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
-          <div class="text-xs font-medium text-[var(--muted-foreground)]">Embodied Carbon Reduction (MRc2)</div>
+          <div class="text-xs font-medium text-[var(--muted-foreground)]">Sensitivity Carbon Reduction (MRc2)</div>
           <div class="flex items-baseline gap-2 mt-1">
             <span id="kpi-reduction-pct" class="text-2xl font-bold text-emerald-500">-15.3%</span>
             <span id="kpi-saved-tons" class="text-xs font-semibold text-emerald-500">(191.3 t saved)</span>
           </div>
           <div class="text-xs text-[var(--muted-foreground)] mt-2">
-            Next Credit Threshold: <span id="kpi-next-tier-hint" class="font-semibold text-[var(--foreground)]">4.7% more for 2 pts</span>
+            Next Tier Benchmark: <span id="kpi-next-tier-hint" class="font-semibold text-[var(--foreground)]">4.7% more for 2 pts</span>
           </div>
         </div>
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-[var(--muted-foreground)]">LEED v5 MRc2 Credit Score</span>
-            <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-500/15 text-emerald-500">MRp2 Met</span>
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">LEED v5 MRc2 Screening</span>
+            <span class="px-2 py-0.5 text-xs font-bold rounded bg-sky-500/15 text-sky-400">MRp2 Audit</span>
           </div>
           <div class="flex items-baseline gap-2 mt-1">
             <span id="kpi-mrc2-points" class="text-3xl font-extrabold text-emerald-500">1</span>
-            <span class="text-sm font-semibold text-[var(--muted-foreground)]">/ 4 Points</span>
+            <span class="text-sm font-semibold text-[var(--muted-foreground)]">/ 4 Tiers*</span>
           </div>
           <div id="kpi-mrc2-tier-badge" class="text-xs font-semibold mt-1 text-sky-500">
             Tier 1 (≥10% Reduction)
+          </div>
+          <div class="text-[10px] text-[var(--muted-foreground)] mt-0.5">
+            *USGBC Feb 2026 MRc2: up to 6 pts NC / 8 pts C&amp;S
           </div>
         </div>
 
@@ -364,6 +370,40 @@
               </table>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- LEED v5 MRp2 Compliance Panel (Khaing Thinzar Technical Review — USGBC Feb 2026, pp. 127–128) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+            <div>
+              <h2 class="text-sm font-bold">🔥 Live Top 3 Carbon Hotspots &amp; Reduction Strategies</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Required by LEED v5 MRp2 (USGBC Feb 2026, pp. 127–128)</p>
+            </div>
+            <button onclick="switchPage(2)" class="px-2.5 py-1 text-[11px] font-bold rounded-md bg-sky-500/15 text-sky-400 border border-sky-500/30 hover:bg-sky-500/25 transition shrink-0">
+              View Audit PDF ↗
+            </button>
+          </div>
+          <div id="top3-hotspots-list" class="space-y-2.5 text-xs"></div>
+          <div class="text-[11px] text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] leading-relaxed">
+            <strong>Assumptions &amp; Boundary Note:</strong> Strict A1–A3 upfront carbon (excludes A4 transport &amp; B–C stages). Values are <strong>preliminary design-stage sensitivity estimates</strong> using generic CLF/Taiwan ABRI defaults and assumed LOD 200 rebar ratios—disable auto-rebar when actual reinforcement is modeled.
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+            <div>
+              <h2 class="text-sm font-bold">📋 All 9 LEED v5 MRp2 Material Categories Checklist</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Distinguishes <strong>Quantified</strong>, <strong>Missing Data</strong> &amp; <strong>Confirmed Absent</strong> (click unquantified badges to toggle status)
+              </p>
+            </div>
+            <span id="mrp2-coverage-badge" class="px-2.5 py-1 text-xs font-bold rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
+              Preliminary Screening
+            </span>
+          </div>
+          <div id="mrp2-9cat-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
         </div>
       </div>
     </div>
@@ -936,25 +976,25 @@ sequenceDiagram
       },
       {
         part: "LIVE WEB DEMO & TECHNICAL DESIGN REVIEW",
-        title: "Try Our Live Interactive Simulator Now!",
-        subtitle: "Switch to Page 1 for Live Demo or Page 4 for Stage 2 Architecture Diagrams",
+        title: "Explore All 5 Live Portal Tabs Now!",
+        subtitle: "Complete End-to-End LEED v5 Assessment Across All 3 Teammates' Modules",
         cards: [
-          { tag: "Live Page 1", title: "CSV Validator & 6 Sliders", desc: "Upload Revit CSVs, test invalid input error handling, drag 6 sliders, and export LEED v5 compliance reports." },
-          { tag: "Live Page 2 & 4", title: "Proposal PDF & Tech Diagrams", desc: "Inspect the Research Proposal PDF (Page 2) and live Mermaid Workflow, Data-Flow & Sequence diagrams (Page 4)." },
-          { tag: "Live Page 5 (3D Viewer)", title: "🧊 Chin-Yi 3D Carbon Viewer", desc: "Embedded client-side 3D viewer on Page 5: open .ifc, .dwg, .dxf, .3dm, .obj, .glb & .stl directly + download sample models." }
+          { tag: "Page 1 • Simulator & MRp2", title: "🎛️ Sliders + 9-Cat Checklist", desc: "Upload Revit CSVs, test invalid input errors, track Live Top-3 Hotspots & All 9 MRp2 Categories, and export reports with assumptions." },
+          { tag: "Page 2 & 4 • Audits & Diagrams", title: "📄 Khaing PDF + Mermaid Specs", desc: "Read Khaing Thinzar's full LEED v5 MRp2 Technical Review PDF & Proposal (Page 2), plus Mermaid diagrams & AI Record (Page 4)." },
+          { tag: "Page 5 • 3D Viewer (.ifc)", title: "🧊 Chin-Yi 3D Carbon Viewer", desc: "Open .ifc (Recommended—zero .cmd) plus .dwg/.dxf/.3dm/.obj/.glb/.stl locally in browser + 1-click sample model downloads." }
         ],
-        note: "【白話講稿】接下來我會切換到 Page 1 現場操作 CSV 錯誤防呆測試與減碳拉桿，並切換到 Page 5 直接展示 Chin-Yi 開發的 3D 隱含碳檢視器（支援 .obj/.3dm/.dxf/.ifc 等七種格式直接渲染），以及 Page 4 查看完整 Mermaid 系統架構圖！<br/>(English: Next, let's switch to Page 1 for the CSV validator & What-If simulator, Page 5 for Chin-Yi's live 3D Embodied Carbon Viewer, and Page 4 for our Mermaid architecture diagrams!)"
+        note: "【白話講稿】接下來我們可以直接在網站現場 Demo 全部五個分頁：Page 1 看 CSV 防呆、即時前三大碳熱點與九大 MRp2 材料檢核表；Page 2 看 Khaing 的 LEED v5 技術審查 PDF 與提案書；Page 4 看三張 Mermaid 架構圖；Page 5 直接用瀏覽器打開 Chin-Yi 的 3D 隱含碳檢視器！<br/>(English: Now let's demo our 5-tab live portal: Page 1 for CSV validation, Live Top-3 Hotspots & the 9-category MRp2 checklist; Page 2 for Khaing's Technical Review PDF & Proposal; Page 4 for Mermaid architecture diagrams; and Page 5 for Chin-Yi's .ifc-recommended 3D Carbon Viewer!)"
       },
       {
         part: "STAGE 2 TECHNICAL DESIGN REVIEW & MVP",
         title: "Thank You — Questions & Discussion",
         subtitle: "Chu-Shian Tsau (M11513039) • Khaing Thinzar (D11513802) • Chin-Yi Yang (R14544029)",
         cards: [
-          { tag: "Click Above", title: "🎛️ Page 1: Interactive Simulator", desc: "Test live CSV upload/validation, What-If material swaps & 3D Carbon Heatmap." },
-          { tag: "Click Above", title: "🧊 Page 5: 3D Carbon Viewer", desc: "Launch Chin-Yi's live 3D viewer (.ifc/.3dm/.obj/.dxf/.dwg/.glb/.stl) right in the browser." },
-          { tag: "Click Above", title: "🛠️ Page 4: Tech Design Review", desc: "Review Workflow, Architecture/Data-Flow & Sequence diagrams + Khaing's MRp2 Audit." }
+          { tag: "Page 1 & Page 2", title: "🎛️ Simulator + 📋 Tech Review PDF", desc: "Live What-If swaps, Top-3 Hotspots & 9 MRp2 categories (Page 1) + Khaing's full PDF review (Page 2)." },
+          { tag: "Page 5 (Recommended .ifc)", title: "🧊 Chin-Yi 3D Carbon Viewer", desc: "Zero-.cmd browser 3D viewer for .ifc, .3dm, .obj, .dxf, .dwg, .glb & .stl with verified sample models." },
+          { tag: "Page 4 • Architecture", title: "🛠️ Stage 2 & Final Tech Review", desc: "Mermaid Workflow, Architecture/Data-Flow & Sequence diagrams + AI Error Supervision Record." }
         ],
-        note: "【白話講稿】感謝老師與各位同學的聆聽！現在我們可以切到 Page 1 模擬器、Page 5 的 3D 檢視器現場操作 Demo，或到 Page 4 查看架構圖，也歡迎老師給予指導。<br/>(English: Thank you for listening! We welcome your feedback and questions as we demo Page 1's simulator, Page 5's 3D Carbon Viewer, and Page 4's architecture review.)"
+        note: "【白話講稿】感謝老師與各位同學的聆聽！現在我們可以切到 Page 1 模擬器與 MRp2 檢核表、Page 2 審查報告、Page 5 的 3D 檢視器現場操作 Demo，也歡迎老師給予指導。<br/>(English: Thank you for listening! We welcome your feedback and questions as we demo Page 1's simulator & MRp2 checklist, Page 2's Technical Review PDF, Page 4's diagrams, and Page 5's 3D Carbon Viewer.)"
       }
     ];
 
@@ -1302,18 +1342,70 @@ sequenceDiagram
       reader.readAsText(file);
     }
 
+    const MRP2_MANUAL_STATUS = {
+      aluminum: 'missing',
+      asphalt: 'absent',
+      masonry: 'absent',
+      insulation: 'missing',
+      cladding: 'absent'
+    };
+
+    const HOTSPOT_STRATEGIES = {
+      floors: 'Increase SCM concrete replacement (slag/fly ash) or swap slabs to hybrid CLT mass timber.',
+      beams: 'Specify EAF recycled rebar (0.95 kgCO₂e/kg), optimize span rebar density, or test glulam beams.',
+      columns: 'Use high-SCM low-carbon concrete mix (30–45% slag) with verified regional EPDs & EAF steel.',
+      glazing: 'Specify high-recycled-content aluminum mullions & separate glass/frame quantities per MRp2.',
+      walls: 'Reduce exterior RC wall thickness or substitute slag-blended precast panels.',
+      roofs: 'Combine low-carbon roof deck concrete with maximized rooftop Solar PV coverage (EAp1/EAc1).'
+    };
+
+    function toggleMrp2Status(key) {
+      MRP2_MANUAL_STATUS[key] = (MRP2_MANUAL_STATUS[key] === 'missing') ? 'absent' : 'missing';
+      updateSimulation();
+    }
+
+    function getMrp2NineCategories(timberPct) {
+      const hasConcrete = CATEGORIES.some(c => c.isConcrete && c.qty > 0);
+      const hasRebar = CATEGORIES.some(c => c.rebarRatio > 0 && c.qty > 0);
+      const hasGlazing = CATEGORIES.some(c => c.id === 'glazing' && c.qty > 0);
+      return [
+        { key: 'concrete', name: '1. Concrete', status: hasConcrete ? 'quantified' : 'missing', note: hasConcrete ? 'Quantified (assumed grade; A1–A3)' : 'Not detected' },
+        { key: 'steel', name: '2. Structural Steel', status: hasRebar ? 'quantified' : 'missing', note: hasRebar ? 'Rebar imputed (LOD 200 assumption)' : 'Not detected' },
+        { key: 'glass', name: '3. Glass', status: hasGlazing ? 'quantified' : 'missing', note: hasGlazing ? 'Curtain wall estimated (split frame/glass)' : 'Windows excluded' },
+        { key: 'wood', name: '4. Structural Wood', status: timberPct > 0 ? 'quantified' : 'absent', note: timberPct > 0 ? `CLT/Glulam swap (${timberPct}%) quantified` : 'Confirmed absent (0% timber swap)' },
+        { key: 'aluminum', name: '5. Aluminum Extrusions', status: MRP2_MANUAL_STATUS.aluminum, toggleable: true, note: MRP2_MANUAL_STATUS.aluminum === 'missing' ? 'Missing data: separate window frames' : 'Confirmed absent in project boundary' },
+        { key: 'insulation', name: '6. Insulation', status: MRP2_MANUAL_STATUS.insulation, toggleable: true, note: MRP2_MANUAL_STATUS.insulation === 'missing' ? 'Missing data: envelope insulation not modeled' : 'Confirmed absent / excluded' },
+        { key: 'asphalt', name: '7. Asphalt (Hardscape)', status: MRP2_MANUAL_STATUS.asphalt, toggleable: true, note: MRP2_MANUAL_STATUS.asphalt === 'missing' ? 'Missing data: verify site hardscape' : 'Confirmed absent (no asphalt paving)' },
+        { key: 'masonry', name: '8. Masonry', status: MRP2_MANUAL_STATUS.masonry, toggleable: true, note: MRP2_MANUAL_STATUS.masonry === 'missing' ? 'Missing data: verify CMU/brick partitions' : 'Confirmed absent (RC structure)' },
+        { key: 'cladding', name: '9. Cladding', status: MRP2_MANUAL_STATUS.cladding, toggleable: true, note: MRP2_MANUAL_STATUS.cladding === 'missing' ? 'Missing data: verify exterior cladding' : 'Confirmed absent (curtain wall + RC)' }
+      ];
+    }
+
     function exportComplianceCsv() {
+      const timberPct = parseFloat(document.getElementById('slider-timber').value) || 0;
+      const mrp2Cats = getMrp2NineCategories(timberPct);
+      const top3 = [...LAST_COMPUTED_ROWS].sort((a, b) => b.propTons - a.propTons).slice(0, 3);
       const lines = [
+        '# CarboRevit LEED v5 Preliminary Embodied Carbon Assessment Report (A1-A3 Only)',
+        '# Reference: USGBC LEED v5 BD+C Rating System (Feb 2026, pp. 127-128 MRp2 & pp. 132-136 MRc2)',
+        '# Boundary & Assumptions: Preliminary design-stage estimate using generic CLF/Taiwan ABRI defaults; excludes A4 transport and B-C stages; LOD 200 rebar ratios are engineering assumptions.',
+        `# Top 3 Carbon Hotspots: ${top3.map((r, i) => `#${i + 1} ${r.shortName} (${r.propTons.toFixed(1)} tCO2e)`).join(' | ')}`,
+        '',
         'Dataset,Revit_BuiltInCategory,Category_Name,Quantity,Unit,Baseline_tCO2e,Proposed_tCO2e,Reduction_Pct,Heatmap_Status'
       ];
       LAST_COMPUTED_ROWS.forEach(r => {
         lines.push(`"${ACTIVE_DATASET_NAME}",${r.revitCat || r.id},"${r.name}",${r.qty},${r.unit},${r.baseTons.toFixed(2)},${r.propTons.toFixed(2)},-${r.redPct.toFixed(1)}%,"${r.heat.label}"`);
       });
+      lines.push('');
+      lines.push('LEED_v5_MRp2_Category,Audit_Status,Notes');
+      mrp2Cats.forEach(c => {
+        lines.push(`"${c.name}","${c.status}","${c.note}"`);
+      });
       const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'CarboRevit_LEEDv5_Compliance_Report.csv';
+      a.download = 'CarboRevit_LEEDv5_Preliminary_Report.csv';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1465,6 +1557,63 @@ sequenceDiagram
           </tr>
         `;
       }).join('');
+
+      // Render Live Top 3 Carbon Hotspots (LEED v5 MRp2 Required)
+      const top3El = document.getElementById('top3-hotspots-list');
+      if (top3El) {
+        const sortedTop3 = [...computedRows].sort((a, b) => b.propTons - a.propTons).slice(0, 3);
+        top3El.innerHTML = sortedTop3.map((r, idx) => {
+          const sharePct = totalProposedTons > 0 ? (r.propTons / totalProposedTons * 100.0) : 0;
+          const strat = HOTSPOT_STRATEGIES[r.id] || 'Verify regional EPDs and evaluate low-carbon material substitutes.';
+          return `
+            <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-col gap-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-[var(--foreground)]">#${idx + 1} ${r.shortName}</span>
+                <span class="font-extrabold text-amber-400">${r.propTons.toFixed(1)} tCO₂e (${sharePct.toFixed(1)}%)</span>
+              </div>
+              <div class="text-[11px] text-[var(--muted-foreground)]">
+                <strong class="text-emerald-400">Strategy:</strong> ${strat}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render All 9 LEED v5 MRp2 Material Categories Checklist
+      const mrp2Grid = document.getElementById('mrp2-9cat-grid');
+      if (mrp2Grid) {
+        const mrp2Cats = getMrp2NineCategories(timberPct);
+        const quantifiedCount = mrp2Cats.filter(c => c.status === 'quantified').length;
+        const missingCount = mrp2Cats.filter(c => c.status === 'missing').length;
+        const covBadge = document.getElementById('mrp2-coverage-badge');
+        if (covBadge) {
+          covBadge.textContent = `${quantifiedCount}/9 Quantified • ${missingCount} Missing Data`;
+          covBadge.className = missingCount > 0
+            ? 'px-2.5 py-1 text-xs font-bold rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0'
+            : 'px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0';
+        }
+        mrp2Grid.innerHTML = mrp2Cats.map(c => {
+          const badgeStyle = c.status === 'quantified'
+            ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+            : (c.status === 'missing'
+              ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+              : 'bg-slate-500/15 text-slate-300 border-slate-500/30');
+          const statusLabel = c.status === 'quantified'
+            ? '✅ Quantified'
+            : (c.status === 'missing' ? '⚠️ Missing Data' : '➖ Confirmed Absent');
+          const clickAttr = c.toggleable ? `onclick="toggleMrp2Status('${c.key}')" title="Click to toggle between Missing Data and Confirmed Absent"` : '';
+          const cursorClass = c.toggleable ? 'cursor-pointer hover:border-sky-500/50 transition' : '';
+          return `
+            <div ${clickAttr} class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] ${cursorClass} flex flex-col justify-between gap-1.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold text-[var(--foreground)] truncate">${c.name}</span>
+              </div>
+              <span class="inline-block w-fit px-1.5 py-0.5 text-[10px] font-bold rounded border ${badgeStyle}">${statusLabel}</span>
+              <div class="text-[11px] text-[var(--muted-foreground)] leading-snug">${c.note}</div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function applyPreset(mode) {
