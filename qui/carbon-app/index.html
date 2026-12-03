@@ -1,0 +1,2775 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embodied Carbon Viewer</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f4f3f0; --surface: #fcfcfb; --surface-2: #f7f6f3; --ink: #1f1f1d; --ink-2: #55544f; --ink-3: #8a8983;
+    --line: #e2e1dc; --accent: #256abf; --accent-ink: #1c5cab; --warn: #b26b00; --viewer: #eceae5;
+    --font: "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif;
+    /* One spacing scale and one button size everywhere */
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+    --btn-h: 32px; --radius: 6px; --card-radius: 8px;
+    --panel-w: 360px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font); }
+  #app { display: grid; grid-template-columns: minmax(0, 1fr) var(--panel-w); height: 100vh; }
+
+  /* ---------------------------------------------------------------- stage: viewer + bar */
+  #stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  #view { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: var(--viewer); }
+  #view canvas { display: block; }
+  #status { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; flex-direction: column;
+    gap: var(--s2); padding: var(--s5); text-align: center; color: var(--ink-2); background: var(--viewer); }
+  #tip { position: absolute; pointer-events: none; background: rgba(31,31,29,.92); color: #fff; padding: 6px 9px;
+    border-radius: var(--radius); font-size: 12px; display: none; max-width: 300px; z-index: 7; }
+  #tip b { font-variant-numeric: tabular-nums; }
+
+  /* Bottom bar: model controls + colour legend (outside the canvas, never covers the model) */
+  #viewbar { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: var(--s2) var(--s4); padding: var(--s2) var(--s3); background: var(--surface); border-top: 1px solid var(--line); }
+  .vb-group { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); min-width: 0; }
+  .vb-title { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); white-space: nowrap; }
+  #legend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s3); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .lg { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; color: var(--ink-2); }
+  .sw { width: 14px; height: 12px; border-radius: 3px; flex: none; }
+
+  /* ---------------------------------------------------------------- controls */
+  .btn, button { font: inherit; font-size: 13px; font-weight: 600; height: var(--btn-h); padding: 0 var(--s3);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+    border: 1px solid var(--line); background: #fff; border-radius: var(--radius); cursor: pointer; color: var(--ink); }
+  button:hover:not(:disabled) { border-color: var(--ink-3); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary:not(:disabled) { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:not(:disabled):hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+  .btn-link { height: auto; padding: 0; border: 0; background: none; color: var(--accent); font-weight: 600; font-size: 12px; text-decoration: underline; }
+  .toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+  .toggle input { margin: 0; }
+
+  /* ---------------------------------------------------------------- import card (top-left) */
+  #toolbar { position: absolute; top: var(--s3); left: var(--s3); z-index: 5; display: flex; flex-direction: column; gap: var(--s2);
+    width: min(400px, calc(100% - 2 * var(--s3))); }
+  .card { background: rgba(252,252,251,.97); border: 1px solid var(--line); border-radius: var(--card-radius);
+    box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: var(--s2) var(--s3); }
+  .card[hidden], #notice[hidden], #tb-busy[hidden], #tb-view[hidden] { display: none; }
+  .tb-imports { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+  .tb-imports button { width: 100%; }
+  #formats { margin-top: var(--s2); font-size: 12px; color: var(--ink-2); }
+  #formats summary { cursor: pointer; font-weight: 600; color: var(--ink); list-style: none; display: flex; align-items: center; gap: 6px; }
+  #formats summary::-webkit-details-marker { display: none; }
+  #formats summary::before { content: "▸"; color: var(--ink-3); transition: transform .15s; }
+  #formats[open] summary::before { transform: rotate(90deg); }
+  .fmt-list { margin: var(--s2) 0 0; display: grid; grid-template-columns: auto 1fr; gap: var(--s1) var(--s2); align-items: baseline; }
+  .fmt-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+  .fmt-direct { background: #e6f0fb; color: #184f95; }
+  .fmt-convert { background: #fdf1df; color: #7a4a00; }
+  .fmt-export { background: #f2e9e9; color: #7a2a2a; }
+  .fmt-note { margin-top: var(--s2); color: var(--ink-3); }
+  #tb-busy { display: flex; align-items: center; gap: var(--s2); font-size: 13px; }
+  #busy-text { flex: 1; min-width: 0; }
+  #tb-view { display: flex; align-items: center; gap: var(--s2); font-size: 12px; color: var(--ink-3); }
+  #tb-view button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .spinner { width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+  #notice { font-size: 13px; padding: var(--s2) var(--s3); border-radius: var(--card-radius); background: rgba(252,252,251,.97);
+    border: 1px solid var(--line); box-shadow: 0 1px 3px rgba(0,0,0,.08); cursor: pointer; }
+  #notice[data-kind="error"] { border-color: #d89c9c; color: #8a1f1f; background: #fdf3f3; }
+
+  /* Archicad help dialog */
+  dialog { border: 1px solid var(--line); border-radius: var(--card-radius); padding: var(--s4) var(--s5); max-width: min(640px, calc(100vw - 32px));
+    color: var(--ink); background: var(--surface); box-shadow: 0 8px 30px rgba(0,0,0,.18); }
+  dialog::backdrop { background: rgba(31,31,29,.35); }
+  dialog h3 { margin: 0 0 var(--s1); font-size: 16px; }
+  dialog ol { padding-left: 20px; margin: var(--s3) 0; }
+  dialog li { margin: 6px 0; }
+  .dlg-actions { display: flex; justify-content: flex-end; gap: var(--s2); margin-top: var(--s3); }
+
+  /* ---------------------------------------------------------------- results panel */
+  #panel { overflow-y: auto; background: var(--surface); border-left: 1px solid var(--line); padding: var(--s4) var(--s4) var(--s5); }
+  h1 { font-size: 15px; margin: 0; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: var(--s5) 0 var(--s2);
+    display: flex; align-items: center; gap: 6px; }
+  h2[hidden] { display: none; }
+  .count { font-size: 11px; font-weight: 700; color: #fff; background: var(--warn); border-radius: 9px; padding: 0 7px; letter-spacing: 0; }
+  .count[hidden] { display: none; }
+  .sub { color: var(--ink-3); font-size: 12px; }
+  .muted { color: var(--ink-3); }
+  .mode { margin-top: var(--s2); font-size: 12px; color: var(--ink-2); padding: 6px var(--s2); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+  .mode b { color: var(--ink); }
+  .filebox { margin-top: var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--line); border-radius: var(--card-radius); background: #fff; }
+  .wf-badge { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+  #model-name { font-weight: 600; word-break: break-word; margin: 2px 0; }
+  .hero { font-size: 32px; font-weight: 650; font-variant-numeric: tabular-nums; margin-top: var(--s3); line-height: 1.15; }
+  .hero small { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+  .total-row { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s2); }
+  .row { display: flex; justify-content: space-between; gap: var(--s2); font-variant-numeric: tabular-nums; font-size: 13px; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; margin: 3px 0 9px; }
+  .bar > i { display: block; height: 100%; background: var(--ink-2); border-radius: 3px; }
+  .issues { padding-left: 18px; margin: 0; font-size: 13px; }
+  .issues li { margin: 0 0 var(--s2); }
+  .issues b { font-variant-numeric: tabular-nums; }
+  .warn-ico { color: var(--warn); font-weight: 700; }
+  #infocard { font-size: 13px; }
+  #infocard[hidden] { display: none; }
+  #infocard img { display: block; max-width: 100%; max-height: 200px; margin: var(--s2) 0; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+  #infocard ul, #infocard ol { margin: var(--s1) 0 0; padding-left: 18px; }
+  #infocard li { margin: 3px 0; }
+  #infocard .warn { margin: var(--s2) 0 0; color: var(--ink-2); }
+  #details { font-size: 13px; }
+  #details table { width: 100%; border-collapse: collapse; }
+  #details td { padding: 3px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+  #details td:first-child { color: var(--ink-2); width: 42%; padding-right: var(--s2); }
+
+  /* ---------------------------------------------------------------- narrow screens */
+  @media (max-width: 900px) {
+    #app { grid-template-columns: 1fr; grid-template-rows: auto auto; height: auto; }
+    #stage { height: 72vh; }
+    #panel { border-left: 0; border-top: 1px solid var(--line); padding: var(--s4); }
+  }
+  @media (max-width: 480px) {
+    #toolbar { left: var(--s2); top: var(--s2); width: calc(100% - 2 * var(--s2)); }
+    .tb-imports button { padding: 0 var(--s2); }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+    "web-ifc": "https://cdn.jsdelivr.net/npm/web-ifc@0.0.57/web-ifc-api.js",
+    "@mlightcad/libredwg-web": "https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@0.9.6/dist/libredwg-web.js",
+    "rhino3dm": "https://cdn.jsdelivr.net/npm/rhino3dm@8.35.0/rhino3dm.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app">
+  <main id="stage">
+    <div id="view">
+      <div id="status"><div id="status-text">Loading…</div><div class="sub" id="status-sub"></div></div>
+      <div id="tip"></div>
+
+      <!-- Import card (top-left) -->
+      <div id="toolbar" role="toolbar" aria-label="Model import">
+        <div class="card">
+          <div class="tb-imports">
+            <button type="button" id="btn-test" title="CAD, BIM and 3D formats for testing the calculation">Import Test Model</button>
+            <button type="button" id="btn-ifc" class="btn-primary" title="IFC (.ifc) files only">Import IFC Model</button>
+          </div>
+          <input type="file" id="file-test" accept=".dwg,.dxf,.rvt,.skp,.3dm,.pln,.pla,.ifc,.glb,.gltf,.obj,.stl" hidden>
+          <input type="file" id="file-ifc" accept=".ifc" hidden>
+          <details id="formats" open>
+            <summary>Formats for Import Test Model</summary>
+            <div class="fmt-list">
+              <span class="fmt-tag fmt-direct">Opens directly</span>
+              <span>IFC · DWG · DXF · Rhino 3DM · OBJ · glTF/GLB · STL</span>
+              <span class="fmt-tag fmt-convert">Converted</span>
+              <span id="fmt-convert">Revit RVT · SketchUp SKP: checking for the local converter…</span>
+              <span class="fmt-tag fmt-export">Export IFC</span>
+              <span>Archicad PLN/PLA · <button type="button" class="btn-link" id="btn-pln-help">How to export from Archicad</button></span>
+            </div>
+            <div class="fmt-note">Import IFC Model accepts .ifc only. Files are processed on this computer, not uploaded.</div>
+          </details>
+        </div>
+        <div class="card" id="tb-busy" hidden>
+          <span class="spinner" aria-hidden="true"></span>
+          <span id="busy-text" role="status"></span>
+          <button type="button" id="cancel">Cancel</button>
+        </div>
+        <div class="card" id="tb-view" hidden>
+          <span>Results</span>
+          <button type="button" data-view="test" aria-pressed="false">Test model</button>
+          <button type="button" data-view="ifc" aria-pressed="false">IFC model</button>
+        </div>
+        <div id="notice" role="alert" hidden></div>
+      </div>
+    </div>
+
+    <!-- Model controls + colour legend, below the viewer -->
+    <div id="viewbar">
+      <div class="vb-group">
+        <button type="button" id="fit">Fit view</button>
+        <label class="toggle"><input type="checkbox" id="show-excluded" checked> Show excluded (grey)</label>
+        <label class="toggle"><input type="checkbox" id="only-flagged"> Data issues only</label>
+      </div>
+      <div class="vb-group">
+        <span class="vb-title">kg CO₂e per element</span>
+        <div id="legend"><span class="muted">Import a model to see the colour scale</span></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Results -->
+  <aside id="panel">
+    <h1>Embodied carbon · LEED v5 MRp2 (A1–A3)</h1>
+    <div class="mode" id="mode" title="Which formats this copy of the app can calculate">Checking for the local converter…</div>
+
+    <div class="filebox">
+      <span class="wf-badge" id="showing">No results</span>
+      <div id="model-name">No model loaded</div>
+      <div class="sub" id="model-meta">Use Import Test Model or Import IFC Model.</div>
+    </div>
+
+    <div class="total-row">
+      <div class="hero" id="total">— <small>kg CO₂e</small></div>
+      <button type="button" id="export">Export CSV</button>
+    </div>
+    <div class="sub" id="total-sub"></div>
+
+    <h2><span class="warn-ico">⚠</span> Missing or assumed data <span class="count" id="issues-count" hidden></span></h2>
+    <ul class="issues" id="issues"><li class="muted" style="list-style:none;margin-left:-18px">Nothing to report yet.</li></ul>
+
+    <div id="infocard-wrap">
+      <h2 id="infocard-title" hidden>File information</h2>
+      <div id="infocard" hidden></div>
+    </div>
+
+    <h2>By material category</h2>
+    <div id="cats"><span class="muted">—</span></div>
+
+    <h2>Selected element</h2>
+    <div id="details" class="muted">Click an element in the model.</div>
+  </aside>
+</div>
+
+<!-- Archicad export instructions -->
+<dialog id="pln-dialog" aria-labelledby="pln-title">
+  <h3 id="pln-title">Export an IFC from Archicad (.pln)</h3>
+  <div class="sub">Archicad's .pln format is proprietary, so export an IFC with geometry, building materials and quantities, then use Import IFC Model. Labels are from Archicad 27 (Traditional Chinese).</div>
+  <ol id="pln-steps"></ol>
+  <div class="dlg-actions"><button type="button" id="pln-close">Close</button></div>
+</dialog>
+<script type="text/plain" id="lc-src-carbon_mapping">// Rules that turn an IFC element into an embodied-carbon calculation.
+//
+// LEED v5 MRp2 scope = structure, enclosure and hardscape (A1-A3).
+// Revit exports often carry *render* material names (e.g. "Marmor" on a
+// generic floor, "Paint - Grey" on concrete columns), so the rules look at
+// the Revit type name and IFC class first and only use material names as a hint.
+// Edit this file to change how elements are classified.
+
+// Default concrete when the grade is not in the model (Taiwan's common 280 kgf/cm2).
+export const DEFAULT_CONCRETE = "concrete_280";
+export const REBAR_FACTOR = "steel_rebar";
+
+// Assumed reinforcement ratios (kg rebar per m3 of concrete), typical mid-range values.
+// The model has no rebar, so these are estimates, reported separately.
+export const REBAR_KG_PER_M3 = {
+  IFCSLAB: 90,
+  IFCWALL: 80,
+  IFCWALLSTANDARDCASE: 80,
+  IFCBEAM: 160,
+  IFCCOLUMN: 200,
+  IFCSTAIRFLIGHT: 90,
+  IFCMEMBER: 90, // RC stair stringers
+  IFCSTAIR: 90,
+};
+
+// Rebar ratio for concrete found in test models (no IFC class to refine it).
+export const REBAR_GENERIC_KG_PER_M3 = 100;
+
+// Glass volume = face area x min(modelled thickness, ASSUMED_GLASS_M) (double glazing 6 + 6 mm).
+// Panels modelled thicker than GLASS_MAX_MODELLED_M are reported as placeholder "glass walls".
+export const GLASS_MAX_MODELLED_M = 0.025;
+export const ASSUMED_GLASS_M = 0.012;
+
+// Mullions are modelled as solid 50 x 150 mm rectangles; real extrusions are
+// hollow. Share of the solid volume that is actually aluminium.
+export const MULLION_SOLID_FRACTION = 0.2;
+
+const HIDDEN = new Set(["IFCSPACE", "IFCOPENINGELEMENT", "IFCANNOTATION", "IFCSITE", "IFCVIRTUALELEMENT"]);
+
+const OUT_OF_SCOPE = {
+  IFCFURNISHINGELEMENT: "Furniture: outside the MRp2 scope (structure, enclosure, hardscape)",
+  IFCFLOWTERMINAL: "MEP / sanitary fixture: outside the MRp2 scope",
+  IFCDISTRIBUTIONELEMENT: "MEP element: outside the MRp2 scope",
+  IFCFLOWSEGMENT: "MEP element: outside the MRp2 scope",
+  IFCBUILDINGELEMENTPROXY: "Generic proxy (lift, shutter, parking mark, entourage): outside the MRp2 scope",
+  IFCRAILING: "Railing: not in the MRp2 minimum scope",
+  IFCDOOR: "Door: not in the MRp2 minimum scope",
+};
+
+const RC_HINT = /RC|混凝土|鋼筋|concrete|擋土|GFRC/i;
+const GLASS_HINT = /glass|玻璃|vetro|verre|glazing|g2/i;
+const MULLION_HINT = /豎框|mullion/i;
+const STRINGER_HINT = /stringer|桁條/i;
+const PARTITION_HINT = /輕隔間|partition|gypsum|石膏/i;
+const WOOD_HINT = /wood|木|timber/i;
+// Engineering material names (present when the model has real materials, e.g. Revit samples).
+const CONCRETE_MAT = /concrete|混凝土|cast.?in.?place|precast|GFRC/i;
+const STEEL_MAT = /(?<![a-z])steel|鋼材|型鋼|鋼骨|鋼構|ASTM A(992|572|36|500|53)/i;
+const DECK_HINT = /metal deck|steel deck|鋼承板|浪板/i;
+
+// Metal deck modelled as a solid layer: use a typical sheet weight instead of the solid volume
+// (1.5" composite/roof deck, 20-22 ga, about 2 psf).
+export const DECK_KG_PER_M2 = 10;
+
+/**
+ * @param {{ifcClass:string, typeName:string, materials:string[]}} el
+ * @returns {{status:'included'|'excluded'|'hidden', factorId?:string, method?:'volume'|'glass'|'mullion',
+ *            rebar?:number, category?:string, reason:string, flags:string[]}}
+ */
+export function classify(el) {
+  const c = el.ifcClass;
+  const name = el.typeName || "";
+  const mats = (el.materials || []).join(" | ");
+  const flags = [];
+
+  if (HIDDEN.has(c)) return { status: "hidden", reason: "Not a physical element", flags };
+
+  if (c === "IFCWINDOW") {
+    return {
+      status: "excluded",
+      reason: "Window: frame and glass quantities are not separated in the model",
+      flags: ["Missing data: window glass area and frame material are not modelled separately, so this enclosure element is not counted"],
+    };
+  }
+  if (OUT_OF_SCOPE[c]) return { status: "excluded", reason: OUT_OF_SCOPE[c], flags };
+
+  const isWallLike = c === "IFCWALL" || c === "IFCWALLSTANDARDCASE" || c === "IFCPLATE" || c === "IFCCURTAINWALL";
+
+  if (isWallLike && PARTITION_HINT.test(name)) {
+    return { status: "excluded", reason: "Interior light partition: outside the MRp2 scope", flags };
+  }
+
+  if ((isWallLike || c === "IFCMEMBER") && GLASS_HINT.test(name + " " + mats)) {
+    if (!/玻璃|glass|vetro|verre/i.test(mats)) {
+      flags.push(`Material is "${mats || "none"}"; glass assumed from type name`);
+    }
+    return { status: "included", factorId: "glass_float", method: "glass", category: "glass", reason: "Glazing", flags };
+  }
+
+  if (c === "IFCMEMBER" && MULLION_HINT.test(name)) {
+    flags.push(`Mullion modelled as a solid section; ${Math.round(MULLION_SOLID_FRACTION * 100)}% solid (hollow extrusion) assumed`);
+    if (!/alu/i.test(mats)) flags.push(`Material is "${mats || "none"}"; aluminium assumed`);
+    return { status: "included", factorId: "aluminum_extrusion", method: "mullion", category: "aluminum_extrusions", reason: "Curtain wall mullion", flags };
+  }
+
+  if (isWallLike && WOOD_HINT.test(mats) && !RC_HINT.test(name)) {
+    flags.push(`Timber assumed from material "${mats}"; species-specific factor not available`);
+    return { status: "included", factorId: "wood_softwood", method: "volume", category: "structural_wood", reason: "Timber wall", flags };
+  }
+
+  // Modelled reinforcement (counted as rebar steel).
+  if (c === "IFCREINFORCINGBAR" || c === "IFCREINFORCINGMESH" || c === "IFCTENDON") {
+    return { status: "included", factorId: "steel_rebar", method: "volume", category: "structural_steel", reason: "Modelled reinforcement", modelledRebar: true, flags };
+  }
+
+  // Metal deck without concrete (e.g. "Metal Roof Deck NO Concrete"): sheet weight per m².
+  if ((c === "IFCSLAB" || c === "IFCROOF" || c === "IFCCOVERING") && DECK_HINT.test(name + " " + mats) && !CONCRETE_MAT.test(mats)) {
+    flags.push(`Metal deck modelled as a solid layer; ${DECK_KG_PER_M2} kg/m² of galvanized steel sheet assumed`);
+    return { status: "included", factorId: "steel_deck", method: "areaMass", kgPerM2: DECK_KG_PER_M2, category: "structural_steel", reason: "Metal deck", flags };
+  }
+
+  // Structural steel members identified by their material (W shapes, joists, HSS, angles…).
+  const steelClasses = ["IFCBEAM", "IFCCOLUMN", "IFCMEMBER", "IFCPLATE"];
+  if (steelClasses.includes(c) && STEEL_MAT.test(mats) && !CONCRETE_MAT.test(mats)) {
+    return { status: "included", factorId: "steel_section", method: "volume", category: "structural_steel", reason: "Structural steel", flags };
+  }
+
+  const concreteClasses = ["IFCWALL", "IFCWALLSTANDARDCASE", "IFCSLAB", "IFCBEAM", "IFCCOLUMN", "IFCSTAIRFLIGHT", "IFCSTAIR", "IFCROOF", "IFCFOOTING"];
+  if (concreteClasses.includes(c) || (c === "IFCMEMBER" && STRINGER_HINT.test(name))) {
+    if (!RC_HINT.test(name) && !CONCRETE_MAT.test(mats)) {
+      flags.push(`Material is "${mats || "none"}" (render material); reinforced concrete assumed from element class`);
+    }
+    if (c === "IFCMEMBER") flags.push("Stair stringer: monolithic RC stair assumed");
+    flags.push("Concrete grade not specified; 280 kgf/cm² assumed");
+    flags.push("Rebar not modelled; estimated from a typical ratio");
+    return {
+      status: "included", factorId: DEFAULT_CONCRETE, method: "volume", category: "concrete",
+      rebar: REBAR_KG_PER_M3[c] ?? 90, reason: "Reinforced concrete", flags,
+    };
+  }
+
+  return { status: "excluded", reason: `Unclassified ${c}; add a rule in carbon_mapping.js`, flags: ["Missing data: element could not be classified"] };
+}
+
+// ---------------------------------------------------------------------------
+// Test models (glTF / OBJ / STL): no IFC classes or properties, so each mesh is
+// classified from its object and material names. Name objects with a keyword
+// (e.g. "Concrete_Slab", "Steel_Column", "Glass_Panel") to have them counted.
+// Rules are checked in order; the first match wins.
+const MESH_RULES = [
+  { re: /glass|glazing|玻璃/i, factorId: "glass_float", method: "glass", category: "glass" },
+  { re: /mullion|豎框/i, factorId: "aluminum_extrusion", method: "mullion", category: "aluminum_extrusions" },
+  { re: /alumin|(?<![a-z])alu(?![a-z])|鋁/i, factorId: "aluminum_extrusion", method: "volume", category: "aluminum_extrusions" },
+  { re: /rebar|鋼筋/i, factorId: "steel_rebar", method: "volume", category: "structural_steel" },
+  { re: /steel|鋼/i, factorId: "steel_section", method: "volume", category: "structural_steel" },
+  { re: /(?<![a-z])clt(?![a-z])|cross.?lam/i, factorId: "wood_clt", method: "volume", category: "structural_wood" },
+  { re: /glulam/i, factorId: "wood_glulam", method: "volume", category: "structural_wood" },
+  { re: /wood|timber|木/i, factorId: "wood_softwood", method: "volume", category: "structural_wood" },
+  { re: /brick|磚/i, factorId: "brick_clay", method: "volume", category: "masonry" },
+  { re: /block|masonry/i, factorId: "block_concrete", method: "volume", category: "masonry" },
+  { re: /(?<![a-z])eps(?![a-z])/i, factorId: "insul_eps", method: "volume", category: "insulation" },
+  { re: /(?<![a-z])xps(?![a-z])/i, factorId: "insul_xps", method: "volume", category: "insulation" },
+  { re: /insulation|wool|保溫|隔熱/i, factorId: "insul_stonewool", method: "volume", category: "insulation" },
+  { re: /asphalt|瀝青/i, factorId: "asphalt_paving", method: "volume", category: "asphalt" },
+  { re: /cladding|fibre.?cement|fiber.?cement/i, factorId: "clad_fibre_cement", method: "volume", category: "cladding" },
+  { re: /concrete|(?<![a-z])rc(?![a-z])|混凝土/i, factorId: DEFAULT_CONCRETE, method: "volume", category: "concrete", rebar: true },
+  // Element-type words without a material: assume reinforced concrete, flagged.
+  { re: /slab|floor|column|beam|wall|footing|stair|樓板|柱|樑|梁|牆/i, factorId: DEFAULT_CONCRETE, method: "volume", category: "concrete", rebar: true, assumed: true },
+];
+
+/**
+ * @param {{name:string, materials:string[]}} el
+ */
+export function classifyMesh(el) {
+  const mats = (el.materials || []).filter(Boolean).join(" | ");
+  const text = `${el.name || ""} ${mats}`;
+  const rule = MESH_RULES.find((r) => r.re.test(text));
+  if (!rule) {
+    return {
+      status: "excluded",
+      reason: "Unclassified: add a material keyword to the object or material name (e.g. concrete, steel, glass)",
+      flags: ["Missing data: no material could be identified from the object or material name"],
+    };
+  }
+  const flags = [];
+  if (rule.assumed) flags.push(`No material in "${text.trim()}"; reinforced concrete assumed from the element name`);
+  if (rule.method === "mullion") flags.push(`Mullion assumed hollow (${Math.round(MULLION_SOLID_FRACTION * 100)}% solid)`);
+  if (rule.rebar) {
+    flags.push("Concrete grade not specified; 280 kgf/cm² assumed");
+    flags.push(`Rebar not modelled; estimated at ${REBAR_GENERIC_KG_PER_M3} kg/m³`);
+  }
+  return {
+    status: "included", factorId: rule.factorId, method: rule.method, category: rule.category,
+    rebar: rule.rebar ? REBAR_GENERIC_KG_PER_M3 : undefined, reason: "Matched by name", flags,
+  };
+}
+</script>
+<script type="text/plain" id="lc-src-format_readers">// Readers for the "Import Test Model" formats beyond IFC / glTF / OBJ / STL.
+//
+//   .dwg .dxf  read in the browser with LibreDWG (WebAssembly, GPL-3.0):
+//              3D faces, polyface/polygon meshes, MESH, and extruded closed
+//              polylines/circles/solids become measurable elements. ACIS solids
+//              (3DSOLID/REGION/BODY) cannot be tessellated and are reported.
+//   .skp       converted by the local server with the installed SketchUp (see
+//              serve.ps1 + converters/export_skp.rb). If that fails, file info only.
+//   .rvt       proprietary: only file info (Revit version, preview) can be read.
+//
+// Every reader returns a "model" for app.js:
+//   { format, geo: Map(id -> {pos, nrm, idx}), describe(id), classify, children,
+//     elementQuantities, lines?: number[], info?: {...}, extraIssues: [{text, n}] }
+import * as THREE from "three";
+import { LibreDwg, Dwg_File_Type } from "@mlightcad/libredwg-web";
+import rhino3dm from "rhino3dm";
+import { classifyMesh } from "./carbon_mapping.js";
+
+const LIBREDWG_WASM = "https://cdn.jsdelivr.net/npm/@mlightcad/libredwg-web@0.9.6/wasm"; // no trailing slash: the library appends "/<file>"
+const MAX_LINE_SEGMENTS = 400000;
+
+// INSUNITS -> metres (AutoCAD codes)
+const INSUNITS = {
+  1: ["inches", 0.0254], 2: ["feet", 0.3048], 4: ["millimetres", 0.001], 5: ["centimetres", 0.01],
+  6: ["metres", 1], 8: ["microinches", 2.54e-8], 9: ["mils", 2.54e-5], 10: ["yards", 0.9144],
+  14: ["decimetres", 0.1], 15: ["decametres", 10], 16: ["hectometres", 100], 17: ["kilometres", 1000],
+};
+
+class CancelError extends Error { constructor() { super("Cancelled"); this.name = "CancelError"; } }
+const check = (token) => { if (token.cancelled) throw new CancelError(); };
+const tick = () => new Promise((r) => setTimeout(r, 0));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const fmt = (n, d = 0) => n.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+
+// Smooth vertex normals for an indexed triangle list (display only).
+function withNormals(pos, idx) {
+  const nrm = new Array(pos.length).fill(0);
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+    const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
+    const vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    for (const k of [a, b, c]) { nrm[k] += nx; nrm[k + 1] += ny; nrm[k + 2] += nz; }
+  }
+  for (let i = 0; i < nrm.length; i += 3) {
+    const l = Math.hypot(nrm[i], nrm[i + 1], nrm[i + 2]) || 1;
+    nrm[i] /= l; nrm[i + 1] /= l; nrm[i + 2] /= l;
+  }
+  return { pos, nrm, idx };
+}
+
+// Z-up model coordinates (CAD, SketchUp) -> Y-up viewer coordinates.
+const zUpToYUp = (x, y, z) => [x, z, -y];
+
+// =========================================================================== DWG / DXF
+let LIBREDWG = null;
+async function libredwg() {
+  if (!LIBREDWG) LIBREDWG = await LibreDwg.create(LIBREDWG_WASM);
+  return LIBREDWG;
+}
+
+// AutoCAD arbitrary-axis algorithm: OCS -> WCS rotation for an extrusion direction.
+function ocsMatrix(ext) {
+  if (!ext || (Math.abs(ext.x) < 1e-12 && Math.abs(ext.y) < 1e-12 && ext.z > 0)) return new THREE.Matrix4();
+  const N = new THREE.Vector3(ext.x, ext.y, ext.z).normalize();
+  const Ax = (Math.abs(N.x) < 1 / 64 && Math.abs(N.y) < 1 / 64)
+    ? new THREE.Vector3(0, 1, 0).cross(N).normalize()
+    : new THREE.Vector3(0, 0, 1).cross(N).normalize();
+  const Ay = N.clone().cross(Ax).normalize();
+  return new THREE.Matrix4().makeBasis(Ax, Ay, N);
+}
+
+// Polyline vertices (OCS 2D, with bulges) -> list of THREE.Vector2, arcs tessellated.
+function polylinePoints(verts, closed) {
+  const out = [];
+  const n = verts.length;
+  for (let i = 0; i < n; i++) {
+    const p1 = verts[i];
+    out.push(new THREE.Vector2(p1.x, p1.y));
+    const last = i === n - 1;
+    if (last && !closed) break;
+    const p2 = verts[(i + 1) % n];
+    const b = p1.bulge || 0;
+    if (Math.abs(b) > 1e-9) {
+      const dx = p2.x - p1.x, dy = p2.y - p1.y, d = Math.hypot(dx, dy);
+      if (d < 1e-12) continue;
+      const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      const off = ((1 - b * b) / (4 * b)) * d;
+      const cx = mx - (dy / d) * off, cy = my + (dx / d) * off;
+      const a1 = Math.atan2(p1.y - cy, p1.x - cx);
+      const sweep = 4 * Math.atan(b);
+      const r = Math.hypot(p1.x - cx, p1.y - cy);
+      const segs = Math.max(2, Math.ceil(Math.abs(sweep) / (Math.PI / 16)));
+      for (let k = 1; k < segs; k++) {
+        const a = a1 + (sweep * k) / segs;
+        out.push(new THREE.Vector2(cx + r * Math.cos(a), cy + r * Math.sin(a)));
+      }
+    }
+  }
+  // drop duplicate closing point
+  if (out.length > 2 && out[0].distanceTo(out[out.length - 1]) < 1e-9) out.pop();
+  return out;
+}
+
+// Closed prism from a 2D contour at elevation z0 with height h (OCS), as triangles.
+function prism(contour, z0, h) {
+  let c = contour.slice();
+  if (THREE.ShapeUtils.isClockWise(c)) c.reverse();
+  const tris = THREE.ShapeUtils.triangulateShape(c, []);
+  const n = c.length;
+  const pos = [];
+  for (const p of c) pos.push(p.x, p.y, z0);
+  for (const p of c) pos.push(p.x, p.y, z0 + h);
+  const idx = [];
+  for (const [a, b, d] of tris) { idx.push(n + a, n + b, n + d); idx.push(a, d, b); }
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    idx.push(i, j, n + j, i, n + j, n + i);
+  }
+  return { pos, idx };
+}
+
+function circlePoints(cx, cy, r, segs = 48) {
+  const pts = [];
+  for (let k = 0; k < segs; k++) pts.push(new THREE.Vector2(cx + r * Math.cos((2 * Math.PI * k) / segs), cy + r * Math.sin((2 * Math.PI * k) / segs)));
+  return pts;
+}
+
+// ---------------------------------------------------------------- native DXF parser
+// DXF is plain text (group code / value pairs). Parsing it directly keeps data that
+// LibreDWG's converter drops (polyline thickness, MATERIAL names). Output mirrors
+// the LibreDWG database shape used by walk(); angles are returned in radians.
+function parseDxf(text) {
+  const lines = text.split(/\r?\n/);
+  const pairs = [];
+  for (let i = 0; i + 1 < lines.length; i += 2) pairs.push([parseInt(lines[i].trim(), 10), lines[i + 1].replace(/\s+$/, "")]);
+  const db = { header: {}, tables: { LAYER: { entries: [] }, BLOCK_RECORD: { entries: [] } }, entities: [], materials: new Map() };
+  const D2R = Math.PI / 180;
+  const num = (v) => parseFloat(v);
+  let i = 0;
+  const peek = () => pairs[i];
+
+  // Read one entity starting at pairs[i] (code 0). Returns an entity object (libredwg-like) or null.
+  function readEntity() {
+    const type = pairs[i][1]; i++;
+    const e = { type, layer: "0", handle: "", extrusionDirection: { x: 0, y: 0, z: 1 } };
+    const pts = {}; // code -> {x,y,z}
+    const lw = []; // LWPOLYLINE vertices
+    const mesh = { verts: [], faces: [], state: "" };
+    while (i < pairs.length && pairs[i][0] !== 0) {
+      const [c, v] = pairs[i]; i++;
+      if (c === 8) e.layer = v;
+      else if (c === 5) e.handle = v;
+      else if (c === 67) e.isInPaperSpace = v.trim() === "1";
+      else if (c === 347) e.materialHandle = v.trim();
+      else if (c === 2) e.name = v;
+      else if (c === 39) e.thickness = num(v);
+      else if (c === 38) e.elevation = num(v);
+      else if (c === 40) e.radius = num(v);
+      else if (c === 41) e.xScale = num(v);
+      else if (c === 42) { if (type === "LWPOLYLINE" && lw.length) lw[lw.length - 1].bulge = num(v); else if (type === "INSERT") e.yScale = num(v); else e.bulge = num(v); }
+      else if (c === 43) e.zScale = num(v);
+      else if (c === 44) e.columnSpacing = num(v);
+      else if (c === 45) e.rowSpacing = num(v);
+      else if (c === 50) { if (type === "INSERT") e.rotation = num(v) * D2R; else e.startAngle = num(v) * D2R; }
+      else if (c === 51) e.endAngle = num(v) * D2R;
+      else if (c === 70) { if (type === "INSERT") e.columnCount = parseInt(v, 10); else e.flag = parseInt(v, 10); }
+      else if (c === 71) { if (type === "INSERT") e.rowCount = parseInt(v, 10); else if (type === "VERTEX") e.polyfaceIndex0 = parseInt(v, 10); else e.meshMVertexCount = parseInt(v, 10); }
+      else if (c === 72) { if (type === "VERTEX") e.polyfaceIndex1 = parseInt(v, 10); else e.meshNVertexCount = parseInt(v, 10); }
+      else if (c === 73 && type === "VERTEX") e.polyfaceIndex2 = parseInt(v, 10);
+      else if (c === 74 && type === "VERTEX") e.polyfaceIndex3 = parseInt(v, 10);
+      else if (type === "MESH" && c === 92) mesh.state = "v";
+      else if (type === "MESH" && c === 93) mesh.state = "f";
+      else if (type === "MESH" && (c === 94 || c === 95)) mesh.state = "";
+      else if (type === "MESH" && c === 90 && mesh.state === "f") mesh.faces.push(parseInt(v, 10));
+      else if (c >= 10 && c <= 13 || c === 210) {
+        if (type === "LWPOLYLINE" && c === 10) { lw.push({ x: num(v), y: 0, bulge: 0 }); continue; }
+        if (type === "MESH" && c === 10 && mesh.state === "v") { mesh.verts.push(num(v), 0, 0); continue; }
+        (pts[c] = pts[c] || { x: 0, y: 0, z: 0 }).x = num(v);
+      } else if (c >= 20 && c <= 23 || c === 220) {
+        if (type === "LWPOLYLINE" && c === 20 && lw.length) { lw[lw.length - 1].y = num(v); continue; }
+        if (type === "MESH" && c === 20 && mesh.state === "v") { mesh.verts[mesh.verts.length - 2] = num(v); continue; }
+        (pts[c - 10] = pts[c - 10] || { x: 0, y: 0, z: 0 }).y = num(v);
+      } else if (c >= 30 && c <= 33 || c === 230) {
+        if (type === "MESH" && c === 30 && mesh.state === "v") { mesh.verts[mesh.verts.length - 1] = num(v); continue; }
+        (pts[c - 20] = pts[c - 20] || { x: 0, y: 0, z: 0 }).z = num(v);
+      }
+    }
+    if (pts[210]) e.extrusionDirection = pts[210];
+    const p10 = pts[10] || { x: 0, y: 0, z: 0 };
+    switch (type) {
+      case "3DFACE": e.corner1 = pts[10]; e.corner2 = pts[11]; e.corner3 = pts[12]; e.corner4 = pts[13] || pts[12]; break;
+      case "SOLID": case "TRACE": e.corner1 = pts[10]; e.corner2 = pts[11]; e.corner3 = pts[12]; e.corner4 = pts[13]; break;
+      case "LINE": e.startPoint = p10; e.endPoint = pts[11] || p10; break;
+      case "CIRCLE": case "ARC": e.center = p10; break;
+      case "INSERT": case "BLOCK": e.insertionPoint = p10; break;
+      case "LWPOLYLINE": e.vertices = lw; break;
+      case "MESH": e.vertices = mesh.verts; e.faces = mesh.faces; break;
+      case "POLYLINE": e.elevation = p10.z; break;
+      case "VERTEX": Object.assign(e, p10); break;
+    }
+    return e;
+  }
+
+  // Read entities until ENDSEC / ENDBLK; gathers POLYLINE vertices.
+  function readEntities(stopAt) {
+    const out = [];
+    while (i < pairs.length) {
+      const [c, v] = pairs[i];
+      if (c !== 0) { i++; continue; }
+      if (stopAt.includes(v)) return out;
+      const e = readEntity();
+      if (e.type === "POLYLINE") {
+        e.vertices = [];
+        while (i < pairs.length && pairs[i][0] === 0 && pairs[i][1] === "VERTEX") e.vertices.push(readEntity());
+        if (i < pairs.length && pairs[i][1] === "SEQEND") readEntity();
+        const f = e.flag || 0;
+        e.type = (f & (8 | 16 | 64)) ? "POLYLINE3D" : "POLYLINE2D";
+      }
+      out.push(e);
+    }
+    return out;
+  }
+
+  while (i < pairs.length) {
+    const [c, v] = pairs[i];
+    if (c === 0 && v === "SECTION") {
+      i++;
+      const name = pairs[i][1]; i++;
+      if (name === "HEADER") {
+        while (i < pairs.length && !(pairs[i][0] === 0 && pairs[i][1] === "ENDSEC")) {
+          if (pairs[i][0] === 9) {
+            const key = pairs[i][1].replace(/^\$/, ""); i++;
+            if (key === "INSUNITS" || key === "ACADVER") db.header[key] = key === "INSUNITS" ? parseInt(pairs[i][1], 10) : pairs[i][1].trim();
+          } else i++;
+        }
+      } else if (name === "TABLES") {
+        while (i < pairs.length && !(pairs[i][0] === 0 && pairs[i][1] === "ENDSEC")) {
+          if (pairs[i][0] === 0 && pairs[i][1] === "LAYER") {
+            i++;
+            const L = {};
+            while (i < pairs.length && pairs[i][0] !== 0) { if (pairs[i][0] === 2) L.name = pairs[i][1]; if (pairs[i][0] === 347) L.materialHandle = pairs[i][1].trim(); i++; }
+            if (L.name) db.tables.LAYER.entries.push(L);
+          } else i++;
+        }
+      } else if (name === "BLOCKS") {
+        while (i < pairs.length && !(pairs[i][0] === 0 && pairs[i][1] === "ENDSEC")) {
+          if (pairs[i][0] === 0 && pairs[i][1] === "BLOCK") {
+            const b = readEntity();
+            const ents = readEntities(["ENDBLK", "ENDSEC"]);
+            if (pairs[i] && pairs[i][1] === "ENDBLK") readEntity();
+            db.tables.BLOCK_RECORD.entries.push({ name: b.name, basePoint: b.insertionPoint || { x: 0, y: 0, z: 0 }, entities: ents });
+          } else i++;
+        }
+      } else if (name === "ENTITIES") {
+        db.entities = readEntities(["ENDSEC"]);
+      } else if (name === "OBJECTS") {
+        while (i < pairs.length && !(pairs[i][0] === 0 && pairs[i][1] === "ENDSEC")) {
+          if (pairs[i][0] === 0 && pairs[i][1] === "MATERIAL") {
+            i++;
+            let h = "", n = "";
+            while (i < pairs.length && pairs[i][0] !== 0) { if (pairs[i][0] === 5) h = pairs[i][1].trim(); if (pairs[i][0] === 1 && !n) n = pairs[i][1]; i++; }
+            if (h && n) db.materials.set(h, n);
+          } else i++;
+        }
+      }
+    } else i++;
+  }
+  return db;
+}
+
+const SOLID_ACIS = new Set(["3DSOLID", "REGION", "BODY", "SURFACE", "EXTRUDEDSURFACE", "LOFTEDSURFACE", "REVOLVEDSURFACE", "SWEPTSURFACE", "PLANESURFACE", "NURBSURFACE"]);
+const ANNOTATION = new Set(["TEXT", "MTEXT", "DIMENSION", "LEADER", "MULTILEADER", "ATTDEF", "ATTRIB", "TOLERANCE", "TABLE", "HATCH", "VIEWPORT", "IMAGE", "WIPEOUT", "POINT", "OLE2FRAME", "OLEFRAME"]);
+
+async function readDwgDatabase(buffer, token, progress) {
+  progress(`Loading DWG reader (LibreDWG)…`);
+  const lib = await libredwg();
+  check(token);
+  progress("Reading DWG drawing…", `${fmt(buffer.byteLength / 1e6, 1)} MB`);
+  await tick();
+  const ptr = lib.dwg_read_data(buffer, Dwg_File_Type.DWG);
+  if (!ptr) throw new Error("LibreDWG could not read this DWG file (unsupported version or damaged file).");
+  // convertEx sets the drawing's code page for text decoding and reports conversion stats.
+  try {
+    const r = lib.convertEx(ptr);
+    return { db: r.database, convStats: r.stats };
+  } finally { lib.dwg_free(ptr); }
+}
+
+function decodeDxfText(buffer) {
+  const u8 = new Uint8Array(buffer);
+  if (u8[0] === 0x41 && new TextDecoder().decode(u8.slice(0, 18)) === "AutoCAD Binary DXF") {
+    throw new Error("Binary DXF is not supported; save the drawing as ASCII DXF.");
+  }
+  // DXF 2007+ is UTF-8; older files use the ANSI code page (Big5 for Traditional Chinese drawings).
+  const utf8 = new TextDecoder("utf-8", { fatal: false }).decode(u8);
+  if (!utf8.includes("�")) return utf8;
+  try { return new TextDecoder("big5").decode(u8); } catch { return utf8; }
+}
+
+export async function readCad(buffer, ext, token, progress) {
+  let db, convStats = null;
+  if (ext === ".dxf") {
+    progress("Reading DXF drawing…", `${fmt(buffer.byteLength / 1e6, 1)} MB`);
+    await tick();
+    db = parseDxf(decodeDxfText(buffer));
+  } else {
+    ({ db, convStats } = await readDwgDatabase(buffer, token, progress));
+  }
+  check(token);
+  const matName = (e) => {
+    const n = db.materials?.get(e.materialHandle) || db.materials?.get(layerMat.get(e.layer));
+    return n && !/^(bylayer|byblock|global)$/i.test(n) ? n : null;
+  };
+  const layerMat = new Map((db.tables?.LAYER?.entries || []).map((l) => [l.name, l.materialHandle]));
+  let materialsFound = 0;
+
+  const units = INSUNITS[db.header?.INSUNITS];
+  const scale = units ? units[1] : 0.001;
+  const blocks = new Map((db.tables?.BLOCK_RECORD?.entries || []).map((b) => [b.name, b]));
+
+  const counts = {}, unsupported = {}, flat = {};
+  const geo = new Map(), descs = new Map();
+  const faceGroups = new Map(); // layer|path -> {pos, idx}
+  const lines = [];
+  let nextId = 1, segCount = 0;
+
+  const v3 = new THREE.Vector3();
+  const pushWorld = (arr, m, x, y, z) => {
+    v3.set(x, y, z).applyMatrix4(m);
+    const [X, Y, Z] = zUpToYUp(v3.x * scale, v3.y * scale, v3.z * scale);
+    arr.push(X, Y, Z);
+  };
+  let curEntity = null; // entity being converted (for its material)
+  const addElement = (name, layer, blockPath, rawPos, rawIdx, m, kind) => {
+    if (!rawIdx.length) return;
+    const pos = [];
+    for (let i = 0; i < rawPos.length; i += 3) pushWorld(pos, m, rawPos[i], rawPos[i + 1], rawPos[i + 2]);
+    const id = nextId++;
+    geo.set(id, withNormals(pos, rawIdx.slice()));
+    name = name.replace(/\s+(undefined)?$/, ""); // R12 DXF entities have no handle
+    const label = blockPath ? `${blockPath} / ${name}` : name;
+    const mat = curEntity ? matName(curEntity) : null;
+    if (mat) materialsFound++;
+    descs.set(id, { id, guid: "", ifcClass: "MESH", name: label, typeName: `${kind} · layer ${layer}`,
+      materials: [...(mat ? [mat] : []), layer, ...(blockPath ? blockPath.split(" / ") : [])], storey: layer, cadKind: kind });
+  };
+  const addFace = (key, m, pts) => {
+    const mat = curEntity ? matName(curEntity) : null;
+    key = { ...key, k: key.k + "|" + (mat || ""), mat };
+    let g = faceGroups.get(key.k);
+    if (!g) faceGroups.set(key.k, (g = { pos: [], idx: [], layer: key.layer, path: key.path, mat, m }));
+    const base = g.pos.length / 3;
+    for (const p of pts) pushWorld(g.pos, m, p.x, p.y, p.z);
+    g.idx.push(base, base + 1, base + 2);
+    if (pts.length === 4) g.idx.push(base, base + 2, base + 3);
+  };
+  const addLine = (m, pts, closed) => {
+    for (let i = 0; i < pts.length - (closed ? 0 : 1); i++) {
+      if (segCount >= MAX_LINE_SEGMENTS) return;
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      pushWorld(lines, m, a.x, a.y, a.z ?? 0); pushWorld(lines, m, b.x, b.y, b.z ?? 0);
+      segCount++;
+    }
+  };
+
+  let processed = 0;
+  async function walk(entities, m, path, depth, inheritLayer = null) {
+    for (const e of entities) {
+      if (++processed % 2000 === 0) { await tick(); check(token); }
+      if (e.isInPaperSpace) continue;
+      curEntity = e;
+      const t = e.type;
+      counts[t] = (counts[t] || 0) + 1;
+      // Block contents on layer "0" take the layer of the INSERT (AutoCAD rule).
+      const layer = (!e.layer || e.layer === "0") && inheritLayer ? inheritLayer : (e.layer || "0");
+      const ocs = ocsMatrix(e.extrusionDirection);
+      const mo = new THREE.Matrix4().multiplyMatrices(m, ocs);
+      const th = e.thickness || 0;
+      try {
+        if (t === "3DFACE") {
+          const c = [e.corner1, e.corner2, e.corner3];
+          const c4 = e.corner4;
+          if (c4 && (Math.abs(c4.x - e.corner3.x) + Math.abs(c4.y - e.corner3.y) + Math.abs(c4.z - e.corner3.z)) > 1e-9) c.push(c4);
+          addFace({ k: layer + "|" + path, layer, path }, m, c);
+        } else if (t === "MESH" && e.vertices?.length && e.faces?.length) {
+          const pos = Array.from(e.vertices), idx = [];
+          for (let i = 0; i < e.faces.length;) {
+            const n = e.faces[i];
+            const f = Array.from(e.faces.slice(i + 1, i + 1 + n));
+            for (let k = 1; k < n - 1; k++) idx.push(f[0], f[k], f[k + 1]);
+            i += n + 1;
+          }
+          addElement(`Mesh ${e.handle}`, layer, path, pos, idx, m, "MESH");
+        } else if ((t === "POLYLINE3D" || t === "POLYLINE2D" || t === "POLYLINE") && e.vertices?.length && (e.flag & 64)) {
+          // Polyface mesh: position vertices (flag 64) + face records (flag 128 only)
+          const pv = e.vertices.filter((v) => (v.flag & 64));
+          const fv = e.vertices.filter((v) => (v.flag & 128) && !(v.flag & 64));
+          const pos = []; for (const v of pv) pos.push(v.x, v.y, v.z || 0);
+          const idx = [];
+          for (const f of fv) {
+            const ids = [f.polyfaceIndex0, f.polyfaceIndex1, f.polyfaceIndex2, f.polyfaceIndex3].filter((x) => x).map((x) => Math.abs(x) - 1);
+            for (let k = 1; k < ids.length - 1; k++) idx.push(ids[0], ids[k], ids[k + 1]);
+          }
+          addElement(`Polyface ${e.handle}`, layer, path, pos, idx, m, "Polyface mesh");
+        } else if ((t === "POLYLINE3D" || t === "POLYLINE2D") && (e.flag & 16) && e.meshMVertexCount && e.meshNVertexCount) {
+          // Polygon (M x N) mesh
+          const M = e.meshMVertexCount, N = e.meshNVertexCount;
+          const pos = []; for (const v of e.vertices.slice(0, M * N)) pos.push(v.x, v.y, v.z || 0);
+          const idx = [];
+          for (let i = 0; i < M - 1; i++) for (let j = 0; j < N - 1; j++) {
+            const a = i * N + j, b = a + 1, c = a + N, d = c + 1;
+            idx.push(a, c, d, a, d, b);
+          }
+          addElement(`Polygon mesh ${e.handle}`, layer, path, pos, idx, m, "Polygon mesh");
+        } else if (t === "LWPOLYLINE" || t === "POLYLINE2D") {
+          const closed = !!(e.flag & 1);
+          const pts = polylinePoints(e.vertices || [], closed);
+          const z0 = e.elevation || 0;
+          if (th && closed && pts.length >= 3) {
+            const p = prism(pts, z0, th);
+            addElement(`Extruded polyline ${e.handle}`, layer, path, p.pos, p.idx, mo, "Extruded polyline");
+          } else {
+            if (th) flat["Open polyline with thickness (surface, no volume)"] = (flat["Open polyline with thickness (surface, no volume)"] || 0) + 1;
+            addLine(mo, pts.map((q) => ({ x: q.x, y: q.y, z: z0 })), closed);
+          }
+        } else if (t === "POLYLINE3D") {
+          addLine(m, e.vertices || [], !!(e.flag & 1));
+        } else if (t === "CIRCLE") {
+          const pts = circlePoints(e.center.x, e.center.y, e.radius);
+          if (th) {
+            const p = prism(pts, e.center.z || 0, th);
+            addElement(`Extruded circle ${e.handle}`, layer, path, p.pos, p.idx, mo, "Extruded circle");
+          } else addLine(mo, pts.map((q) => ({ x: q.x, y: q.y, z: e.center.z || 0 })), true);
+        } else if (t === "SOLID" || t === "TRACE") {
+          const c = [e.corner1, e.corner2, e.corner4 || e.corner3, e.corner3].map((q) => new THREE.Vector2(q.x, q.y));
+          if (th) {
+            const p = prism(c, 0, th);
+            addElement(`Extruded solid ${e.handle}`, layer, path, p.pos, p.idx, mo, "Extruded 2D solid");
+          } else addLine(mo, c.map((q) => ({ x: q.x, y: q.y, z: 0 })), true);
+        } else if (t === "LINE") {
+          addLine(m, [e.startPoint, e.endPoint], false);
+          if (th) flat["Line with thickness (surface, no volume)"] = (flat["Line with thickness (surface, no volume)"] || 0) + 1;
+        } else if (t === "ARC") {
+          let a0 = e.startAngle, a1 = e.endAngle;
+          if (Math.abs(a0) > 2 * Math.PI + 0.01 || Math.abs(a1) > 2 * Math.PI + 0.01) { a0 *= Math.PI / 180; a1 *= Math.PI / 180; }
+          if (a1 < a0) a1 += 2 * Math.PI;
+          const segs = Math.max(2, Math.ceil((a1 - a0) / (Math.PI / 16)));
+          const pts = [];
+          for (let k = 0; k <= segs; k++) { const a = a0 + ((a1 - a0) * k) / segs; pts.push({ x: e.center.x + e.radius * Math.cos(a), y: e.center.y + e.radius * Math.sin(a), z: e.center.z || 0 }); }
+          addLine(mo, pts, false);
+        } else if (t === "INSERT") {
+          const b = blocks.get(e.name);
+          if (!b || depth > 8 || !b.entities?.length) continue;
+          let rot = e.rotation || 0;
+          if (Math.abs(rot) > 2 * Math.PI + 0.01) rot *= Math.PI / 180;
+          const cols = Math.max(1, e.columnCount || 1), rows = Math.max(1, e.rowCount || 1);
+          for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+            const T = new THREE.Matrix4().makeTranslation(e.insertionPoint.x, e.insertionPoint.y, e.insertionPoint.z || 0);
+            const R = new THREE.Matrix4().makeRotationZ(rot);
+            const A = new THREE.Matrix4().makeTranslation(c * (e.columnSpacing || 0), r * (e.rowSpacing || 0), 0);
+            const S = new THREE.Matrix4().makeScale(e.xScale || 1, e.yScale || 1, e.zScale || 1);
+            const Bp = b.basePoint ? new THREE.Matrix4().makeTranslation(-b.basePoint.x, -b.basePoint.y, -(b.basePoint.z || 0)) : new THREE.Matrix4();
+            const local = new THREE.Matrix4().multiplyMatrices(ocs, T).multiply(R).multiply(A).multiply(S).multiply(Bp);
+            await walk(b.entities, new THREE.Matrix4().multiplyMatrices(m, local), path ? `${path} / ${e.name}` : e.name, depth + 1, layer);
+          }
+        } else if (SOLID_ACIS.has(t)) {
+          unsupported[t] = (unsupported[t] || 0) + 1;
+        }
+      } catch (err) {
+        unsupported[`${t} (could not be read)`] = (unsupported[`${t} (could not be read)`] || 0) + 1;
+      }
+    }
+  }
+
+  progress("Building 3D geometry from drawing entities…");
+  // Model-space entities: db.entities, or the *Model_Space block record in some files.
+  const msBlock = [...blocks.values()].find((b) => /^\*model_space$/i.test(b.name));
+  const modelEntities = db.entities?.length ? db.entities : (msBlock?.entities || []);
+  await walk(modelEntities, new THREE.Matrix4(), "", 0);
+  check(token);
+  for (const g of faceGroups.values()) {
+    const id = nextId++;
+    geo.set(id, withNormals(g.pos, g.idx));
+    if (g.mat) materialsFound++;
+    descs.set(id, { id, guid: "", ifcClass: "MESH", name: g.path ? `${g.path} / 3D faces` : `3D faces on ${g.layer}`,
+      typeName: `3D faces · layer ${g.layer}`, materials: [...(g.mat ? [g.mat] : []), g.layer, ...(g.path ? g.path.split(" / ") : [])], storey: g.layer, cadKind: "3D faces" });
+  }
+
+  // ---- what is missing for the calculation
+  const issues = [];
+  const add = (text, n = null) => issues.push({ text, n });
+  const typeList = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${fmt(v)}`).join(", ");
+  const verCode = ext === ".dwg" ? new TextDecoder().decode(new Uint8Array(buffer, 0, 6)) : (db.header?.ACADVER || "");
+  const verName = { AC1009: "R12", AC1012: "R13", AC1014: "R14", AC1015: "2000", AC1018: "2004", AC1021: "2007", AC1024: "2010", AC1027: "2013", AC1032: "2018" }[verCode];
+  add(`${ext === ".dwg" ? "DWG" : "DXF"} format ${verCode || "unknown"}${verName ? ` (AutoCAD ${verName})` : ""}. Contents (model space, blocks expanded): ${typeList || "no entities"}.`);
+  const partial = !Object.keys(counts).length && (db.tables?.LAYER?.entries?.length || 0) > 0;
+  if (partial) add(`Missing data: the drawing's tables (${db.tables.LAYER.entries.length} layers, units) were read, but LibreDWG could not read any drawing entities from this ${verName ? "AutoCAD " + verName + " " : ""}file. This is a limitation of the open-source DWG reader with this file, not necessarily an empty drawing. In AutoCAD (or the free DWG TrueView), save it as DXF or as an older DWG version and import that instead.`);
+  add(units
+    ? `Drawing units: ${units[0]} (INSUNITS ${db.header.INSUNITS}), converted to metres.`
+    : `Missing data: drawing units are not set (INSUNITS ${db.header?.INSUNITS ?? "absent"}); millimetres were assumed. If the drawing is in another unit, volumes are wrong by a factor of 10³–10⁹.`);
+  if (ext === ".dwg") add("Missing data: the DWG reader does not expose AutoCAD material assignments, so elements are classified by LAYER and BLOCK names (e.g. a layer called “S-COLUMN-CONCRETE” or “混凝土”). Elements on layers without a material keyword are excluded. (A DXF export keeps the material names.)");
+  else if (geo.size && materialsFound < geo.size) add(`Missing data: ${materialsFound ? `only ${fmt(materialsFound)} of ${fmt(geo.size)} 3D elements have` : "no 3D element has"} an AutoCAD material assigned. ${materialsFound ? "The others are" : "Elements are"} classified by LAYER and BLOCK names (e.g. “S-COLUMN-CONCRETE”, “混凝土”); those without a material keyword are excluded.`, geo.size - materialsFound);
+  const nAcis = Object.values(unsupported).reduce((s, v) => s + v, 0);
+  if (nAcis) add(`Missing data: ${Object.entries(unsupported).map(([k, v]) => `${fmt(v)} ${k}`).join(", ")} cannot be measured. These are ACIS solids or surfaces, which the browser cannot tessellate. In AutoCAD, convert them with CONVTOMESH or export to IFC/STL, then re-import.`, nAcis);
+  for (const [k, v] of Object.entries(flat)) add(`${k}: these entities have no enclosed volume.`, v);
+  if (!geo.size && !partial) add("Missing data: the drawing contains no 3D volumes (no 3D faces, meshes, extruded closed polylines or circles), only lines and curves (a 2D drawing or a 3D wireframe), so no quantities could be calculated. The linework is shown in grey for reference.");
+  if (segCount >= MAX_LINE_SEGMENTS) add(`Only the first ${fmt(MAX_LINE_SEGMENTS)} line segments are drawn.`);
+  const layerCount = db.tables?.LAYER?.entries?.length || 0;
+
+  return {
+    format: ext.slice(1), geo, describe: (i) => descs.get(i), classify: classifyMesh, children: new Map(), elementQuantities: 0,
+    lines, extraIssues: issues,
+    cad: { counts, unsupported, units: units ? units[0] : null, layers: layerCount, version: db.header?.ACADVER,
+      dbEntities: db.entities?.length || 0, convStats },
+  };
+}
+
+// =========================================================================== SketchUp (via local SketchUp)
+function skpFileInfo(buffer) {
+  const u8 = new Uint8Array(buffer);
+  const head = new TextDecoder("utf-16le").decode(u8.slice(0, 200)).replace(/[^\x20-\x7e{}.]/g, " ");
+  const ver = (head.match(/\{(\d+)\.(\d+)[.\d]*\}/) || []);
+  const info = { title: "SketchUp model", lines: [] };
+  if (/SketchUp Model/i.test(head)) info.lines.push(`SketchUp model file, saved with version ${ver[1] ? `SketchUp 20${ver[1].padStart(2, "0")} (${ver[1]}.${ver[2]})` : "unknown"}`);
+  else info.lines.push("The file header does not look like a SketchUp model.");
+  const png = findPng(u8);
+  if (png) info.preview = png;
+  return info;
+}
+
+export async function readSkp(file, buffer, token, progress) {
+  const info = skpFileInfo(buffer);
+  try {
+    const server = await converterCaps(token);
+    if (!server) throw new Error(WEB_NOTE);
+    if (!server.skp) throw new Error("SketchUp is not installed on the computer running the converter");
+    progress("Starting SketchUp to convert the model…", "Runs your installed SketchUp in the background; usually 30–90 s");
+    const conv = await runConvertJob("skp", buffer, token, progress, "json", server.base);
+    check(token);
+    const model = skpModel(conv.data, info);
+    model.info.lines.push(conversionNote(conv));
+    return model;
+  } catch (err) {
+    if (err.name === "CancelError" || err.name === "AbortError") throw err;
+    // Conversion not possible: return a file-info-only result that explains what is missing.
+    info.lines.push(`${err.message === WEB_NOTE ? "Not converted" : "Conversion failed"}: ${err.message}.`);
+    return infoOnlyModel("skp", info, [
+      { text: `Missing data: the SketchUp geometry could not be read (${err.message}). SKP is a proprietary format, so the browser can only read it through your installed SketchUp.`, n: null },
+      { text: "Workaround: in SketchUp, File → Export → 3D Model → IFC (.ifc) or glTF/OBJ, give groups and materials names that contain the material (Concrete, Steel, Glass…), then use Import Test Model again.", n: null },
+    ]);
+  }
+}
+
+function skpModel(data, info) {
+  const geo = new Map(), descs = new Map();
+  let id = 0;
+  for (const el of data.elements || []) {
+    if (!el.indices?.length) continue;
+    id++;
+    const pos = [];
+    for (let i = 0; i < el.positions.length; i += 3) pos.push(...zUpToYUp(el.positions[i], el.positions[i + 1], el.positions[i + 2]));
+    geo.set(id, withNormals(pos, el.indices));
+    const mats = el.materials || [];
+    descs.set(id, { id, guid: "", ifcClass: "MESH", name: el.name || `${el.kind} ${id}`,
+      typeName: `${el.kind === "component" ? "Component" : el.kind === "group" ? "Group" : "Loose faces"}${el.tag ? " · tag " + el.tag : ""}`,
+      materials: [...mats, ...(el.tag && el.tag !== "Untagged" && el.tag !== "Layer0" ? [el.tag] : [])], storey: el.tag || "", skpManifold: el.manifold, skpVolume: el.volume_m3 });
+  }
+  const st = data.stats || {};
+  info.lines.push(`Converted by ${data.source}: ${fmt(st.groups || 0)} groups, ${fmt(st.components || 0)} components, ${fmt(st.faces || 0)} faces.`);
+  const issues = [
+    { text: `Read with ${data.source}. Each group or component is one element, classified from its name, SketchUp material and tag.`, n: null },
+  ];
+  const noMat = [...descs.values()].filter((d) => !d.materials.length);
+  if (noMat.length) issues.push({ text: "Missing data: groups or components with no SketchUp material and no tag. They can only be classified if their name contains a material keyword.", n: noMat.length });
+  const nonSolid = [...descs.values()].filter((d) => d.skpManifold === false);
+  if (nonSolid.length) issues.push({ text: "Missing data: groups or components that are not solid (SketchUp “manifold”) objects; their volume is unreliable. Use Solid Tools / Solid Inspector to close them.", n: nonSolid.length });
+  const loose = (data.elements || []).filter((e) => e.kind === "loose");
+  if (loose.length) issues.push({ text: "Loose faces outside any group are combined into one “Loose geometry” element and are usually not a closed volume.", n: null });
+  if (!geo.size) issues.push({ text: "Missing data: the SketchUp model contains no faces.", n: null });
+  return { format: "skp", geo, describe: (i) => descs.get(i), classify: classifyMesh, children: new Map(), elementQuantities: 0, info, extraIssues: issues };
+}
+
+// =========================================================================== Revit (file info only)
+function findPng(u8, start = 0) {
+  for (let i = start; i < u8.length - 8; i++) {
+    if (u8[i] === 0x89 && u8[i + 1] === 0x50 && u8[i + 2] === 0x4e && u8[i + 3] === 0x47 && u8[i + 4] === 0x0d && u8[i + 5] === 0x0a) {
+      // find IEND chunk
+      for (let j = i + 8; j < u8.length - 8; j++) {
+        if (u8[j] === 0x49 && u8[j + 1] === 0x45 && u8[j + 2] === 0x4e && u8[j + 3] === 0x44) {
+          return URL.createObjectURL(new Blob([u8.slice(i, j + 8)], { type: "image/png" }));
+        }
+      }
+      return null;
+    }
+  }
+  return null;
+}
+
+// Minimal OLE2 / Compound File Binary reader (enough to list and read streams).
+function readCfb(buffer) {
+  const dv = new DataView(buffer), u8 = new Uint8Array(buffer);
+  const sig = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
+  if (!sig.every((b, i) => u8[i] === b)) throw new Error("Not an OLE compound file");
+  const ssz = 1 << dv.getUint16(0x1e, true), mssz = 1 << dv.getUint16(0x20, true);
+  const nFat = dv.getUint32(0x2c, true), dirStart = dv.getUint32(0x30, true), cutoff = dv.getUint32(0x38, true);
+  const miniFatStart = dv.getUint32(0x3c, true);
+  let difatSec = dv.getUint32(0x44, true);
+  const off = (s) => (s + 1) * ssz;
+  const fatSecs = [];
+  for (let i = 0; i < 109 && fatSecs.length < nFat; i++) fatSecs.push(dv.getUint32(0x4c + i * 4, true));
+  let guard = 0;
+  while (difatSec < 0xfffffffa && fatSecs.length < nFat && guard++ < 10000) {
+    for (let i = 0; i < ssz / 4 - 1 && fatSecs.length < nFat; i++) fatSecs.push(dv.getUint32(off(difatSec) + i * 4, true));
+    difatSec = dv.getUint32(off(difatSec) + ssz - 4, true);
+  }
+  const fat = new Uint32Array(fatSecs.length * (ssz / 4));
+  fatSecs.forEach((s, k) => { for (let i = 0; i < ssz / 4; i++) fat[k * (ssz / 4) + i] = dv.getUint32(off(s) + i * 4, true); });
+  const chain = (start, table) => { const out = []; let s = start, g = 0; while (s < 0xfffffffa && g++ < 1e7) { out.push(s); s = table[s]; } return out; };
+  const readChain = (start, size) => {
+    const out = new Uint8Array(size); let p = 0;
+    for (const s of chain(start, fat)) { const n = Math.min(ssz, size - p); if (n <= 0) break; out.set(u8.subarray(off(s), off(s) + n), p); p += n; }
+    return out;
+  };
+  // directory
+  const dirBytes = []; for (const s of chain(dirStart, fat)) dirBytes.push(u8.subarray(off(s), off(s) + ssz));
+  const entries = [];
+  for (const blk of dirBytes) for (let e = 0; e < ssz / 128; e++) {
+    const b = blk.subarray(e * 128, e * 128 + 128), d = new DataView(b.buffer, b.byteOffset, 128);
+    const nlen = d.getUint16(64, true), type = b[66];
+    if (!type) continue;
+    const name = new TextDecoder("utf-16le").decode(b.subarray(0, Math.max(0, nlen - 2)));
+    entries.push({ name, type, start: d.getUint32(116, true), size: d.getUint32(120, true) });
+  }
+  const root = entries.find((e) => e.type === 5);
+  const miniStream = root ? readChain(root.start, root.size) : new Uint8Array();
+  const miniFatBytes = miniFatStart < 0xfffffffa ? readChain(miniFatStart, chain(miniFatStart, fat).length * ssz) : new Uint8Array();
+  const miniFat = new Uint32Array(miniFatBytes.buffer, miniFatBytes.byteOffset, Math.floor(miniFatBytes.length / 4));
+  const read = (name) => {
+    const e = entries.find((x) => x.name === name && x.type === 2);
+    if (!e) return null;
+    if (e.size >= cutoff) return readChain(e.start, e.size);
+    const out = new Uint8Array(e.size); let p = 0;
+    for (const s of chain(e.start, miniFat)) { const n = Math.min(mssz, e.size - p); if (n <= 0) break; out.set(miniStream.subarray(s * mssz, s * mssz + n), p); p += n; }
+    return out;
+  };
+  return { entries, read };
+}
+
+// Runs a conversion job on the local server (serve.ps1) and returns the response.
+// Finds the local converter (serve.ps1). Order:
+//   1. the server this page came from (desktop app),
+//   2. when the page itself runs on this computer (localhost, e.g. the web build
+//      previewed on :8770), a desktop app running on the usual ports 8765/8766.
+// Returns { base, caps, bridged } or null when there is none (a static website).
+const DESKTOP_PORTS = [8765, 8766];
+let CONVERTER = undefined; // cache for the mode label; imports re-check
+async function probe(base, signal) {
+  try {
+    const r = await fetch(`${base}/convert/capabilities`, { signal, cache: "no-store" });
+    if (!r.ok) return null;
+    const caps = await r.json();
+    return caps && typeof caps === "object" && "rvt" in caps ? caps : null;
+  } catch (err) {
+    if (err.name === "AbortError") throw err; // the import was cancelled
+    return null; // nothing listening there
+  }
+}
+export async function detectConverter(token = null) {
+  const signal = token?.abort.signal;
+  const own = await probe("", signal);
+  if (own) return (CONVERTER = { base: "", caps: own, bridged: false });
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    for (const port of DESKTOP_PORTS) {
+      if (String(port) === location.port) continue;
+      const base = `http://localhost:${port}`;
+      const caps = await probe(base, signal);
+      if (caps) return (CONVERTER = { base, caps, bridged: true });
+    }
+  }
+  return (CONVERTER = null);
+}
+export const lastConverter = () => CONVERTER;
+async function converterCaps(token) {
+  const c = await detectConverter(token);
+  return c ? { ...c.caps, base: c.base, bridged: c.bridged } : null;
+}
+const WEB_NOTE = "this copy of the app runs only in the browser and cannot start Revit or SketchUp (no desktop converter is running). Use “Start Carbon App (RVT, SKP).cmd”, or export IFC";
+
+// The server reuses a cached result when the same file was converted before (add
+// ?nocache=1 to the viewer URL to force a fresh conversion).
+// Returns { app, data, cached, cachedAt, warm, seconds }.
+async function runConvertJob(kind, buffer, token, progress, as, base = "") {
+  let job = null;
+  const t0 = performance.now();
+  const cancelJob = () => { if (job) fetch(`${base}/convert/cancel?job=${job}`, { method: "POST" }).catch(() => {}); };
+  try {
+    const nocache = new URLSearchParams(location.search).get("nocache") === "1" ? "?nocache=1" : "";
+    progress("Uploading the model to the local converter…", `${fmt(buffer.byteLength / 1e6, 1)} MB${base ? ` · desktop converter at ${base.replace("http://", "")}` : ""}`);
+    const res = await fetch(`${base}/convert/${kind}${nocache}`, { method: "POST", body: buffer, signal: token.abort.signal, headers: { "Content-Type": "application/octet-stream" } });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.job) throw new Error(j.error || `Converter not available (${res.status}). Start the viewer with serve.ps1.`);
+    job = j.job;
+    const steps = {
+      starting: "starting Revit (first import only; later imports reuse it)", queued: "waiting for Revit",
+      opening: "opening the model", exporting: "exporting IFC", finished: "finishing",
+      "security-prompt": "ACTION NEEDED: Revit is asking whether to load the LEED Carbon add-in. Click “Always Load” (總是載入) in the Revit window",
+      "dialog-waiting": "ACTION NEEDED: SketchUp is showing a message (often from an extension such as OpenStudio). Click OK in the SketchUp window to continue",
+    };
+    const stopNote = kind === "rvt" ? "Cancel stops this conversion" : `Cancel closes ${j.app}`;
+    if (j.cached) progress(`Using the cached conversion from ${j.cachedAt}…`, "Same file as before, so the converter is skipped");
+    else if (j.warm) progress(`${j.app} is already running: converting…`, stopNote);
+    while (!j.cached) {
+      await sleep(1000);
+      if (token.cancelled) throw new CancelError();
+      const s = await (await fetch(`${base}/convert/status?job=${job}`, { signal: token.abort.signal })).json();
+      if (s.state === "done") break;
+      if (s.state === "error") throw new Error(s.message);
+      progress(`Converting with ${j.app}${s.step ? ": " + (steps[s.step] || s.step) : ""}…`,
+        s.step === "security-prompt"
+          ? `${s.elapsed} s elapsed · “Load Once” would ask again on every Revit start; “Always Load” remembers it`
+          : s.step === "dialog-waiting"
+          ? `${s.elapsed} s elapsed · the conversion continues after the message is closed · ${stopNote}`
+          : `${s.elapsed} s elapsed · ${stopNote}`);
+    }
+    const r = await fetch(`${base}/convert/result?job=${job}`, { signal: token.abort.signal });
+    if (!r.ok) throw new Error(`The converter returned no result (${r.status}).`);
+    job = null; // the server deletes the job after sending the result
+    const data = as === "json" ? await r.json() : await r.arrayBuffer();
+    return { app: j.app, data, cached: !!j.cached, cachedAt: j.cachedAt, warm: !!j.warm, seconds: Math.round((performance.now() - t0) / 1000) };
+  } catch (err) {
+    cancelJob();
+    throw err;
+  }
+}
+
+// One line describing how the conversion was obtained (shown in the info card).
+function conversionNote(r) {
+  if (r.cached) return `Loaded from the conversion cache (same file converted on ${r.cachedAt}); ${r.app} was not started.`;
+  return `Converted in ${r.seconds} s${r.warm ? ` (${r.app} was already running)` : ""}; later imports of this exact file will use the cache.`;
+}
+
+/**
+ * RVT: converted to IFC by the installed Revit + LEED Carbon add-in, then calculated
+ * with the IFC engine (ifcExtractor = app.js extractIfc). Falls back to file info only.
+ */
+export async function readRvt(buffer, name, token, progress, ifcExtractor) {
+  const fileInfo = rvtFileInfo(buffer);
+  const server = await converterCaps(token);
+  const caps = server || {};
+  const installed = caps.revit ? parseInt(String(caps.revit).replace(/\D/g, ""), 10) : null;
+  let reason = null;
+  if (!server) {
+    reason = WEB_NOTE;
+    const onThisPc = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    fileInfo.issues.unshift({ text: onThisPc
+      ? "To see this RVT in 3D: start the desktop app on this PC (double-click “Start Carbon App (RVT, SKP).cmd” in the package, or run ifc_viewer\\serve.ps1; needs Revit 2024 + the LEED Carbon add-in) and import the file again. This page will use it automatically. Or export IFC from Revit (File → Export → IFC) and import the .ifc."
+      : "To calculate an RVT model: in Revit use File → Export → IFC and import the .ifc file here. Or, on a PC with Revit 2024, double-click “Start Carbon App (RVT, SKP).cmd” in the package (after “Install Revit add-in.cmd” once) and import the .rvt there.", n: null });
+  } else if (!caps.rvt) reason = "the Revit converter add-in is not installed (run ifc_viewer\\converters\\revit\\install.ps1)";
+  else if (fileInfo.info.revitVersion && installed && fileInfo.info.revitVersion > installed)
+    reason = `the file was saved with Revit ${fileInfo.info.revitVersion}, but the installed ${caps.revit} cannot open newer files`;
+
+  if (!reason) {
+    try {
+      progress(caps.revitService === "ready" ? `${caps.revit} is running: sending the model…` : `Starting ${caps.revit} to convert the model…`,
+        caps.revitService === "ready" ? "Revit is already open, so this skips start-up"
+          : caps.revitAddinTrusted === false ? "Revit will ask once whether to load the LEED Carbon add-in: choose “Always Load” (總是載入)"
+          : "First import: Revit starts once (about 1 min) and stays open for later imports");
+      const conv = await runConvertJob("rvt", buffer, token, progress, "ifc", caps.base);
+      const app = conv.app;
+      check(token);
+      const model = await ifcExtractor(conv.data, token, progress);
+      model.info = { ...fileInfo.info, lines: [...fileInfo.info.lines.filter((l) => !/internal streams/.test(l)),
+        `Converted to IFC 2x3 by ${app} (LEED Carbon add-in, with base quantities and Revit materials)${caps.bridged ? ` through the desktop converter at ${caps.base.replace("http://", "")}` : ""}.`, conversionNote(conv)] };
+      model.extraIssues = [{ text: `Read through ${app}: the model was exported to IFC with Revit's own exporter, then classified with the IFC rules (element class, Revit type name, material).`, n: null }];
+      return model;
+    } catch (err) {
+      if (err.name === "CancelError" || err.name === "AbortError") throw err;
+      reason = err.message;
+    }
+  }
+  fileInfo.info.lines.push(`Not converted: ${reason}.`);
+  fileInfo.issues.unshift({ text: `Missing data: the model's geometry and materials could not be read because ${reason}.`, n: null });
+  return infoOnlyModel("rvt", fileInfo.info, fileInfo.issues);
+}
+
+function rvtFileInfo(buffer) {
+  const info = { title: "Revit model", lines: [] };
+  const issues = [];
+  try {
+    const cfb = readCfb(buffer);
+    const bfi = cfb.read("BasicFileInfo");
+    if (bfi) {
+      // BasicFileInfo mixes binary fields with UTF-16LE text that may start at an odd offset.
+      const dec = (b) => new TextDecoder("utf-16le").decode(b).replace(/[\u0000-\u001f]+/g, "\n");
+      const txt = dec(bfi) + "\n" + dec(bfi.subarray(1)) + "\n" + new TextDecoder("utf-8").decode(bfi).replace(/[\u0000-\u001f]+/g, "\n");
+      const fmtV = (txt.match(/Format:\s*(\d{4})/) || txt.match(/Autodesk Revit (?:Architecture |Structure |MEP )?(\d{4})/) || txt.match(/Revit (\d{4})/) || [])[1];
+      const build = (txt.match(/Build:\s*([^\n]+)/) || [])[1];
+      const ws = /Worksharing:\s*([^\n]+)/.exec(txt)?.[1];
+      info.lines.push(`Saved with Revit ${fmtV || "(version not found)"}${build ? ` · build ${build.trim()}` : ""}`);
+      if (ws) info.lines.push(`Worksharing: ${ws.trim()}`);
+      info.revitVersion = fmtV ? +fmtV : null;
+    }
+    const atom = cfb.read("PartAtom");
+    if (atom) {
+      const xml = new TextDecoder("utf-8").decode(atom);
+      const title = /<title>([^<]+)<\/title>/.exec(xml)?.[1];
+      const cat = /<category>[\s\S]*?<term>([^<]+)<\/term>/.exec(xml)?.[1];
+      if (title) info.lines.push(`Title: ${title}`);
+      if (cat) info.lines.push(`Category: ${cat}`);
+    }
+    const prev = cfb.read("RevitPreview4.0");
+    if (prev) info.preview = findPng(prev);
+    info.lines.push(`${cfb.entries.filter((e) => e.type === 2).length} internal streams; element geometry and materials are stored in Autodesk's proprietary, undocumented format.`);
+  } catch (err) {
+    info.lines.push(`The file could not be read as a Revit model: ${err.message}`);
+  }
+  issues.push({ text: "RVT is a proprietary format that only Autodesk software can open, so only the file information and preview image could be read here.", n: null });
+  issues.push({ text: "Workaround: open the model in Revit and use File → Export → IFC, then import the .ifc file. Exporting with “Export base quantities” and real (non-render) materials will also fill the other data gaps.", n: null });
+  if (info.revitVersion) issues.push({ text: `Revit cannot open files saved by a newer version, so export the IFC from Revit ${info.revitVersion} or later.`, n: null });
+  return { info, issues };
+}
+
+function infoOnlyModel(format, info, issues) {
+  return { format, geo: new Map(), describe: () => null, classify: classifyMesh, children: new Map(), elementQuantities: 0, info, extraIssues: issues, infoOnly: true };
+}
+
+// =========================================================================== Archicad (.pln / .pla)
+// Archicad projects are Graphisoft's proprietary database format ("ROF FDB" header):
+// no open reader exists and Archicad has no command-line IFC export, so the app
+// recognises the file and gives the exact Archicad 27 steps to export an IFC with
+// geometry, building materials and IFC Base Quantities. Menu/option names below are
+// taken from the Archicad 27 Traditional Chinese (TAI) resources.
+export const ARCHICAD_IFC_STEPS = [
+  "In Archicad, open the project and make sure every story and layer you want counted is shown (hidden elements may be skipped).",
+  "Assign real Building Materials (建築材料) to walls, slabs, beams, columns and other elements, e.g. “Concrete - Structural”, “Steel - Structural”, “Glass”, “Timber”. Their names are how this app picks emission factors.",
+  "File (檔案) › Interoperability › IFC › IFC Translators… (IFC 轉換器...). Under Translators for export (用於導出的轉換器), select 「轉換器用於一般導出」 (Translator for General Export).",
+  "Open Data Conversion (數據轉換) and tick 「IFC基本量」 (IFC Base Quantities: exports NetVolume/GrossVolume per element) and 「建築材料的性質和分類」 (Building Material properties and classification). For 元素參數 (Element parameters) choose 「所有」 (All) or 「僅數量類型數據」 (quantity-type data only).",
+  "Leave Geometry Conversion (幾何圖形轉換) at its defaults. The IFC schema can be IFC2x3 or IFC4; both import here. Click OK to save the translator.",
+  "File (檔案) › Save As… (另存為…). Set the file type to 「IFC檔案」 (*.ifc), choose the translator 「轉換器用於一般導出」, export the entire project (all stories), and save.",
+  "Import the .ifc here with Import IFC Model (or Import Test Model). Volumes are then read from the IFC Base Quantities and materials from the Archicad Building Materials.",
+];
+
+export function readPln(buffer, name) {
+  const u8 = new Uint8Array(buffer);
+  const head = new TextDecoder("latin1").decode(u8.slice(0, 8));
+  const isArchive = /\.pla$/i.test(name);
+  const info = {
+    title: isArchive ? "Archicad archive (.pla)" : "Archicad project (.pln)",
+    lines: [],
+    steps: ARCHICAD_IFC_STEPS,
+  };
+  info.lines.push(head.startsWith("ROF FDB")
+    ? `Recognised as an Archicad project database (${fmt(buffer.byteLength / 1e6, 1)} MB).`
+    : `The file header (“${head.replace(/[^\x20-\x7e]/g, ".")}”) does not look like a standard Archicad project; it may be from another program or damaged.`);
+  info.lines.push("Archicad's format is proprietary: geometry, building materials and quantities can only be read by Archicad itself, and Archicad has no automatic (command-line) IFC export. Export an IFC from Archicad with the steps below, then import that file.");
+  const issues = [
+    { text: "Missing data: 3D geometry, building materials and quantities. They are stored in Archicad's proprietary .pln format, which no browser library can read, so this file cannot be shown in 3D or calculated directly.", n: null },
+    { text: "Conversion needed: export an IFC from Archicad (the 7 steps are under File information below, and under “How to export from Archicad” in the import card), then use Import IFC Model. With “IFC基本量” (IFC Base Quantities) ticked, the calculation uses Archicad's own element volumes.", n: null },
+  ];
+  return infoOnlyModel(isArchive ? "pla" : "pln", info, issues);
+}
+
+// =========================================================================== Rhino (.3dm)
+// Read in the browser with rhino3dm (McNeel, MIT). rhino3dm cannot tessellate NURBS
+// itself, so polysurfaces/extrusions are shown and measured from the render meshes
+// Rhino stores in the file. Objects saved without them (File > Save Small, or never
+// shown shaded) are listed as missing data with the steps to fix it in Rhino.
+const RHINO3DM_BASE = "https://cdn.jsdelivr.net/npm/rhino3dm@8.35.0/";
+let RHINO = null;
+async function rhinoLib() {
+  if (!RHINO) RHINO = await rhino3dm({ locateFile: (f) => RHINO3DM_BASE + f });
+  return RHINO;
+}
+
+// ON::LengthUnitSystem -> [name, metres]
+const RHINO_UNITS = {
+  1: ["microns", 1e-6], 2: ["millimetres", 0.001], 3: ["centimetres", 0.01], 4: ["metres", 1], 5: ["kilometres", 1000],
+  6: ["microinches", 2.54e-8], 7: ["mils", 2.54e-5], 8: ["inches", 0.0254], 9: ["feet", 0.3048], 10: ["miles", 1609.344],
+  12: ["angstroms", 1e-10], 13: ["nanometres", 1e-9], 14: ["decimetres", 0.1], 15: ["decametres", 10], 16: ["hectometres", 100], 19: ["yards", 0.9144],
+};
+const enumVal = (e) => (e && typeof e === "object" && "value" in e ? e.value : e);
+
+export async function readRhino(buffer, name, token, progress) {
+  progress("Loading the Rhino reader (rhino3dm)…");
+  const rhino = await rhinoLib();
+  check(token);
+  progress("Reading Rhino model…", `${fmt(buffer.byteLength / 1e6, 1)} MB`);
+  await tick();
+  const doc = rhino.File3dm.fromByteArray(new Uint8Array(buffer));
+  if (!doc) throw new Error("This is not a readable Rhino .3dm file (damaged, or saved by a Rhino version newer than 8).");
+
+  try {
+    const unitCode = enumVal(doc.settings().modelUnitSystem);
+    const unit = RHINO_UNITS[unitCode];
+    const scale = unit ? unit[1] : 1;
+
+    // Layers and materials
+    const layers = [];
+    const lt = doc.layers();
+    for (let i = 0; i < lt.count; i++) {
+      const L = lt.get(i);
+      layers[i] = { name: L.name, path: L.fullPath || L.name, mat: L.renderMaterialIndex, visible: L.visible };
+    }
+    const mats = [];
+    const mt = doc.materials();
+    for (let i = 0; i < mt.count; i++) mats[i] = mt.get(i).name || "";
+    const matName = (idx) => (idx != null && idx >= 0 && mats[idx] ? mats[idx] : null);
+    const objMaterial = (attr, parentMat) => {
+      const src = enumVal(attr.materialSource); // 0 layer, 1 object, 3 parent
+      if (src === 1) return matName(attr.materialIndex);
+      if (src === 3 && parentMat) return parentMat;
+      return matName(layers[attr.layerIndex]?.mat);
+    };
+
+    const geo = new Map(), descs = new Map();
+    const counts = {}, noMesh = {}, other = {};
+    const loader = new THREE.BufferGeometryLoader();
+    let nextId = 0, processed = 0, linkedBlocks = 0;
+    const is = (g, cls) => !!(rhino[cls] && g instanceof rhino[cls]);
+    const kindName = (g) => {
+      if (is(g, "Mesh")) return "Mesh";
+      if (is(g, "Brep")) return "Polysurface";
+      if (is(g, "Extrusion")) return "Extrusion";
+      if (is(g, "InstanceReference")) return "Block instance";
+      if (is(g, "SubD")) return "SubD";
+      if (is(g, "Surface")) return "Surface";
+      if (is(g, "Curve")) return "Curve";
+      if (is(g, "Point") || is(g, "PointCloud")) return "Point";
+      return g?.constructor?.name || "Other";
+    };
+
+    // Render/analysis meshes stored in the file for this geometry, or [] if none.
+    const meshesOf = (g) => {
+      if (is(g, "Mesh")) return [g];
+      const out = [];
+      if (is(g, "Extrusion")) {
+        const m = g.getMesh(rhino.MeshType.Any);
+        if (m) out.push(m);
+        return out;
+      }
+      if (is(g, "Brep")) {
+        const faces = g.faces();
+        let missing = false;
+        for (let i = 0; i < faces.count; i++) {
+          const m = faces.get(i).getMesh(rhino.MeshType.Any);
+          if (m) out.push(m); else missing = true;
+        }
+        return missing ? [] : out;
+      }
+      return out;
+    };
+
+    const v = new THREE.Vector3();
+    let withMaterial = 0, fromNurbs = 0;
+    const addElement = (label, typeName, materials, layerPath, rhMeshes, M, hasMaterial, isNurbs) => {
+      const pos = [], idx = [];
+      for (const rm of rhMeshes) {
+        const bg = loader.parse(rm.toThreejsJSON());
+        const p = bg.attributes.position;
+        const base = pos.length / 3;
+        for (let i = 0; i < p.count; i++) {
+          v.fromBufferAttribute(p, i).applyMatrix4(M);
+          pos.push(...zUpToYUp(v.x * scale, v.y * scale, v.z * scale));
+        }
+        if (bg.index) for (let i = 0; i < bg.index.count; i++) idx.push(base + bg.index.getX(i));
+        else for (let i = 0; i < p.count; i++) idx.push(base + i);
+        bg.dispose();
+      }
+      if (!idx.length) return;
+      const id = ++nextId;
+      geo.set(id, withNormals(pos, idx));
+      descs.set(id, { id, guid: "", ifcClass: "MESH", name: label, typeName, materials, storey: layerPath });
+      if (hasMaterial) withMaterial++;
+      if (isNurbs) fromNurbs++;
+    };
+
+    async function processObject(obj, M, blockPath, parentMat, parentLayer, depth) {
+      if (++processed % 300 === 0) { await tick(); check(token); }
+      const attr = obj.attributes();
+      const g = obj.geometry();
+      if (!g || attr.visible === false) return;
+      const kind = kindName(g);
+      counts[kind] = (counts[kind] || 0) + 1;
+      let layer = layers[attr.layerIndex] || { name: "Default", path: "Default" };
+      // Block contents on the default layer follow the instance's layer.
+      if (parentLayer && /^(default|0)$/i.test(layer.name || "")) layer = parentLayer;
+      const material = objMaterial(attr, parentMat);
+      const objName = attr.name || "";
+
+      if (kind === "Block instance") {
+        const idef = doc.instanceDefinitions().findId(g.parentIdefId);
+        if (!idef || depth > 8) return;
+        const ids = idef.getObjectIds();
+        if (!ids || !ids.length) { linkedBlocks++; return; }
+        const T = new THREE.Matrix4().set(...Array.from(g.xform.toFloatArray(true))); // row-major
+        const child = new THREE.Matrix4().multiplyMatrices(M, T);
+        const bname = (objName ? `${objName} (${idef.name})` : idef.name) || "Block";
+        for (const gid of ids) {
+          const o = doc.objects().findId(gid);
+          if (o) await processObject(o, child, blockPath ? `${blockPath} / ${bname}` : bname, material, layer, depth + 1);
+        }
+        return;
+      }
+      if (!["Mesh", "Polysurface", "Extrusion", "SubD", "Surface"].includes(kind)) {
+        other[kind] = (other[kind] || 0) + 1;
+        return;
+      }
+      let rhMeshes = [];
+      if (kind === "Surface") {
+        const b = rhino.Brep.createFromSurface ? rhino.Brep.createFromSurface(g) : null;
+        rhMeshes = b ? meshesOf(b) : [];
+      } else if (kind !== "SubD") rhMeshes = meshesOf(g);
+      if (!rhMeshes.length) {
+        noMesh[kind] = (noMesh[kind] || 0) + 1;
+        return;
+      }
+      const label = `${blockPath ? blockPath + " / " : ""}${objName || kind}`;
+      const blockNames = blockPath ? blockPath.split(" / ") : [];
+      addElement(label, `${kind} · layer ${layer.path}`,
+        [...(material ? [material] : []), layer.path, ...(objName ? [objName] : []), ...blockNames], layer.path, rhMeshes, M,
+        !!material, kind !== "Mesh");
+    }
+
+    progress("Building geometry from the Rhino model…");
+    const ot = doc.objects();
+    for (let i = 0; i < ot.count; i++) {
+      const o = ot.get(i);
+      const a = o.attributes();
+      if (a.isInstanceDefinitionObject) continue; // reached through block instances
+      if (layers[a.layerIndex] && layers[a.layerIndex].visible === false) continue;
+      await processObject(o, new THREE.Matrix4(), "", null, null, 0);
+    }
+    check(token);
+
+    // ---- what is missing for the calculation
+    const issues = [];
+    const add = (text, n = null) => issues.push({ text, n });
+    const list = Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${fmt(n)}`).join(", ");
+    add(`Rhino model read in the browser (rhino3dm, no Rhino needed). Objects (blocks expanded): ${list || "none"}.`);
+    add(unit ? `Model units: ${unit[0]}${scale === 1 ? "" : ", converted to metres"}.` : `Missing data: the model's unit system is not set (code ${unitCode}); metres were assumed.`);
+    const nNoMesh = Object.values(noMesh).reduce((s, n) => s + n, 0);
+    if (nNoMesh) {
+      add(`Missing data: ${Object.entries(noMesh).map(([k, n]) => `${fmt(n)} ${k}`).join(", ")} ${nNoMesh === 1 ? "has" : "have"} no render mesh stored in the file, so ${nNoMesh === 1 ? "it" : "they"} cannot be shown or measured. ` +
+        "rhino3dm reads the meshes Rhino saves with the model but cannot mesh NURBS/SubD itself. " +
+        "Fix in Rhino: set a viewport to Shaded or Rendered (this creates render meshes), then File → Save (not “Save Small”). " +
+        "Alternatively select the objects, run Mesh (or ToNURBS for SubD) and save, or export the model as OBJ, FBX or IFC.", nNoMesh);
+    }
+    if (linkedBlocks) add("Missing data: some block instances refer to linked or empty block definitions whose geometry is not stored in this file.", linkedBlocks);
+    const nOther = Object.values(other).reduce((s, n) => s + n, 0);
+    if (nOther) add(`${Object.entries(other).map(([k, n]) => `${fmt(n)} ${k}`).join(", ")}: no volume (curves, points, annotations), not part of the calculation.`, nOther);
+    if (geo.size && withMaterial < geo.size) add(`Missing data: ${fmt(geo.size - withMaterial)} of ${fmt(geo.size)} objects have no Rhino material, so they are classified by layer, object and block names (e.g. a layer “Concrete” or “混凝土”). Objects whose names contain no material keyword are excluded.`, geo.size - withMaterial);
+    if (fromNurbs) add("Polysurface and extrusion volumes come from Rhino's render meshes, which approximate curved surfaces, so curved solids may be slightly over- or under-estimated.", fromNurbs);
+    if (!geo.size) add("Missing data: no measurable 3D objects were found (no meshes, and no polysurfaces/extrusions with stored render meshes), so nothing could be calculated.");
+
+    return { format: "3dm", geo, describe: (i) => descs.get(i), classify: classifyMesh, children: new Map(), elementQuantities: 0,
+      extraIssues: issues, rhino: { counts, noMesh, unit: unit ? unit[0] : null } };
+  } finally {
+    doc.delete();
+  }
+}
+</script>
+<script type="text/plain" id="lc-src-app">// Embodied-carbon viewer: computes A1-A3 GWP per element (LEED v5 MRp2 method:
+// GWP per unit x quantity) and colors the 3D model by kg CO2e.
+//
+// Two independent workflows, each with its own upload, scene and results:
+//   test - "Import Test Model": .dwg, .dxf, .rvt, .skp, .3dm, .pln/.pla, .ifc (+ .glb, .gltf, .obj, .stl)
+//   ifc  - "Import IFC Model":  .ifc only
+// Only one workflow may import/calculate at a time (see runWorkflow).
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import * as WebIFC from "web-ifc";
+import {
+  classify, classifyMesh, REBAR_FACTOR, GLASS_MAX_MODELLED_M, ASSUMED_GLASS_M, MULLION_SOLID_FRACTION,
+} from "./carbon_mapping.js";
+import { readCad, readSkp, readRvt, readRhino, readPln, detectConverter, lastConverter, ARCHICAD_IFC_STEPS } from "./format_readers.js";
+
+const WEB_IFC_WASM = "https://cdn.jsdelivr.net/npm/web-ifc@0.0.57/";
+const FACTORS_CSV = "../leed_carbon/data/default_factors.csv";
+const DEFAULT_IFC = "../8%20w7.ifc";
+
+const TEST_EXT = [".dwg", ".dxf", ".rvt", ".skp", ".3dm", ".pln", ".pla", ".ifc", ".glb", ".gltf", ".obj", ".stl"];
+const IFC_EXT = [".ifc"];
+
+// Sequential single-hue ramp (light -> dark = low -> high), 7 classes.
+const RAMP = ["#86b6ef", "#6da7ec", "#5598e7", "#3987e5", "#256abf", "#184f95", "#0d366b"];
+const EXCLUDED_COLOR = "#c9c7c1";
+
+const $ = (id) => document.getElementById(id);
+const fmt = (n, d = 0) => n.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d });
+const extOf = (name) => (name.match(/\.[^.]+$/) || [""])[0].toLowerCase();
+
+// ---------------------------------------------------------------- cancellation
+class CancelError extends Error { constructor() { super("Cancelled"); this.name = "CancelError"; } }
+function check(token) { if (token.cancelled) throw new CancelError(); }
+const tick = () => new Promise((r) => setTimeout(r, 0));
+// Yield to the UI (so Cancel clicks are handled) and stop if cancelled.
+async function yieldCheck(token) { await tick(); check(token); }
+
+// ---------------------------------------------------------------- factors
+function parseCsv(text) {
+  const rows = [];
+  let row = [], cell = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (ch === '"') q = false;
+      else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(cell); cell = ""; }
+    else if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const head = rows.shift().map((h) => h.replace(/^﻿/, "").trim());
+  return rows.filter((r) => r.length > 1 && r[0]).map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
+}
+
+let FACTORS = null;
+async function loadFactors(token) {
+  if (FACTORS) return FACTORS;
+  // The single-file package (double-click index.html) embeds the table, because
+  // browsers do not let a local file:// page fetch other local files.
+  let text = window.__LC_FACTORS_CSV;
+  if (!text) {
+    const res = await fetch(FACTORS_CSV, { signal: token.abort.signal });
+    if (!res.ok) throw new Error("Cannot load " + FACTORS_CSV);
+    text = await res.text();
+  }
+  const map = {};
+  for (const r of parseCsv(text)) {
+    map[r.id] = { ...r, gwp_per_kg: parseFloat(r.gwp_per_kg), density: parseFloat(r.density_kg_m3) };
+  }
+  return (FACTORS = map);
+}
+
+// ---------------------------------------------------------------- IFC helpers
+const CODE_TO_NAME = {};
+for (const [k, v] of Object.entries(WebIFC)) if (/^IFC[A-Z0-9]+$/.test(k) && typeof v === "number") CODE_TO_NAME[v] = k;
+
+function decodeIfcString(s) {
+  if (typeof s !== "string") return s ?? "";
+  return s
+    .replace(/\\X2\\([0-9A-F]+)\\X0\\/gi, (_, h) => h.match(/.{4}/g).map((c) => String.fromCharCode(parseInt(c, 16))).join(""))
+    .replace(/\\X\\([0-9A-F]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+}
+const val = (x) => (x && typeof x === "object" && "value" in x ? x.value : x);
+const str = (x) => decodeIfcString(val(x));
+const refs = (x) => (Array.isArray(x) ? x : x ? [x] : []).map(val);
+
+function buildMetadata(api, mid) {
+  const line = (id) => api.GetLine(mid, id);
+  const ids = (code) => { const v = api.GetLineIDsWithType(mid, code); const out = []; for (let i = 0; i < v.size(); i++) out.push(v.get(i)); return out; };
+
+  const typeOf = new Map();
+  for (const r of ids(WebIFC.IFCRELDEFINESBYTYPE)) {
+    const l = line(r); const t = val(l.RelatingType);
+    for (const o of refs(l.RelatedObjects)) typeOf.set(o, t);
+  }
+  const matOf = new Map();
+  for (const r of ids(WebIFC.IFCRELASSOCIATESMATERIAL)) {
+    const l = line(r); const m = val(l.RelatingMaterial);
+    for (const o of refs(l.RelatedObjects)) matOf.set(o, m);
+  }
+  const children = new Map(), parent = new Map();
+  for (const r of ids(WebIFC.IFCRELAGGREGATES)) {
+    const l = line(r); const p = val(l.RelatingObject); const cs = refs(l.RelatedObjects);
+    children.set(p, (children.get(p) || []).concat(cs));
+    for (const c of cs) parent.set(c, p);
+  }
+  const storeyOf = new Map();
+  for (const r of ids(WebIFC.IFCRELCONTAINEDINSPATIALSTRUCTURE)) {
+    const l = line(r); const s = str(line(val(l.RelatingStructure)).Name);
+    for (const o of refs(l.RelatedElements)) storeyOf.set(o, s);
+  }
+  const elementQuantities = ids(WebIFC.IFCELEMENTQUANTITY).length;
+
+  // Volume unit -> m³ (handles SI prefixes and imperial conversion-based units, e.g. cubic feet).
+  const SI_PREFIX = { EXA: 1e18, PETA: 1e15, TERA: 1e12, GIGA: 1e9, MEGA: 1e6, KILO: 1e3, HECTO: 1e2, DECA: 1e1, DECI: 1e-1, CENTI: 1e-2, MILLI: 1e-3, MICRO: 1e-6 };
+  function unitToSI(uId) {
+    if (uId == null) return 1;
+    const u = line(uId), t = CODE_TO_NAME[u.type];
+    if (t === "IFCSIUNIT") {
+      const p = SI_PREFIX[val(u.Prefix)] || 1;
+      const ut = val(u.UnitType);
+      return ut === "VOLUMEUNIT" ? p ** 3 : ut === "AREAUNIT" ? p ** 2 : p;
+    }
+    if (t === "IFCCONVERSIONBASEDUNIT") {
+      const m = line(val(u.ConversionFactor));
+      const vc = val(m.ValueComponent);
+      return (typeof vc === "object" ? val(vc) : vc) * unitToSI(val(m.UnitComponent));
+    }
+    return 1;
+  }
+  let volFactor = 1;
+  try {
+    for (const ua of ids(WebIFC.IFCUNITASSIGNMENT)) {
+      for (const u of refs(line(ua).Units)) {
+        const ul = line(u);
+        if (val(ul.UnitType) === "VOLUMEUNIT") volFactor = unitToSI(u);
+      }
+    }
+  } catch { volFactor = 1; }
+
+  // BaseQuantities volumes per element (NetVolume preferred, GrossVolume otherwise).
+  const qtyOf = new Map();
+  if (elementQuantities) {
+    for (const r of ids(WebIFC.IFCRELDEFINESBYPROPERTIES)) {
+      const l = line(r);
+      const def = line(val(l.RelatingPropertyDefinition));
+      if (CODE_TO_NAME[def.type] !== "IFCELEMENTQUANTITY") continue;
+      const q = {};
+      for (const qi of refs(def.Quantities)) {
+        const ql = line(qi);
+        if (CODE_TO_NAME[ql.type] !== "IFCQUANTITYVOLUME") continue;
+        const n = str(ql.Name), v = val(ql.VolumeValue);
+        if (/^NetVolume$/i.test(n)) q.net = v * volFactor;
+        else if (/^GrossVolume$/i.test(n)) q.gross = v * volFactor;
+      }
+      if (q.net == null && q.gross == null) continue;
+      for (const o of refs(l.RelatedObjects)) qtyOf.set(o, { ...(qtyOf.get(o) || {}), ...q });
+    }
+  }
+
+  const matCache = new Map();
+  function materialNames(mId) {
+    if (mId == null) return [];
+    if (matCache.has(mId)) return matCache.get(mId);
+    const l = line(mId); const t = CODE_TO_NAME[l.type];
+    let out = [];
+    if (t === "IFCMATERIAL") out = [str(l.Name)];
+    else if (t === "IFCMATERIALLAYERSETUSAGE") out = materialNames(val(l.ForLayerSet));
+    else if (t === "IFCMATERIALLAYERSET") out = refs(l.MaterialLayers).flatMap(materialNames);
+    else if (t === "IFCMATERIALLAYER") out = materialNames(val(l.Material));
+    else if (t === "IFCMATERIALLIST") out = refs(l.Materials).flatMap(materialNames);
+    out = [...new Set(out)];
+    matCache.set(mId, out);
+    return out;
+  }
+
+  function describe(id) {
+    const l = line(id);
+    const ifcClass = CODE_TO_NAME[l.type] || "IFC?" + l.type;
+    const typeId = typeOf.get(id);
+    const typeLine = typeId ? line(typeId) : null;
+    const rawName = str(l.Name);
+    const typeName = (str(l.ObjectType) || (typeLine && str(typeLine.Name)) || rawName).replace(/:\d+$/, "");
+    let mats = materialNames(matOf.get(id));
+    if (!mats.length && typeId) mats = materialNames(matOf.get(typeId));
+    let storey = storeyOf.get(id);
+    for (let p = parent.get(id); !storey && p; p = parent.get(p)) storey = storeyOf.get(p);
+    const q = qtyOf.get(id);
+    const qtyVolume = q ? (q.net > 0 ? q.net : q.gross > 0 ? q.gross : null) : null;
+    return { id, guid: str(l.GlobalId), ifcClass, name: rawName, typeName, materials: mats, storey: storey || "", qtyVolume };
+  }
+  return { describe, children, elementQuantities, quantifiedElements: qtyOf.size };
+}
+
+// ---------------------------------------------------------------- model extraction
+// Each extractor returns { format, geo: Map(id -> {pos, nrm, idx}), describe(id), classify(desc), children, elementQuantities }
+
+let IFC_API = null;
+async function ifcApi() {
+  if (IFC_API) return IFC_API;
+  const api = new WebIFC.IfcAPI();
+  api.SetWasmPath(WEB_IFC_WASM, true);
+  await api.Init();
+  return (IFC_API = api);
+}
+
+async function extractIfc(buffer, token, progress) {
+  progress("Starting IFC engine…");
+  const api = await ifcApi();
+  await yieldCheck(token);
+  progress("Parsing IFC…", `${fmt(buffer.byteLength / 1e6, 1)} MB`);
+  await yieldCheck(token);
+  const mid = api.OpenModel(new Uint8Array(buffer), { COORDINATE_TO_ORIGIN: true });
+  try {
+    const meta = buildMetadata(api, mid);
+    await yieldCheck(token);
+    progress("Building geometry…", "This step cannot be interrupted; Cancel takes effect right after it");
+    await tick();
+    const geo = new Map();
+    api.StreamAllMeshes(mid, (mesh) => {
+      const id = mesh.expressID;
+      let g = geo.get(id);
+      if (!g) geo.set(id, (g = { pos: [], nrm: [], idx: [] }));
+      const n = mesh.geometries.size();
+      for (let i = 0; i < n; i++) {
+        const pg = mesh.geometries.get(i);
+        const gm = api.GetGeometry(mid, pg.geometryExpressID);
+        const v = api.GetVertexArray(gm.GetVertexData(), gm.GetVertexDataSize());
+        const ix = api.GetIndexArray(gm.GetIndexData(), gm.GetIndexDataSize());
+        const m = new THREE.Matrix4().fromArray(pg.flatTransformation);
+        const nm = new THREE.Matrix3().getNormalMatrix(m);
+        const base = g.pos.length / 3;
+        const p = new THREE.Vector3(), q = new THREE.Vector3();
+        for (let k = 0; k < v.length; k += 6) {
+          p.set(v[k], v[k + 1], v[k + 2]).applyMatrix4(m);
+          q.set(v[k + 3], v[k + 4], v[k + 5]).applyMatrix3(nm).normalize();
+          g.pos.push(p.x, p.y, p.z); g.nrm.push(q.x, q.y, q.z);
+        }
+        for (let k = 0; k < ix.length; k++) g.idx.push(ix[k] + base);
+        gm.delete();
+      }
+    });
+    await yieldCheck(token);
+    // Read element data now: the model is closed when this function returns.
+    progress("Reading element properties…");
+    const descs = new Map();
+    let n = 0;
+    for (const id of geo.keys()) {
+      descs.set(id, meta.describe(id));
+      if (++n % 500 === 0) await yieldCheck(token);
+    }
+    return { format: "ifc", geo, describe: (i) => descs.get(i), classify, children: meta.children, elementQuantities: meta.elementQuantities, quantifiedElements: meta.quantifiedElements };
+  } finally {
+    api.CloseModel(mid);
+  }
+}
+
+function parseWithLoader(ext, buffer) {
+  return new Promise((resolve, reject) => {
+    try {
+      if (ext === ".glb" || ext === ".gltf") {
+        const data = ext === ".gltf" ? new TextDecoder().decode(buffer) : buffer;
+        new GLTFLoader().parse(data, "", (g) => resolve(g.scene), (e) => reject(new Error(
+          "Could not read glTF: " + (e?.message || e) + ". Use a .glb or a .gltf with embedded buffers.")));
+      } else if (ext === ".obj") {
+        resolve(new OBJLoader().parse(new TextDecoder().decode(buffer)));
+      } else if (ext === ".stl") {
+        const geom = new STLLoader().parse(buffer);
+        resolve(new THREE.Mesh(geom, new THREE.MeshBasicMaterial()));
+      } else reject(new Error("Unsupported format " + ext));
+    } catch (e) { reject(e); }
+  });
+}
+
+async function extractMeshFile(buffer, name, token, progress) {
+  const ext = extOf(name);
+  progress(`Reading ${ext.slice(1).toUpperCase()} model…`);
+  await yieldCheck(token);
+  const root = await parseWithLoader(ext, buffer);
+  await yieldCheck(token);
+  root.updateMatrixWorld(true);
+  const geo = new Map(), descs = new Map();
+  let id = 0;
+  const p = new THREE.Vector3(), q = new THREE.Vector3();
+  root.traverse((o) => {
+    if (!o.isMesh || !o.geometry?.attributes?.position) return;
+    let gsrc = o.geometry;
+    if (!gsrc.attributes.normal) { gsrc = gsrc.clone(); gsrc.computeVertexNormals(); }
+    const pa = gsrc.attributes.position, na = gsrc.attributes.normal;
+    const nm = new THREE.Matrix3().getNormalMatrix(o.matrixWorld);
+    const g = { pos: [], nrm: [], idx: [] };
+    for (let i = 0; i < pa.count; i++) {
+      p.fromBufferAttribute(pa, i).applyMatrix4(o.matrixWorld);
+      q.fromBufferAttribute(na, i).applyMatrix3(nm).normalize();
+      g.pos.push(p.x, p.y, p.z); g.nrm.push(q.x, q.y, q.z);
+    }
+    if (gsrc.index) for (let i = 0; i < gsrc.index.count; i++) g.idx.push(gsrc.index.getX(i));
+    else for (let i = 0; i < pa.count; i++) g.idx.push(i);
+    // A mirrored transform flips triangle winding; the volume uses |sum| so this is harmless.
+    id++;
+    const mats = (Array.isArray(o.material) ? o.material : [o.material]).map((m) => m?.name || "").filter(Boolean);
+    const objName = o.name || o.parent?.name || (ext === ".stl" ? name : `Mesh ${id}`);
+    geo.set(id, g);
+    descs.set(id, { id, guid: "", ifcClass: "MESH", name: objName, typeName: objName, materials: mats, storey: "" });
+  });
+  if (!geo.size) throw new Error("No meshes found in " + name);
+  return { format: ext.slice(1), geo, describe: (i) => descs.get(i), classify: classifyMesh, children: new Map(), elementQuantities: 0 };
+}
+
+// ---------------------------------------------------------------- geometry
+function meshStats(pos, idx) {
+  let vol = 0, area = 0;
+  const edges = new Map();
+  const key = (i) => `${Math.round(pos[i * 3] * 1e4)},${Math.round(pos[i * 3 + 1] * 1e4)},${Math.round(pos[i * 3 + 2] * 1e4)}`;
+  const vkeys = new Array(pos.length / 3);
+  for (let i = 0; i < vkeys.length; i++) vkeys[i] = key(i);
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+    const ax = pos[a], ay = pos[a + 1], az = pos[a + 2];
+    const bx = pos[b], by = pos[b + 1], bz = pos[b + 2];
+    const cx = pos[c], cy = pos[c + 1], cz = pos[c + 2];
+    vol += (ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)) / 6;
+    const ux = bx - ax, uy = by - ay, uz = bz - az, wx = cx - ax, wy = cy - ay, wz = cz - az;
+    area += Math.hypot(uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx) / 2;
+    for (const [p, q] of [[idx[t], idx[t + 1]], [idx[t + 1], idx[t + 2]], [idx[t + 2], idx[t]]]) {
+      const k1 = vkeys[p], k2 = vkeys[q];
+      if (k1 === k2) continue;
+      const k = k1 < k2 ? k1 + "|" + k2 : k2 + "|" + k1;
+      edges.set(k, (edges.get(k) || 0) + 1);
+    }
+  }
+  let open = 0;
+  for (const n of edges.values()) if (n % 2 === 1) open++;
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (let i = 0; i < pos.length; i += 3) {
+    for (let k = 0; k < 3; k++) { if (pos[i + k] < min[k]) min[k] = pos[i + k]; if (pos[i + k] > max[k]) max[k] = pos[i + k]; }
+  }
+  return { volume: Math.abs(vol), area, openEdges: open, bbox: { min, max } };
+}
+
+// ---------------------------------------------------------------- calculation
+async function calculate(model, factors, token, progress) {
+  progress("Calculating embodied carbon…", `${fmt(model.geo.size)} elements with geometry`);
+  await yieldCheck(token);
+  const rows = [];
+  let n = 0;
+  for (const [id, g] of model.geo) {
+    if (++n % 150 === 0) {
+      progress("Calculating embodied carbon…", `${fmt(n)} / ${fmt(model.geo.size)} elements`);
+      await yieldCheck(token);
+    }
+    const d = model.describe(id);
+    const cls = model.classify(d);
+    const st = meshStats(g.pos, g.idx);
+    const row = { ...d, ...cls, volumeModel_m3: st.volume, area_m2: st.area, openEdges: st.openEdges, bbox: st.bbox, gwp: 0, gwpRebar: 0, flags: [...cls.flags] };
+
+    // Containers whose parts carry their own geometry (e.g. IfcStair) are not counted twice.
+    const kids = (model.children.get(id) || []).filter((k) => model.geo.has(k));
+    if (row.status === "included" && kids.length) {
+      row.status = "excluded";
+      row.reason = "Container: its parts are counted individually";
+      row.flags = [];
+    }
+
+    if (row.status === "included" && st.area === 0) {
+      row.status = "excluded";
+      row.reason = "No geometry could be generated from the model";
+      row.flags = ["Missing data: element has no usable geometry, so its quantity is unknown"];
+      row.noGeometry = true;
+    }
+
+    if (row.status === "included") {
+      const f = factors[row.factorId];
+      if (!f) throw new Error(`Factor '${row.factorId}' missing from default_factors.csv`);
+      const open = st.openEdges > 0;
+      // A solid (even one with small mesh gaps) has both sides in the mesh: one face = area / 2.
+      // A genuinely flat sheet (e.g. a CAD 3D face used as a glass panel, < 1 mm thick) has one side.
+      const thinnest = Math.min(...[0, 1, 2].map((k) => st.bbox.max[k] - st.bbox.min[k]));
+      const flatSheet = row.method === "glass" && open && thinnest < 0.001;
+      const face = flatSheet ? st.area : st.area / 2;
+      let v = st.volume;
+      if (row.method === "glass") {
+        const t = face > 0 ? st.volume / face : 0;
+        row.modelledThickness_m = t;
+        let tUse = t;
+        if (open || t < 0.001) {
+          tUse = ASSUMED_GLASS_M;
+          row.flags.push(`Glass modelled as an open surface (no thickness); ${ASSUMED_GLASS_M * 1000} mm of glass assumed over ${fmt(face, 1)} m²`);
+        } else if (t > ASSUMED_GLASS_M) {
+          tUse = ASSUMED_GLASS_M;
+          row.flags.push(`Glass modelled ${fmt(t * 100, 1)} cm thick; ${ASSUMED_GLASS_M * 1000} mm of glass assumed over ${fmt(face, 1)} m²`);
+          if (t > GLASS_MAX_MODELLED_M) row.thickGlass = true;
+        }
+        v = face * tUse;
+      } else if (row.method === "mullion") {
+        v = st.volume * MULLION_SOLID_FRACTION;
+      } else if (row.method === "areaMass") {
+        // e.g. metal deck: one face area x typical sheet weight, expressed as an equivalent volume
+        v = (face * row.kgPerM2) / f.density;
+      } else if (row.qtyVolume > 0) {
+        // Quantity from the file (IFC BaseQuantities NetVolume/GrossVolume): preferred over the mesh.
+        v = row.qtyVolume;
+        row.volumeSource = "IFC BaseQuantities";
+        if (!open && st.volume > 0 && Math.abs(st.volume - v) / v > 0.25) {
+          row.flags.push(`Quantity set gives ${fmt(v, 3)} m³ but the geometry measures ${fmt(st.volume, 3)} m³ (quantity used)`);
+          row.qtyMismatch = true;
+        }
+      } else if (row.modelledRebar && open) {
+        // Swept bar exported as an open tube: lateral area = π·d·L, so volume = area · d / 4.
+        const bar = /#(\d+)/.exec(row.typeName);
+        const dims = [0, 1, 2].map((k) => st.bbox.max[k] - st.bbox.min[k]).sort((a, b) => a - b);
+        const d = bar ? (parseInt(bar[1], 10) / 8) * 0.0254 : dims[0];
+        v = (st.area * d) / 4;
+        row.flags.push(`Bar mesh is an open tube; volume = surface ${fmt(st.area, 2)} m² × Ø${fmt(d * 1000, 1)} mm / 4`);
+      } else if (open) {
+        // Non-watertight mesh: the divergence-theorem volume is unreliable.
+        // Fall back to face area x thickness from the type name (cm or inches), else the
+        // smallest bounding-box side if that is plausible (rotated walls have large bbox sides).
+        const cm = /(\d+(?:\.\d+)?)\s*cm/i.exec(row.typeName);
+        const inch = /(\d+(?:\.\d+)?)\s*(?:"|”|in\b|inch)/i.exec(row.typeName);
+        const dims = [0, 1, 2].map((k) => st.bbox.max[k] - st.bbox.min[k]).sort((a, b) => a - b);
+        const named = cm ? parseFloat(cm[1]) / 100 : inch ? parseFloat(inch[1]) * 0.0254 : null;
+        const tRef = row.ifcClass === "IFCSLAB" ? null : (named || (dims[0] <= 0.6 ? dims[0] : null));
+        if (tRef) {
+          const est = face * tRef;
+          if (st.volume < 0.8 * est) {
+            v = est;
+            row.flags.push(`Mesh not closed (${st.openEdges} open edges): volume estimated as ${fmt(face, 1)} m² × ${fmt(tRef * 100, 0)} cm = ${fmt(est, 2)} m³ (mesh gave ${fmt(st.volume, 2)} m³)`);
+            row.volumeFallback = true;
+          }
+        }
+        if (!row.volumeFallback) {
+          // An open mesh has no enclosed volume; the divergence formula then returns noise.
+          // Reject it when the result is impossible (larger than its bounding box), and for
+          // mesh-based formats (Rhino, SketchUp, CAD, OBJ…) whenever no thickness is known:
+          // those are surfaces (façades, terrain, context massing), not solids.
+          // IFC exports keep the measured volume (gaps there are usually tessellation slivers).
+          const bboxVol = dims[0] * dims[1] * dims[2];
+          const impossible = st.volume > bboxVol * 1.01;
+          if (impossible || model.format !== "ifc") {
+            row.surfaceOnly = true;
+          } else {
+            row.flags.push(`Mesh not closed (${st.openEdges} open edges); volume may be inaccurate`);
+          }
+        }
+      }
+      if (row.surfaceOnly) {
+        row.status = "excluded";
+        row.reason = "Open surface: no enclosed volume to calculate";
+        row.flags = [`Missing data: open surface or shell (${st.openEdges} open edges, ${fmt(st.area, 1)} m²) with no thickness, so its volume is unknown. Model it as a closed solid (Rhino: Cap / Join / OffsetSrf with Solid=Yes; SketchUp: make the group solid) or give it a thickness.`];
+        rows.push(row);
+        continue;
+      }
+      row.materialVolume_m3 = v;
+      row.mass_kg = v * f.density;
+      row.gwpMaterial = row.mass_kg * f.gwp_per_kg;
+      row.factorName = f.name; row.gwpPerKg = f.gwp_per_kg; row.factorSource = f.source;
+      if (row.rebar) {
+        const rb = factors[REBAR_FACTOR];
+        row.rebar_kg = v * row.rebar;
+        row.gwpRebar = row.rebar_kg * rb.gwp_per_kg;
+      }
+      row.gwp = row.gwpMaterial + row.gwpRebar;
+    }
+    rows.push(row);
+  }
+
+  await yieldCheck(token);
+  geometryChecks(rows);
+
+  const inc = rows.filter((r) => r.status === "included");
+  const total = inc.reduce((s, r) => s + r.gwp, 0);
+  const totalRebar = inc.reduce((s, r) => s + r.gwpRebar, 0);
+  const byCat = {};
+  for (const r of inc) {
+    byCat[r.category] = (byCat[r.category] || 0) + r.gwpMaterial;
+    if (r.gwpRebar) byCat.structural_steel = (byCat.structural_steel || 0) + r.gwpRebar;
+  }
+  const issues = [...(model.extraIssues || []), ...(model.infoOnly || !model.geo.size ? [] : projectIssues(rows, model, byCat))];
+  return { cad: model.cad, format: model.format, total, totalRebar, byCat, rows, issues, counts: countBy(rows), info: model.info || null, infoOnly: !!model.infoOnly, noQuantities: !model.geo.size };
+}
+
+// Model-quality checks on counted concrete elements (flags only; quantities are not changed).
+function geometryChecks(rows) {
+  const conc = rows.filter((r) => r.status === "included" && r.category === "concrete");
+  for (const r of conc) {
+    const face = r.area_m2 / 2;
+    const t = face > 0 ? r.volumeModel_m3 / face : 0;
+    r.modelledThickness_m = t;
+    const m = /(\d+(?:\.\d+)?)\s*cm/i.exec(r.typeName);
+    // Slabs only: for short walls the end faces make the area-based thickness unreliable.
+    if (m && r.ifcClass === "IFCSLAB") {
+      const named = parseFloat(m[1]) / 100;
+      if (Math.abs(t - named) / named > 0.25) {
+        r.flags.push(`Type name says ${m[1]} cm but the geometry is ~${fmt(t * 100, 0)} cm thick (geometry used)`);
+        r.thicknessMismatch = true;
+      }
+    }
+    if (r.ifcClass === "IFCSLAB" && t > 0.6) {
+      r.flags.push(`Unusually thick slab (~${fmt(t, 2)} m); check whether this is a solid fill or a modelling error`);
+      r.outlier = true;
+    }
+  }
+  // Slabs reaching far outside the building frame (columns + beams) are likely site hardscape.
+  const frame = conc.filter((r) => r.ifcClass === "IFCCOLUMN" || r.ifcClass === "IFCBEAM");
+  if (frame.length) {
+    const fmin = [0, 2].map((k) => Math.min(...frame.map((r) => r.bbox.min[k])));
+    const fmax = [0, 2].map((k) => Math.max(...frame.map((r) => r.bbox.max[k])));
+    const fArea = (fmax[0] - fmin[0]) * (fmax[1] - fmin[1]);
+    for (const r of conc.filter((x) => x.ifcClass === "IFCSLAB")) {
+      const sArea = (r.bbox.max[0] - r.bbox.min[0]) * (r.bbox.max[2] - r.bbox.min[2]);
+      if (sArea > 2 * fArea) {
+        r.hardscape = true;
+        r.flags.push(`Extends far beyond the building frame (${fmt(r.area_m2 / 2, 0)} m²): likely site hardscape (road/plaza) modelled as a floor slab. Counted as reinforced concrete with rebar; if it is asphalt or unreinforced paving, remap it`);
+      }
+    }
+  }
+  // Overlapping near-duplicates (same class, bounding boxes overlapping > 80%, similar volume).
+  const bvol = (b) => Math.max(0, b.max[0] - b.min[0]) * Math.max(0, b.max[1] - b.min[1]) * Math.max(0, b.max[2] - b.min[2]);
+  for (let i = 0; i < conc.length; i++) {
+    for (let j = i + 1; j < conc.length; j++) {
+      const a = conc[i], b = conc[j];
+      if (a.ifcClass !== b.ifcClass) continue;
+      const lo = [0, 1, 2].map((k) => Math.max(a.bbox.min[k], b.bbox.min[k]));
+      const hi = [0, 1, 2].map((k) => Math.min(a.bbox.max[k], b.bbox.max[k]));
+      if (hi.some((h, k) => h <= lo[k])) continue;
+      const inter = (hi[0] - lo[0]) * (hi[1] - lo[1]) * (hi[2] - lo[2]);
+      const ratio = inter / Math.min(bvol(a.bbox), bvol(b.bbox));
+      const vr = Math.min(a.volumeModel_m3, b.volumeModel_m3) / Math.max(a.volumeModel_m3, b.volumeModel_m3);
+      if (ratio > 0.8 && vr > 0.8 && a.volumeModel_m3 > 0.05) {
+        a.flags.push(`Overlaps element #${b.id} (possible duplicate; both counted)`);
+        b.flags.push(`Overlaps element #${a.id} (possible duplicate; both counted)`);
+        a.duplicate = b.duplicate = true;
+      }
+    }
+  }
+}
+
+function countBy(rows) {
+  const c = { included: 0, excluded: 0, hidden: 0 };
+  for (const r of rows) c[r.status]++;
+  return c;
+}
+
+function projectIssues(rows, model, byCat) {
+  const issues = [];
+  const add = (text, n) => issues.push({ text, n });
+  const inc = rows.filter((r) => r.status === "included");
+  const countFlag = (re) => inc.filter((r) => r.flags.some((f) => re.test(f)));
+  const isIfc = model.format === "ifc";
+
+  const fromQty = inc.filter((r) => r.volumeSource);
+  if (fromQty.length) add(`Volumes for ${fmt(fromQty.length)} elements were taken from the file's quantity sets (IFC BaseQuantities); the rest were measured from the 3D geometry.`, null);
+  const qm = inc.filter((r) => r.qtyMismatch);
+  if (qm.length) add("Elements whose quantity-set volume differs from the measured geometry by more than 25% (the quantity was used).", qm.length);
+  if (isIfc && !model.elementQuantities) add("No quantity sets (IfcElementQuantity / BaseQuantities) in the export; all quantities were measured from the 3D geometry. Re-export with “Export base quantities” to cross-check.", null);
+  if (["glb", "gltf", "obj", "stl"].includes(model.format)) add(`${model.format.toUpperCase()} test model: there are no IFC classes or properties, so elements were classified from object and material names, and model units are assumed to be metres.`, null);
+  if (!isIfc) add("No quantity data in the file: all volumes were measured from the 3D geometry.", null);
+  const render = countFlag(/render material/);
+  if (render.length) add("Structural elements carry render/appearance materials (e.g. “Marmor”, “Paint - Grey”, “<Unnamed>”) instead of engineering materials. Reinforced concrete was assumed from the element class.", render.length);
+  const nameOnly = countFlag(/assumed from the element name/);
+  if (nameOnly.length) add("Elements whose names give an element type but no material; reinforced concrete was assumed.", nameOnly.length);
+  const grade = countFlag(/grade not specified/);
+  if (grade.length) add("Concrete strength class is not in the model; 280 kgf/cm² (~28 MPa) was assumed. Mix-specific EPDs would change the result significantly.", grade.length);
+  const bars = inc.filter((r) => r.modelledRebar);
+  if (grade.length) add(isIfc
+    ? `Reinforcement is ${bars.length ? "only partly" : "not"} modelled; rebar was estimated at 80–200 kg/m³ by element type (columns 200, beams 160, slabs/stairs 90, walls 80).`
+    : "Reinforcement is not modelled; rebar was estimated at a generic 100 kg/m³.", grade.length);
+  if (bars.length) add(`${fmt(bars.length)} reinforcing bars are modelled (${fmt(bars.reduce((s, r) => s + r.mass_kg, 0))} kg, counted as rebar). The ratio estimate is still applied to all concrete, so rebar in the elements that contain these bars may be double-counted.`, bars.length);
+  const deck = countFlag(/Metal deck modelled/);
+  if (deck.length) add(`Metal deck is modelled as a solid layer; a typical sheet weight of 10 kg/m² was used instead of the solid volume.`, deck.length);
+  const thickGlass = inc.filter((r) => r.thickGlass);
+  if (thickGlass.length) add(`Glass is modelled thicker than ${GLASS_MAX_MODELLED_M * 100} cm; glass was capped at ${ASSUMED_GLASS_M * 1000} mm (double glazing 6 + 6 mm) per m² of face area.`, thickGlass.length);
+  const noGeo = rows.filter((r) => r.noGeometry);
+  if (noGeo.length) add(`Elements with no usable geometry (not counted): ${noGeo.map((r) => `#${r.id} ${r.typeName}`).join("; ")}.`, noGeo.length);
+  const fb = inc.filter((r) => r.volumeFallback);
+  if (fb.length) add("Concrete elements with non-watertight meshes: volume was estimated as face area × wall thickness instead.", fb.length);
+  const mull = countFlag(/Mullion/);
+  if (mull.length) add(`Curtain wall mullions are modelled as solid aluminium sections; a hollow extrusion (${MULLION_SOLID_FRACTION * 100}% solid) was assumed.`, mull.length);
+  const win = rows.filter((r) => r.ifcClass === "IFCWINDOW");
+  if (win.length) add("Windows are not quantified: the frame and glass are not separated and have no material data, so this enclosure glazing is missing from the total.", win.length);
+  const thk = inc.filter((r) => r.thicknessMismatch);
+  if (thk.length) {
+    const kg = thk.reduce((s, r) => s + r.gwp, 0);
+    add(`Modelled slab thickness disagrees with the type name (e.g. “15cm” slabs that are ~29 cm thick in the geometry). The geometry was used; these elements account for ${fmt(kg / 1000, 0)} t CO₂e, so confirm the real thickness.`, thk.length);
+  }
+  const dup = inc.filter((r) => r.duplicate);
+  if (dup.length) add(`Possible duplicate or overlapping elements (same class, overlapping bounding boxes, similar volume): ${dup.map((r) => "#" + r.id).join(", ")}. All are counted, so the total may be overstated.`, dup.length);
+  const outl = inc.filter((r) => r.outlier);
+  if (outl.length) add(`Unusual geometry: ${outl.map((r) => `#${r.id} ${r.typeName}`).join("; ")}.`, outl.length);
+  const open = countFlag(/volume may be inaccurate/);
+  if (open.length) add("Other elements with open (non-watertight) geometry; their volumes may be inaccurate.", open.length);
+  const surf = rows.filter((r) => r.surfaceOnly);
+  if (surf.length) add(`Open surfaces or shells with no thickness (e.g. single façade surfaces, terrain, context massing) have no enclosed volume, so they are excluded (${surf.map((r) => r.name).slice(0, 6).join(", ")}${surf.length > 6 ? "…" : ""}). To include them, model them as closed solids or give them a thickness.`, surf.length);
+  const unc = rows.filter((r) => /Unclassified/.test(r.reason || ""));
+  if (unc.length) add("Elements that could not be classified (shown grey).", unc.length);
+  const hs = inc.filter((r) => r.hardscape);
+  if (hs.length) add(`Site hardscape appears to be modelled as floor slabs (${hs.map((r) => `#${r.id} ${r.typeName}`).join("; ")}, ${fmt(hs.reduce((s, r) => s + r.gwp, 0) / 1000, 0)} t CO₂e). It is counted as reinforced concrete with rebar; the paving type (asphalt, concrete, permeable) is not in the model.`, hs.length);
+  const missingCats = ["asphalt", "masonry", "insulation", "cladding"].filter((c) => !byCat[c]);
+  if (missingCats.length) add(`No elements found for these MRp2 categories: ${missingCats.join(", ")}. Confirm these are truly absent.`, null);
+  const part = rows.filter((r) => /partition/i.test(r.reason || ""));
+  if (part.length) add("Interior light partitions are excluded as outside the MRp2 scope (not structure or enclosure).", part.length);
+  return issues;
+}
+
+// ---------------------------------------------------------------- legend / colors
+// Log-spaced class breaks snapped to 1-2-5 numbers: element values span ~4 orders
+// of magnitude (a mullion ~30 kg vs a floor slab ~100 t), so linear or quantile bins hide the structure.
+function snapNice(x) {
+  const e = Math.floor(Math.log10(x));
+  let best = null;
+  for (const k of [e - 1, e, e + 1]) for (const m of [1, 2, 5]) {
+    const c = m * Math.pow(10, k);
+    if (!best || Math.abs(Math.log(c / x)) < Math.abs(Math.log(best / x))) best = c;
+  }
+  return best;
+}
+function makeBreaks(values) {
+  const v = values.filter((x) => x > 0).sort((a, b) => a - b);
+  if (!v.length) return [];
+  const lo = Math.log(v[Math.floor(0.05 * (v.length - 1))]), hi = Math.log(v[v.length - 1]);
+  if (hi - lo < 1e-9) return [];
+  const br = [];
+  for (let i = 1; i < RAMP.length; i++) {
+    const b = snapNice(Math.exp(lo + (i / RAMP.length) * (hi - lo)));
+    if (!br.length || b > br[br.length - 1]) br.push(b);
+  }
+  return br;
+}
+const binOf = (x, br) => { let i = 0; while (i < br.length && x >= br[i]) i++; return i; };
+
+// ---------------------------------------------------------------- scene
+const view = $("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color("#eceae5");
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 5000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8d8a82, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+sun.position.set(60, 120, 80);
+scene.add(sun);
+
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", resize);
+// The viewer shares its column with the control bar, so follow its own size too.
+if (window.ResizeObserver) new ResizeObserver(resize).observe(view);
+resize();
+(function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+
+// Builds the colored meshes for one workflow's results (not yet added to the scene).
+async function buildGroup(model, results, token, progress) {
+  progress("Rendering…");
+  await yieldCheck(token);
+  const group = new THREE.Group();
+  const meshes = [];
+  const inc = results.rows.filter((r) => r.status === "included");
+  const breaks = makeBreaks(inc.map((r) => r.gwp));
+  const colors = RAMP.slice(RAMP.length - breaks.length - 1);
+  let n = 0;
+  for (const r of results.rows) {
+    if (r.status === "hidden") continue;
+    if (++n % 400 === 0) await yieldCheck(token);
+    const g = model.geo.get(r.id);
+    const bg = new THREE.BufferGeometry();
+    bg.setAttribute("position", new THREE.Float32BufferAttribute(g.pos, 3));
+    bg.setAttribute("normal", new THREE.Float32BufferAttribute(g.nrm, 3));
+    bg.setIndex(g.idx);
+    const included = r.status === "included";
+    r.bin = included ? binOf(r.gwp, breaks) : -1;
+    const mat = new THREE.MeshLambertMaterial({
+      color: included ? colors[r.bin] : EXCLUDED_COLOR,
+      transparent: !included, opacity: included ? 1 : 0.28, depthWrite: included,
+      side: THREE.DoubleSide,
+      polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+    });
+    const m = new THREE.Mesh(bg, mat);
+    m.userData.row = r;
+    m.userData.baseColor = mat.color.clone();
+    group.add(m);
+    meshes.push(m);
+  }
+  // 2D linework from CAD drawings (context only, not part of the calculation).
+  if (model.lines?.length) {
+    const lg = new THREE.BufferGeometry();
+    lg.setAttribute("position", new THREE.Float32BufferAttribute(model.lines, 3));
+    const ls = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: "#8a8983" }));
+    ls.userData.isLinework = true;
+    group.add(ls);
+  }
+  results.breaks = breaks;
+  results.colors = colors;
+  return { group, meshes };
+}
+
+function disposeGroup(group) {
+  group.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  scene.remove(group);
+}
+
+// ---------------------------------------------------------------- workflows
+const WF = {
+  test: { key: "test", label: "Test model", results: null, name: "", group: null, meshes: [], camera: null },
+  ifc: { key: "ifc", label: "IFC model", results: null, name: "", group: null, meshes: [], camera: null },
+};
+let activeView = null; // which workflow's results are displayed
+let busy = null; // which workflow is importing/calculating
+let currentToken = null;
+window.__wf = WF;
+
+const curWF = () => (activeView ? WF[activeView] : null);
+const curMeshes = () => curWF()?.meshes || [];
+
+function fitView() {
+  const meshes = curMeshes();
+  // Frame the building itself (site hardscape slabs would make it tiny).
+  const box = new THREE.Box3();
+  for (const m of meshes) if (m.userData.row.status === "included" && !m.userData.row.hardscape) box.expandByObject(m);
+  if (box.isEmpty()) for (const m of meshes) box.expandByObject(m);
+  if (box.isEmpty() && curWF()?.group) box.setFromObject(curWF().group); // e.g. linework only
+  if (box.isEmpty()) return;
+  const size = box.getSize(new THREE.Vector3()).length();
+  const center = box.getCenter(new THREE.Vector3());
+  controls.target.copy(center);
+  camera.position.copy(center).add(new THREE.Vector3(0.65, 0.45, 0.8).multiplyScalar(size * 1.25));
+  camera.near = size / 1000; camera.far = size * 20;
+  camera.updateProjectionMatrix();
+}
+
+function setActiveView(key, refit = false) {
+  // Remember the camera per workflow so switching back keeps the view.
+  const prev = curWF();
+  if (prev && prev.group) prev.camera = { pos: camera.position.clone(), target: controls.target.clone(), near: camera.near, far: camera.far };
+  activeView = key;
+  for (const w of Object.values(WF)) if (w.group) w.group.visible = w.key === key;
+  clearSelection();
+  const w = curWF();
+  if (w?.camera && !refit) {
+    camera.position.copy(w.camera.pos); controls.target.copy(w.camera.target);
+    camera.near = w.camera.near; camera.far = w.camera.far; camera.updateProjectionMatrix();
+  } else fitView();
+  applyFilters();
+  renderPanel();
+  updateToolbar();
+}
+
+// Runs one import + calculation. Only one may run at a time; results are
+// committed to the workflow only on success, so a cancel or failure keeps
+// that workflow's previous results.
+async function runWorkflow(kind, getInput) {
+  if (busy) return;
+  const token = { cancelled: false, abort: new AbortController() };
+  busy = kind; currentToken = token;
+  hideNotice();
+  updateToolbar();
+  const progress = (text, sub = "") => showStatus(`${WF[kind].label}: ${text}`, sub);
+  try {
+    const { buffer, name } = await getInput(token, progress);
+    check(token);
+    const factors = await loadFactors(token);
+    const ext = extOf(name);
+    let model;
+    if (ext === ".ifc") model = await extractIfc(buffer, token, progress);
+    else if (ext === ".dwg" || ext === ".dxf") model = await readCad(buffer, ext, token, progress);
+    else if (ext === ".skp") { model = await readSkp(null, buffer, token, progress); renderMode(lastConverter()); }
+    else if (ext === ".3dm") model = await readRhino(buffer, name, token, progress);
+    else if (ext === ".pln" || ext === ".pla") { progress("Reading Archicad file information…"); model = readPln(buffer, name); }
+    else if (ext === ".rvt") { progress("Reading Revit file information…"); model = await readRvt(buffer, name, token, progress, extractIfc); renderMode(lastConverter()); }
+    else model = await extractMeshFile(buffer, name, token, progress);
+    const results = await calculate(model, factors, token, progress);
+    results.modelName = name;
+    const built = await buildGroup(model, results, token, progress);
+    check(token);
+
+    // Commit (no awaits below, so this cannot be cancelled half-way).
+    const w = WF[kind];
+    if (w.group) disposeGroup(w.group);
+    w.group = built.group; w.meshes = built.meshes; w.results = results; w.name = name; w.camera = null;
+    scene.add(w.group);
+    window.__carbon = results;
+    setActiveView(kind, true);
+    showNotice(`${w.label} loaded: ${name}`, "info");
+    $("formats").open = false; // give the model room; the guide stays one click away
+  } catch (err) {
+    if (err.name === "CancelError" || err.name === "AbortError") showNotice(`${WF[kind].label} import cancelled.`, "info");
+    else { console.error(err); showNotice(`${WF[kind].label} import failed: ${err.message}`, "error"); }
+  } finally {
+    busy = null; currentToken = null;
+    hideStatus();
+    updateToolbar();
+  }
+}
+
+async function readFileInput(file, token, progress) {
+  progress("Reading file…", `${file.name} · ${fmt(file.size / 1e6, 1)} MB`);
+  const buffer = await file.arrayBuffer();
+  check(token);
+  return { buffer, name: file.name };
+}
+
+async function fetchModel(url, token, progress) {
+  const name = decodeURIComponent(url.split("/").pop());
+  progress("Downloading model…", name);
+  const res = await fetch(url, { signal: token.abort.signal });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText} (${name})`);
+  const buffer = await res.arrayBuffer();
+  check(token);
+  return { buffer, name };
+}
+
+// ---------------------------------------------------------------- toolbar
+function updateToolbar() {
+  $("btn-test").disabled = !!busy;
+  $("btn-ifc").disabled = !!busy;
+  $("btn-test").setAttribute("aria-busy", busy === "test");
+  $("btn-ifc").setAttribute("aria-busy", busy === "ifc");
+  $("tb-busy").hidden = !busy;
+  if (busy) $("busy-text").textContent = `${WF[busy].label} running…`;
+  for (const b of document.querySelectorAll("#tb-view button")) {
+    const k = b.dataset.view;
+    b.disabled = !!busy || !WF[k].results;
+    b.setAttribute("aria-pressed", activeView === k);
+    b.title = WF[k].results ? WF[k].name : "No results yet";
+  }
+  $("tb-view").hidden = !WF.test.results && !WF.ifc.results;
+  $("export").disabled = !!busy || !curWF()?.results || curWF().results.infoOnly || curWF().results.noQuantities;
+  $("fit").disabled = !curWF()?.results;
+}
+
+function showStatus(text, sub = "") {
+  $("status").style.display = "flex";
+  $("status-text").textContent = text;
+  $("status-sub").textContent = sub;
+}
+function hideStatus() {
+  if (curWF()?.results) $("status").style.display = "none";
+  else showStatus("Import a model to begin", "Use Import Test Model or Import IFC Model in the import card (top left).");
+}
+
+let noticeTimer = null;
+function showNotice(text, kind) {
+  const n = $("notice");
+  n.textContent = text;
+  n.dataset.kind = kind;
+  n.hidden = false;
+  clearTimeout(noticeTimer);
+  if (kind === "info") noticeTimer = setTimeout(hideNotice, 5000);
+}
+function hideNotice() { $("notice").hidden = true; }
+$("notice").title = "Click to dismiss";
+$("notice").addEventListener("click", hideNotice);
+
+function pickFile(input, allowed, kind) {
+  input.addEventListener("change", () => {
+    const file = input.files[0];
+    input.value = ""; // allow re-selecting the same file later
+    if (!file || busy) return;
+    if (!allowed.includes(extOf(file.name))) {
+      showNotice(`“${file.name}” is not supported here. Accepted: ${allowed.join(", ")}`, "error");
+      return;
+    }
+    runWorkflow(kind, (token, progress) => readFileInput(file, token, progress));
+  });
+}
+
+$("btn-test").addEventListener("click", () => { if (!busy) $("file-test").click(); });
+$("btn-ifc").addEventListener("click", () => { if (!busy) $("file-ifc").click(); });
+pickFile($("file-test"), TEST_EXT, "test");
+pickFile($("file-ifc"), IFC_EXT, "ifc");
+$("cancel").addEventListener("click", () => {
+  if (!currentToken) return;
+  currentToken.cancelled = true;
+  currentToken.abort.abort();
+  $("busy-text").textContent = "Cancelling…";
+});
+for (const b of document.querySelectorAll("#tb-view button")) {
+  b.addEventListener("click", () => { if (!busy && WF[b.dataset.view].results) setActiveView(b.dataset.view); });
+}
+
+// ---------------------------------------------------------------- filters
+function applyFilters() {
+  const showEx = $("show-excluded").checked;
+  const onlyFlag = $("only-flagged").checked;
+  for (const m of curMeshes()) {
+    const r = m.userData.row;
+    const inc = r.status === "included";
+    m.visible = inc || showEx;
+    if (!inc) continue;
+    const dim = onlyFlag && !r.flags.some((f) => !/grade not specified|Rebar not modelled/.test(f));
+    m.material.color.copy(dim ? new THREE.Color(EXCLUDED_COLOR) : m.userData.baseColor);
+    m.material.transparent = dim; m.material.opacity = dim ? 0.25 : 1; m.material.depthWrite = !dim;
+  }
+}
+
+// ---------------------------------------------------------------- panel
+const CAT_LABEL = {
+  concrete: "Concrete", structural_steel: "Structural steel (incl. rebar estimate)", glass: "Glass",
+  aluminum_extrusions: "Aluminum extrusions", structural_wood: "Structural wood", insulation: "Insulation",
+  masonry: "Masonry", asphalt: "Asphalt", cladding: "Cladding", other: "Other",
+};
+
+// Compact kg label for the horizontal legend (1,200 -> 1.2k, 50,000 -> 50k)
+const kfmt = (n) => (n >= 1000 ? fmt(n / 1000, n % 1000 ? 1 : 0) + "k" : fmt(n));
+
+function renderIssues(R) {
+  const list = R?.issues || [];
+  $("issues-count").hidden = !list.length;
+  $("issues-count").textContent = list.length;
+  $("issues").innerHTML = list.length
+    ? list.map((i) => `<li>${i.n != null ? `<b>${fmt(i.n)} el.</b> ` : ""}${escapeHtml(i.text)}</li>`).join("")
+    : `<li class="muted" style="list-style:none;margin-left:-18px">${R ? "No missing data reported." : "Nothing to report yet."}</li>`;
+}
+
+function renderPanel() {
+  const w = curWF();
+  const R = w?.results;
+
+  // Active file
+  $("showing").textContent = w ? (R ? `${w.label} · ${extOf(R.modelName).slice(1).toUpperCase()}` : w.label) : "No results";
+  $("model-name").textContent = R ? R.modelName : "No model loaded";
+  $("model-meta").textContent = !R ? "Use Import Test Model or Import IFC Model."
+    : R.infoOnly ? "File information only: not shown in 3D (see below)"
+    : R.noQuantities ? "No measurable 3D volumes in this file"
+    : `${fmt(R.counts.included)} elements counted · ${fmt(R.counts.excluded)} excluded`;
+
+  // File information (RVT/SKP/PLN details, conversion source, export steps)
+  const card = $("infocard");
+  if (R?.info) {
+    card.hidden = false;
+    $("infocard-title").hidden = false;
+    $("infocard-title").textContent = R.info.title;
+    card.innerHTML = `
+      ${R.info.preview ? `<img src="${R.info.preview}" alt="Preview image stored in the file">` : ""}
+      <ul>${R.info.lines.map((l) => `<li>${escapeHtml(l)}</li>`).join("")}</ul>
+      ${R.info.steps ? `<p style="margin:8px 0 2px"><b>How to export an IFC from Archicad 27</b></p><ol>${R.info.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join("")}</ol>` : ""}
+      ${R.infoOnly ? `<p class="warn"><span class="warn-ico">⚠</span> No 3D geometry or quantities could be read from this file.</p>` : ""}`;
+  } else {
+    card.hidden = true;
+    $("infocard-title").hidden = true;
+  }
+
+  renderIssues(R);
+
+  if (!R || R.infoOnly || R.noQuantities) {
+    $("total").innerHTML = `— <small>kg CO₂e</small>`;
+    $("total-sub").textContent = !R ? ""
+      : R.infoOnly ? "Not calculated: the file's geometry, materials and quantities could not be read."
+      : "Not calculated: the file contains no measurable 3D volumes.";
+    $("legend").innerHTML = `<span class="muted">${R ? "No elements to colour" : "Import a model to see the colour scale"}</span>`;
+    $("cats").innerHTML = `<span class="muted">${R ? "Nothing counted." : "—"}</span>`;
+    return;
+  }
+
+  $("total").innerHTML = `${fmt(R.total)} <small>kg CO₂e</small>`;
+  $("total-sub").textContent = `${fmt(R.total / 1000, 1)} t CO₂e, including ${fmt(R.totalRebar)} kg estimated rebar · default (non-EPD) factors`;
+
+  // Horizontal legend in the bar under the viewer (low -> high), counts in the tooltip
+  const br = R.breaks, cols = R.colors, inc = R.rows.filter((r) => r.status === "included");
+  const bins = cols.map((c, i) => ({ c, lo: i === 0 ? 0 : br[i - 1], hi: br[i], n: 0, sum: 0 }));
+  for (const r of inc) { bins[r.bin].n++; bins[r.bin].sum += r.gwp; }
+  $("legend").innerHTML = bins.map((b) => {
+    const label = b.hi === undefined ? (b.lo ? `≥ ${kfmt(b.lo)}` : "All") : `${kfmt(b.lo)}–${kfmt(b.hi)}`;
+    return `<span class="lg" title="${fmt(b.n)} elements · ${fmt(b.sum / 1000, 1)} t CO₂e"><span class="sw" style="background:${b.c}"></span>${label}</span>`;
+  }).join("") + `<span class="lg" title="${fmt(R.counts.excluded)} elements"><span class="sw" style="background:${EXCLUDED_COLOR}"></span>Excluded</span>`;
+
+  const cats = Object.entries(R.byCat).sort((a, b) => b[1] - a[1]);
+  const max = cats.length ? cats[0][1] : 1;
+  $("cats").innerHTML = cats.map(([k, v]) => `
+    <div class="row"><span>${CAT_LABEL[k] || k}</span><span>${fmt(v)} kg · ${fmt((v / R.total) * 100, 1)}%</span></div>
+    <div class="bar"><i style="width:${(v / max) * 100}%"></i></div>`).join("") || `<span class="muted">Nothing counted.</span>`;
+}
+
+function escapeHtml(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+function showDetails(r) {
+  const rowsHtml = [
+    ["Element", r.name], ["Class", r.ifcClass === "MESH" ? "Mesh object" : r.ifcClass], ["Type", r.typeName], ["Storey", r.storey || "—"],
+    ["Model materials", r.materials.join(", ") || "none"], ["Status", r.status === "included" ? "Counted" : "Excluded: " + r.reason],
+  ];
+  if (r.status === "included") {
+    rowsHtml.push(
+      ["Mapped to", `${r.factorName} (${r.gwpPerKg} kg CO₂e/kg)`],
+      ["Geometry volume", fmt(r.volumeModel_m3, 3) + " m³"],
+      ["Material volume", fmt(r.materialVolume_m3, 3) + " m³"],
+      ["Mass", fmt(r.mass_kg) + " kg"],
+      ["A1–A3 material", fmt(r.gwpMaterial, 1) + " kg CO₂e"],
+    );
+    if (r.rebar) rowsHtml.push(["Rebar (est.)", `${fmt(r.rebar_kg)} kg → ${fmt(r.gwpRebar, 1)} kg CO₂e`]);
+    rowsHtml.push(["Total", `<b>${fmt(r.gwp, 1)} kg CO₂e</b>`]);
+  }
+  const flags = r.flags.length ? `<ul class="issues" style="margin-top:8px">${r.flags.map((f) => `<li><span class="warn-ico">⚠</span> ${escapeHtml(f)}</li>`).join("")}</ul>` : "";
+  $("details").classList.remove("muted");
+  $("details").innerHTML = `<table>${rowsHtml.map(([k, v]) => `<tr><td>${k}</td><td>${k === "Total" ? v : escapeHtml(v)}</td></tr>`).join("")}</table>${flags}`;
+}
+
+// ---------------------------------------------------------------- picking
+const ray = new THREE.Raycaster();
+const ptr = new THREE.Vector2();
+let selected = null;
+function clearSelection() {
+  if (selected) selected.material.emissive?.setHex(0x000000);
+  selected = null;
+  $("details").classList.add("muted");
+  $("details").textContent = "Click an element in the model.";
+}
+function pick(ev) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  ptr.set(((ev.clientX - rect.left) / rect.width) * 2 - 1, -((ev.clientY - rect.top) / rect.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(curMeshes().filter((m) => m.visible), false)[0];
+  return hit ? hit.object : null;
+}
+let down = null;
+renderer.domElement.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener("pointerup", (e) => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
+  const m = pick(e);
+  if (selected) selected.material.emissive?.setHex(0x000000);
+  selected = m;
+  if (m) { m.material.emissive.setHex(0x553300); showDetails(m.userData.row); }
+});
+renderer.domElement.addEventListener("pointermove", (e) => {
+  if (e.buttons) { $("tip").style.display = "none"; return; }
+  const m = pick(e);
+  const tip = $("tip");
+  if (!m) { tip.style.display = "none"; return; }
+  const r = m.userData.row;
+  tip.innerHTML = `${escapeHtml(r.typeName)}<br>${r.status === "included" ? `<b>${fmt(r.gwp, 1)} kg CO₂e</b>${r.flags.length > 2 ? " · ⚠ assumptions" : ""}` : "Excluded"}`;
+  const rect = view.getBoundingClientRect();
+  tip.style.left = Math.min(e.clientX - rect.left + 14, rect.width - 220) + "px";
+  tip.style.top = e.clientY - rect.top + 14 + "px";
+  tip.style.display = "block";
+});
+renderer.domElement.addEventListener("pointerleave", () => { $("tip").style.display = "none"; });
+
+// ---------------------------------------------------------------- other controls
+$("show-excluded").addEventListener("change", applyFilters);
+$("only-flagged").addEventListener("change", applyFilters);
+$("fit").addEventListener("click", fitView);
+$("export").addEventListener("click", () => {
+  const w = curWF();
+  if (!w?.results || busy) return;
+  const R = w.results;
+  const head = ["express_id", "guid", "class", "type_name", "storey", "model_materials", "status", "reason", "factor_id",
+    "geometry_volume_m3", "material_volume_m3", "mass_kg", "gwp_material_kgco2e", "rebar_kg", "gwp_rebar_kgco2e", "gwp_total_kgco2e", "flags"];
+  const q = (x) => `"${String(x ?? "").replace(/"/g, '""')}"`;
+  const lines = [head.join(",")];
+  for (const r of R.rows) {
+    if (r.status === "hidden") continue;
+    lines.push([r.id, r.guid, r.ifcClass, r.typeName, r.storey, r.materials.join("; "), r.status, r.reason, r.factorId,
+      r.volumeModel_m3?.toFixed(4), r.materialVolume_m3?.toFixed(4), r.mass_kg?.toFixed(1), r.gwpMaterial?.toFixed(2),
+      r.rebar_kg?.toFixed(1), r.gwpRebar?.toFixed(2), r.gwp?.toFixed(2), r.flags.join(" / ")].map(q).join(","));
+  }
+  lines.push(["", "", "", "TOTAL", "", "", "", "", "", "", "", "", "", "", "", R.total.toFixed(2), ""].map(q).join(","));
+  const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${R.modelName.replace(/\.[^.]+$/, "")}_${w.key}_embodied_carbon.csv`;
+  a.click();
+});
+
+// ---------------------------------------------------------------- mode label
+// Shows which copy of the app this is, so the web version is never mistaken for the
+// desktop app (the web version cannot convert RVT/SKP on its own).
+function renderMode(c) {
+  const el = $("mode");
+  const conv = (caps) => [caps.rvt ? caps.revit : null, caps.skp ? caps.sketchup : null].filter(Boolean).join(" + ") || "no Revit/SketchUp found";
+  if (c && !c.bridged) el.innerHTML = `<b>Desktop app</b> · RVT/SKP conversion with ${escapeHtml(conv(c.caps))}`;
+  else if (c) el.innerHTML = `<b>Web version</b> · using the desktop converter at ${escapeHtml(c.base.replace("http://", ""))} for RVT/SKP (${escapeHtml(conv(c.caps))})`;
+  else el.innerHTML = `<b>Web version</b> · RVT/SKP need the desktop app or an IFC export`;
+  renderFormats(c);
+}
+
+// Format guide under the import buttons: RVT/SKP are "Converted" when a local
+// converter is reachable, otherwise they need an IFC export like Archicad.
+function renderFormats(c) {
+  const el = $("fmt-convert");
+  if (!el) return;
+  const parts = [];
+  if (c?.caps?.rvt) parts.push(`Revit RVT (${escapeHtml(c.caps.revit)})`);
+  if (c?.caps?.skp) parts.push(`SketchUp SKP (${escapeHtml(c.caps.sketchup)})`);
+  el.innerHTML = parts.length
+    ? `${parts.join(" · ")} on this PC, 1–3 min each`
+    : `Revit RVT · SketchUp SKP: <span class="muted">file info only here. Export IFC, or open the app with “Start Carbon App (RVT, SKP).cmd”</span>`;
+}
+detectConverter().then(renderMode).catch(() => renderMode(null));
+
+// Archicad (.pln) export instructions, reachable from the format guide at any time.
+$("pln-steps").innerHTML = ARCHICAD_IFC_STEPS.map((s) => `<li>${escapeHtml(s)}</li>`).join("");
+$("btn-pln-help").addEventListener("click", () => $("pln-dialog").showModal());
+$("pln-close").addEventListener("click", () => $("pln-dialog").close());
+
+// ---------------------------------------------------------------- regression self-test
+// Open the viewer with ?selftest=1 (add &nocache=1 to force real Revit/SketchUp
+// conversions). Each case goes through the real toolbar file inputs, exactly like a
+// user import, and checks the total, element counts and that meshes were rendered.
+// Results: on screen and in window.__selftest = { done, passed, results }.
+const SELFTEST_CASES = [
+  { name: "OBJ sample", url: "samples/test_model.obj", wf: "test", total: 19090.4 },
+  { name: "DXF sample", url: "samples/test_model.dxf", wf: "test", total: 19576.1 },
+  { name: "Rhino 3DM sample (block instance)", url: "samples/test_model.3dm", wf: "test", total: 19090.4, included: 3 },
+  { name: "SketchUp SKP sample", url: "samples/test_model.skp", wf: "test", total: 19090.4, needs: "skp" },
+  // The Revit regression case: must convert through Revit and render in 3D, never fall back to file info.
+  { name: "Revit RVT 專案1.rvt (Import Test Model)", url: "../專案1.rvt", wf: "test", total: 30694, included: 7, minMeshes: 15, needs: "rvt", required: true },
+  { name: "IFC project 8 w7.ifc (Import IFC Model)", url: "../8 w7.ifc", wf: "ifc", total: 1988223, included: 2936 },
+  { name: "Archicad PLN archicad3D.pln: recognised, IFC export steps shown", url: "../archicad3D/archicad3D.pln", wf: "test", expectInfoOnly: true },
+  { name: "Import IFC Model rejects .3dm", url: "samples/test_model.3dm", wf: "ifc", expectRejected: true },
+];
+
+async function selfTestImport(c) {
+  const res = await fetch(encodeURI(c.url), { cache: "no-store" });
+  if (!res.ok) return { status: "SKIP", detail: `test file not available here (${res.status} ${c.url})` };
+  const blob = await res.blob();
+  const name = decodeURIComponent(c.url.split("/").pop());
+  const input = $(c.wf === "ifc" ? "file-ifc" : "file-test");
+  const before = WF[c.wf].results;
+  hideNotice();
+  const dt = new DataTransfer();
+  dt.items.add(new File([blob], name));
+  input.files = dt.files;
+  input.dispatchEvent(new Event("change"));
+  if (c.expectRejected) {
+    await tick();
+    const rejected = !busy && /not supported here/.test($("notice").textContent);
+    return { status: rejected ? "PASS" : "FAIL", detail: rejected ? $("notice").textContent : "the file was not rejected" };
+  }
+  const t0 = performance.now();
+  await new Promise((r) => setTimeout(r, 300));
+  while (busy) {
+    if (performance.now() - t0 > 20 * 60 * 1000) return { status: "FAIL", detail: "timed out after 20 min" };
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  const secs = Math.round((performance.now() - t0) / 1000);
+  const R = WF[c.wf].results, w = WF[c.wf];
+  if (!R || R === before || R.modelName !== name) return { status: "FAIL", detail: `import failed: ${$("notice").textContent}` };
+  if (c.expectInfoOnly) {
+    // Formats that need conversion: must be recognised and explain the steps, not fail or show 0.
+    const ok = R.infoOnly && R.info?.steps?.length >= 5 && /Recognised/.test(R.info.lines.join(" ")) && !$("infocard").hidden;
+    return { status: ok ? "PASS" : "FAIL", detail: ok ? `recognised · ${R.info.steps.length} export steps shown · ${R.issues.length} missing-data notes` : "file not recognised or export steps missing" };
+  }
+  const problems = [];
+  if (R.infoOnly) problems.push("file information only, no 3D model (" + (R.info?.lines.find((l) => /Not converted|Conversion failed/.test(l)) || "not converted") + ")");
+  if (c.total != null && Math.abs(R.total - c.total) > Math.max(0.5, c.total * 0.001)) problems.push(`total ${fmt(R.total, 1)} ≠ expected ${fmt(c.total, 1)} kg CO₂e`);
+  if (c.included != null && R.counts.included !== c.included) problems.push(`${R.counts.included} elements counted, expected ${c.included}`);
+  const shown = w.meshes.filter((m) => m.visible).length;
+  if (!w.group || !w.group.parent || shown === 0) problems.push("nothing rendered in the 3D viewer");
+  if (c.minMeshes && shown < c.minMeshes) problems.push(`${shown} meshes rendered, expected at least ${c.minMeshes}`);
+  const how = R.info?.lines.find((l) => /cache|Converted in/.test(l)) || "";
+  return {
+    status: problems.length ? "FAIL" : "PASS",
+    detail: problems.length ? problems.join("; ") : `${fmt(R.total, 1)} kg CO₂e · ${R.counts.included} counted · ${shown} meshes · ${secs} s${how ? " · " + how : ""}`,
+  };
+}
+
+async function runSelfTest() {
+  const panel = document.createElement("div");
+  panel.id = "selftest";
+  // Developer-only (?selftest=1): a small collapsible chip in the bottom-right corner of
+  // the viewer, collapsed by default so it never covers the model. Full results are also
+  // in the console and in window.__selftest.
+  panel.style.cssText = "position:absolute;right:12px;bottom:12px;z-index:6;max-width:min(520px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:rgba(252,252,251,.97);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.12)";
+  view.appendChild(panel);
+  const out = { done: false, passed: false, results: [] };
+  window.__selftest = out;
+  let expanded = false;
+  const draw = (running) => {
+    const icon = { PASS: "✅", FAIL: "❌", SKIP: "⏭" };
+    const n = out.results.filter((r) => r.status === "PASS").length;
+    const head = running ? `Dev self-test · running ${escapeHtml(running)}…`
+      : `Dev self-test · ${out.passed ? "✅" : "❌"} ${n}/${out.results.length} passed`;
+    panel.innerHTML = `<button type="button" id="selftest-toggle" style="height:24px;padding:0 8px;font-size:12px" aria-expanded="${expanded}">${head} ${expanded ? "▾" : "▸"}</button>` +
+      (expanded ? out.results.map((r) => `<div style="margin-top:5px">${icon[r.status]} <b>${escapeHtml(r.name)}</b><br><span class="muted">${escapeHtml(r.detail)}</span></div>`).join("") : "");
+    panel.querySelector("#selftest-toggle").onclick = () => { expanded = !expanded; draw(running); };
+  };
+  const conv = await detectConverter().catch(() => null);
+  renderMode(conv);
+  for (const c of SELFTEST_CASES) {
+    draw(c.name);
+    let r;
+    if (c.needs && !(conv && conv.caps[c.needs])) {
+      r = c.required
+        ? { status: "FAIL", detail: `no ${c.needs.toUpperCase()} converter reachable: start the desktop app (ifc_viewer\\serve.ps1) on this PC` }
+        : { status: "SKIP", detail: `no ${c.needs.toUpperCase()} converter reachable from this page` };
+    } else {
+      try { r = await selfTestImport(c); } catch (e) { r = { status: "FAIL", detail: "error: " + e.message }; }
+    }
+    out.results.push({ name: c.name, ...r });
+    console.log(`[selftest] ${r.status} ${c.name}: ${r.detail}`);
+  }
+  out.passed = out.results.every((r) => r.status !== "FAIL");
+  out.done = true;
+  draw(null);
+}
+
+// ---------------------------------------------------------------- start
+updateToolbar();
+renderPanel();
+hideStatus();
+// ?ifc=path loads that model into the IFC workflow (?ifc=none skips). Without the
+// parameter, the project model is auto-loaded only when running from the local
+// server (serve.ps1). On a static website (GitHub Pages, Netlify…) the app starts
+// empty, so visitors don't download a large model they didn't ask for.
+(async () => {
+  if (new URLSearchParams(location.search).get("selftest") === "1") { runSelfTest(); return; }
+  const param = new URLSearchParams(location.search).get("ifc");
+  if (param === "none") return;
+  if (param) { runWorkflow("ifc", (token, progress) => fetchModel(param, token, progress)); return; }
+  const localServer = await fetch("/convert/capabilities").then((r) => r.ok).catch(() => false);
+  if (localServer && !busy) runWorkflow("ifc", (token, progress) => fetchModel(DEFAULT_IFC, token, progress));
+})();
+</script>
+<script type="text/plain" id="lc-factors">id,name,category,gwp_per_kg,density_kg_m3,source,notes
+concrete_210,Ready-mix concrete 210 kgf/cm2 (~21 MPa),concrete,0.117,2400,Typical industry average (placeholder),~280 kgCO2e/m3. Replace with supplier EPD.
+concrete_280,Ready-mix concrete 280 kgf/cm2 (~28 MPa),concrete,0.133,2400,Typical industry average (placeholder),~320 kgCO2e/m3. Replace with supplier EPD.
+concrete_350,Ready-mix concrete 350 kgf/cm2 (~35 MPa),concrete,0.150,2400,Typical industry average (placeholder),~360 kgCO2e/m3. Replace with supplier EPD.
+concrete_420,Ready-mix concrete 420 kgf/cm2 (~42 MPa),concrete,0.171,2400,Typical industry average (placeholder),~410 kgCO2e/m3. Replace with supplier EPD.
+steel_rebar,Steel reinforcing bar,structural_steel,1.99,7850,ICE v3.0 world average (approx.),EAF-produced rebar is often much lower. Replace with mill EPD.
+steel_section,Hot-rolled structural steel section,structural_steel,1.55,7850,ICE v3.0 world average (approx.),Replace with mill EPD.
+steel_deck,Galvanized steel floor/roof deck,structural_steel,2.76,7850,ICE v3.0 (approx.),Replace with manufacturer EPD.
+aluminum_extrusion,Aluminum extrusion (curtain wall / window frame),aluminum_extrusions,6.80,2700,ICE v3.0 world average (approx.),Replace with extruder EPD.
+glass_float,Float glass,glass,1.44,2500,ICE v3.0 (approx.),Replace with manufacturer EPD.
+glass_toughened,Toughened (tempered) glass,glass,1.67,2500,ICE v3.0 (approx.),Replace with manufacturer EPD.
+insul_stonewool,Stone wool insulation,insulation,1.12,60,ICE v3.0 (approx.),Density varies 30-150 kg/m3.
+insul_eps,Expanded polystyrene (EPS) insulation,insulation,3.29,20,ICE v3.0 (approx.),
+insul_xps,Extruded polystyrene (XPS) insulation,insulation,3.42,35,ICE v3.0 (approx.),Blowing agent can raise GWP substantially. Check EPD.
+insul_pu,Polyurethane (PU/PIR) rigid insulation,insulation,4.26,32,ICE v3.0 (approx.),
+brick_clay,Clay brick,masonry,0.213,1900,ICE v3.0 (approx.),
+block_concrete,Concrete masonry block,masonry,0.093,2000,ICE v3.0 (approx.),
+wood_softwood,Sawn softwood (structural),structural_wood,0.263,500,ICE v3.0 fossil only (approx.),Biogenic carbon excluded (A1-A3 fossil).
+wood_glulam,Glued laminated timber (glulam),structural_wood,0.512,470,ICE v3.0 fossil only (approx.),Biogenic carbon excluded.
+wood_clt,Cross-laminated timber (CLT),structural_wood,0.437,490,ICE v3.0 fossil only (approx.),Biogenic carbon excluded.
+wood_plywood,Plywood,structural_wood,0.681,600,ICE v3.0 fossil only (approx.),Biogenic carbon excluded.
+asphalt_paving,Asphalt paving (hot mix),asphalt,0.050,2350,ICE v3.0 (approx.),
+clad_fibre_cement,Fibre cement cladding panel,cladding,1.00,1500,Typical industry average (placeholder),
+clad_ceramic_tile,Ceramic tile cladding,cladding,0.78,2000,ICE v3.0 (approx.),
+</script>
+<script type="module">
+// Loader for the single-file package: the app's modules are embedded above as text and
+// started from blob: URLs (a file:// page cannot load sibling .js files).
+const src = (id) => document.getElementById(id).textContent;
+window.__LC_FACTORS_CSV = src("lc-factors");
+window.__LC_PACKAGE = true;
+const url = (code) => URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+const cm = url(src("lc-src-carbon_mapping"));
+const fr = url(src("lc-src-format_readers").split('"./carbon_mapping.js"').join(JSON.stringify(cm)));
+const app = url(src("lc-src-app").split('"./carbon_mapping.js"').join(JSON.stringify(cm)).split('"./format_readers.js"').join(JSON.stringify(fr)));
+import(app).catch((e) => {
+  document.getElementById("status-text").textContent = "The app could not start: " + e.message;
+  document.getElementById("status-sub").textContent = "Check the internet connection: the 3D and file-reading libraries load from cdn.jsdelivr.net. Use a current Chrome, Edge or Firefox.";
+});
+</script>
+</body>
+</html>

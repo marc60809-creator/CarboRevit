@@ -1,0 +1,92 @@
+# Sample test model for "Import Test Model" (units: metres, Y up).
+# Object names carry the material keyword used for classification.
+# Expected A1-A3 result with default factors:
+#   Concrete_Slab 10 x 0.3 x 10 m = 30 m3  -> 9,576 + rebar 5,970  = 15,546.0 kg CO2e
+#   Steel_Column  0.3 x 3 x 0.3 m = 0.27 m3                       =  3,285.2 kg CO2e
+#   Glass_Panel   2 x 3 x 0.012 m = 0.072 m3                      =    259.2 kg CO2e
+#   Chair         (no material keyword -> excluded)
+#   Total                                                         = 19,090.4 kg CO2e
+o Concrete_Slab
+v 0 0 0
+v 10 0 0
+v 10 0.3 0
+v 0 0.3 0
+v 0 0 10
+v 10 0 10
+v 10 0.3 10
+v 0 0.3 10
+f 1 4 3
+f 1 3 2
+f 5 6 7
+f 5 7 8
+f 1 2 6
+f 1 6 5
+f 4 8 7
+f 4 7 3
+f 1 5 8
+f 1 8 4
+f 2 3 7
+f 2 7 6
+o Steel_Column
+v 1 0.3 1
+v 1.3 0.3 1
+v 1.3 3.3 1
+v 1 3.3 1
+v 1 0.3 1.3
+v 1.3 0.3 1.3
+v 1.3 3.3 1.3
+v 1 3.3 1.3
+f 9 12 11
+f 9 11 10
+f 13 14 15
+f 13 15 16
+f 9 10 14
+f 9 14 13
+f 12 16 15
+f 12 15 11
+f 9 13 16
+f 9 16 12
+f 10 11 15
+f 10 15 14
+o Glass_Panel
+v 4 0.3 8
+v 6 0.3 8
+v 6 3.3 8
+v 4 3.3 8
+v 4 0.3 8.012
+v 6 0.3 8.012
+v 6 3.3 8.012
+v 4 3.3 8.012
+f 17 20 19
+f 17 19 18
+f 21 22 23
+f 21 23 24
+f 17 18 22
+f 17 22 21
+f 20 24 23
+f 20 23 19
+f 17 21 24
+f 17 24 20
+f 18 19 23
+f 18 23 22
+o Chair
+v 7 0.3 3
+v 7.5 0.3 3
+v 7.5 1.2 3
+v 7 1.2 3
+v 7 0.3 3.5
+v 7.5 0.3 3.5
+v 7.5 1.2 3.5
+v 7 1.2 3.5
+f 25 28 27
+f 25 27 26
+f 29 30 31
+f 29 31 32
+f 25 26 30
+f 25 30 29
+f 28 32 31
+f 28 31 27
+f 25 29 32
+f 25 32 28
+f 26 27 31
+f 26 31 30

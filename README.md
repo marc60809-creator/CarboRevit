@@ -206,6 +206,7 @@ python revit_plugin/carborevit_leed_v5_cli.py data/sample_invalid_schedule_for_t
 2. **Page 2 (`📄 English Research Proposal PDF`):** View or download the full Master's Research Proposal (`.PDF` and `.DOCX`).
 3. **Page 3 (`📽️ Simple 15-Slide Presentation`):** Present the project in-class using keyboard arrow keys (`←` / `→`) with bilingual speaker notes.
 4. **Page 4 (`🛠️ Stage 2 & Final Tech Design Review`):** Inspect the live Mermaid Workflow, Architecture/Data-Flow, and Sequence diagrams, MVP scope, Technical Risks, and AI Development Record.
+5. **Page 5 (`🧊 3D Carbon Viewer (Chin-Yi)`):** Launch Chin-Yi Yang's embedded client-side 3D Embodied Carbon Viewer (`qui/carbon-app/index.html`) directly in the browser, download sample models (`.obj`, `.3dm`, `.dxf`, `.skp`), or open fullscreen to inspect element-level `kg CO₂e` color-coding and missing-data diagnostics.
 
 ---
 

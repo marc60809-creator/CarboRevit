@@ -49,6 +49,10 @@
           class="px-3.5 py-2 text-xs font-bold rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition">
           🛠️ Page 4: Stage 2 &amp; Final Tech Design Review
         </button>
+        <button id="nav-btn-page5" onclick="switchPage(5)"
+          class="px-3.5 py-2 text-xs font-bold rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition">
+          🧊 Page 5: 3D Carbon Viewer (Chin-Yi)
+        </button>
       </div>
     </div>
 
@@ -632,6 +636,58 @@ sequenceDiagram
       </div>
     </div>
 
+    <!-- ======================================================================= -->
+    <!-- PAGE 5: EMBEDDED 3D EMBODIED CARBON VIEWER (CHIN-YI YANG — carbon-app)  -->
+    <!-- ======================================================================= -->
+    <div id="page-5-container" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
+              Built by Chin-Yi Yang (R14544029) • 100% Client-Side 3D Viewer
+            </span>
+            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              Direct: .ifc .dwg .dxf .3dm .obj .glb .stl (No Uploads)
+            </span>
+          </div>
+          <h1 class="text-xl md:text-2xl font-bold mt-2">
+            Embodied Carbon 3D Viewer (LEED v5 MRp2, A1–A3)
+          </h1>
+          <p class="text-xs md:text-sm text-[var(--muted-foreground)] mt-1">
+            Download a sample model below and click <strong>"Import Test Model"</strong> or <strong>"Import IFC Model"</strong> inside the 3D viewer. Verified samples: <code>test_model.obj / .3dm / .skp = 19,090.4 kg CO₂e</code> | <code>test_model.dxf = 19,576.1 kg CO₂e</code>.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="qui/carbon-app/samples/test_model.obj" download
+            class="px-3 py-1.5 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+            ⬇️ test_model.obj
+          </a>
+          <a href="qui/carbon-app/samples/test_model.3dm" download
+            class="px-3 py-1.5 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+            ⬇️ test_model.3dm
+          </a>
+          <a href="qui/carbon-app/samples/test_model.dxf" download
+            class="px-3 py-1.5 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+            ⬇️ test_model.dxf
+          </a>
+          <a href="qui/carbon-app/samples/test_model.skp" download
+            class="px-3 py-1.5 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+            ⬇️ test_model.skp
+          </a>
+          <a href="qui/carbon-app/index.html" target="_blank"
+            class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-sky-500 text-white hover:bg-sky-600 transition">
+            Open Fullscreen ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 shadow-sm">
+        <div class="w-full h-[78vh] min-h-[680px] rounded-lg overflow-hidden border border-[var(--border)] bg-[#eceae5]">
+          <iframe id="carbon-viewer-iframe" data-src="qui/carbon-app/index.html" class="w-full h-full border-0" title="Chin-Yi Yang Embodied Carbon 3D Viewer"></iframe>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <script>
@@ -822,9 +878,9 @@ sequenceDiagram
         cards: [
           { tag: "Live Page 1", title: "CSV Validator & 6 Sliders", desc: "Upload Revit CSVs, test invalid input error handling, drag 6 sliders, and export LEED v5 compliance reports." },
           { tag: "Live Page 2 & 4", title: "Proposal PDF & Tech Diagrams", desc: "Inspect the Research Proposal PDF (Page 2) and live Mermaid Workflow, Data-Flow & Sequence diagrams (Page 4)." },
-          { tag: "Multi-Platform", title: "Web + Desktop Kit + Rhino 8", desc: "Zero-install web link for reviewers, plus Revit/SketchUp 2024 Desktop Kit and built Rhino 8 Grasshopper components." }
+          { tag: "Live Page 5 (3D Viewer)", title: "🧊 Chin-Yi 3D Carbon Viewer", desc: "Embedded client-side 3D viewer on Page 5: open .ifc, .dwg, .dxf, .3dm, .obj, .glb & .stl directly + download sample models." }
         ],
-        note: "【白話講稿】接下來我會切換到 Page 1 現場操作 CSV 錯誤防呆測試、拉動減碳拉桿與匯出報告，也可以在 Page 4 查看完整的 Mermaid 系統架構圖與 AI 開發除錯紀錄！<br/>(English: Next, let's switch to Page 1 to test CSV validation, drag the carbon sliders live, and export a report—or open Page 4 for our Mermaid architecture diagrams and AI record!)"
+        note: "【白話講稿】接下來我會切換到 Page 1 現場操作 CSV 錯誤防呆測試與減碳拉桿，並切換到 Page 5 直接展示 Chin-Yi 開發的 3D 隱含碳檢視器（支援 .obj/.3dm/.dxf/.ifc 等七種格式直接渲染），以及 Page 4 查看完整 Mermaid 系統架構圖！<br/>(English: Next, let's switch to Page 1 for the CSV validator & What-If simulator, Page 5 for Chin-Yi's live 3D Embodied Carbon Viewer, and Page 4 for our Mermaid architecture diagrams!)"
       },
       {
         part: "STAGE 2 TECHNICAL DESIGN REVIEW & MVP",
@@ -832,10 +888,10 @@ sequenceDiagram
         subtitle: "Chu-Shian Tsau (M11513039) • Khaing Thinzar (D11513802) • Chin-Yi Yang (R14544029)",
         cards: [
           { tag: "Click Above", title: "🎛️ Page 1: Interactive Simulator", desc: "Test live CSV upload/validation, What-If material swaps & 3D Carbon Heatmap." },
-          { tag: "Click Above", title: "🛠️ Page 4: Tech Design Review", desc: "Review Workflow, Architecture/Data-Flow & Sequence diagrams + AI Error Record." },
-          { tag: "Delivery Kits", title: "📦 Web, Desktop Kit & Rhino 8", desc: "Browser link for everyone; Revit/SketchUp 2024 desktop kit & Grasshopper components ready." }
+          { tag: "Click Above", title: "🧊 Page 5: 3D Carbon Viewer", desc: "Launch Chin-Yi's live 3D viewer (.ifc/.3dm/.obj/.dxf/.dwg/.glb/.stl) right in the browser." },
+          { tag: "Click Above", title: "🛠️ Page 4: Tech Design Review", desc: "Review Workflow, Architecture/Data-Flow & Sequence diagrams + Khaing's MRp2 Audit." }
         ],
-        note: "【白話講稿】感謝老師與各位同學的聆聽！現在我們可以切到 Page 1 現場操作 Demo，或到 Page 4 查看架構圖，也歡迎老師給予指導。<br/>(English: Thank you for listening! We welcome your feedback and questions as we jump into the live demo on Page 1 and architecture review on Page 4.)"
+        note: "【白話講稿】感謝老師與各位同學的聆聽！現在我們可以切到 Page 1 模擬器、Page 5 的 3D 檢視器現場操作 Demo，或到 Page 4 查看架構圖，也歡迎老師給予指導。<br/>(English: Thank you for listening! We welcome your feedback and questions as we demo Page 1's simulator, Page 5's 3D Carbon Viewer, and Page 4's architecture review.)"
       }
     ];
 
@@ -937,10 +993,12 @@ sequenceDiagram
       const p2 = document.getElementById('page-2-container');
       const p3 = document.getElementById('page-3-container');
       const p4 = document.getElementById('page-4-container');
+      const p5 = document.getElementById('page-5-container');
       const btn1 = document.getElementById('nav-btn-page1');
       const btn2 = document.getElementById('nav-btn-page2');
       const btn3 = document.getElementById('nav-btn-page3');
       const btn4 = document.getElementById('nav-btn-page4');
+      const btn5 = document.getElementById('nav-btn-page5');
 
       const activeClass = 'px-3.5 py-2 text-xs font-bold rounded-lg bg-emerald-500 text-white shadow-sm transition';
       const inactiveClass = 'px-3.5 py-2 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition';
@@ -949,11 +1007,13 @@ sequenceDiagram
       p2.classList.toggle('hidden', pageNum !== 2);
       p3.classList.toggle('hidden', pageNum !== 3);
       if (p4) p4.classList.toggle('hidden', pageNum !== 4);
+      if (p5) p5.classList.toggle('hidden', pageNum !== 5);
 
       btn1.className = (pageNum === 1) ? activeClass : inactiveClass;
       btn2.className = (pageNum === 2) ? activeClass : inactiveClass;
       btn3.className = (pageNum === 3) ? activeClass : inactiveClass;
       if (btn4) btn4.className = (pageNum === 4) ? activeClass : inactiveClass;
+      if (btn5) btn5.className = (pageNum === 5) ? activeClass : inactiveClass;
 
       if (pageNum === 3) renderCurrentSlide();
       if (pageNum === 4 && window.mermaid) {
@@ -961,6 +1021,18 @@ sequenceDiagram
           const nodes = document.querySelectorAll('#page-4-container .mermaid:not([data-processed])');
           if (nodes.length > 0) window.mermaid.run({ nodes });
         }, 50);
+      }
+      if (pageNum === 5) {
+        const viewerIframe = document.getElementById('carbon-viewer-iframe');
+        if (viewerIframe) {
+          if (!viewerIframe.getAttribute('src')) {
+            viewerIframe.setAttribute('src', viewerIframe.dataset.src);
+          } else {
+            setTimeout(() => {
+              try { viewerIframe.contentWindow.dispatchEvent(new Event('resize')); } catch (e) {}
+            }, 80);
+          }
+        }
       }
     }
 
