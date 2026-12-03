@@ -803,11 +803,11 @@ sequenceDiagram
         title: "CarboRevit: LEED v5 Multi-Platform Decarbonization Tool",
         subtitle: "One Unified LEED v5 Carbon Engine — Delivered to Match What Each User Already Has",
         cards: [
-          { tag: "Tier 1 • Browser", title: "A Web Link (Nothing to Install)", desc: "For most people (teacher, classmates, clients) with a browser—open the live web link for instant LEED v5 simulation & 3D heatmap." },
-          { tag: "Tier 2 • Revit / SketchUp 2024", title: "Unzip & Double-Click Desktop Kit", desc: "For Windows users with Revit 2024 or SketchUp 2024 who want to import .rvt / .skp files directly—just unzip and double-click." },
+          { tag: "Tier 1 • Browser (⭐ .IFC)", title: "A Web Link (Nothing to Install)", desc: "For teachers, classmates & clients—open the live web link with zero .cmd setup for .ifc (recommended) + 6 3D formats, What-If swaps & MRp2 checklist." },
+          { tag: "Tier 2 • Revit / SketchUp 2024", title: "Unzip & Double-Click Desktop Kit", desc: "For Windows users with Revit 2024 or SketchUp 2024 who want to import raw .rvt / .skp files directly—unzip carbon-app.zip and run .cmd." },
           { tag: "Tier 3 • Rhino 8", title: "Grasshopper Components Ready", desc: "For designers working in Rhino 8—use our already-built Grasshopper components now, with a Rhino package planned next." }
         ],
-        note: "【白話講稿】老師、各位同學好，我們是 CarboRevit 團隊。我們以『Who Needs What（誰需要什麼）』的思維打造這套 LEED v5 減碳工具，依照使用者的現有環境提供三種交付方式：第一、老師、同學與業主只要有瀏覽器，給他們免安裝的網頁連結；第二、Windows + Revit 2024 / SketchUp 2024 想直接匯入 .rvt/.skp 的使用者，提供解壓縮就能雙擊使用的 Desktop Kit；第三、Rhino 8 設計師，直接提供我們已經做好的 Grasshopper 元件（未來打包成 Rhino Package）。<br/>(English: Today we present CarboRevit—designed around a 'Who Needs What' 3-tier delivery strategy: a zero-install Web Link for browser users, an unzip-and-double-click Desktop Kit for Windows Revit 2024 / SketchUp 2024 users importing .rvt/.skp directly, and already-built Grasshopper components for Rhino 8 designers.)"
+        note: "【白話講稿】老師、各位同學好，我們是 CarboRevit 團隊。我們以『Who Needs What（誰需要什麼）』打造這套 LEED v5 減碳平台：第一、老師、同學與業主只要有瀏覽器，給他們免安裝、免 .cmd 的網頁連結（最推薦使用 .ifc 直接算碳排）；第二、Windows + Revit 2024 / SketchUp 2024 想直接匯入原始 .rvt/.skp 的人，提供解壓縮雙擊即用的 Desktop Kit；第三、Rhino 8 設計師，提供已完成的 Grasshopper 元件（後續打包為 Rhino Package）。<br/>(English: Today we present CarboRevit—designed around a 'Who Needs What' 3-tier delivery strategy: a zero-install Web Link for browser users (with .ifc recommended and no .cmd needed), an unzip-and-click Desktop Kit for Windows Revit/SketchUp 2024 direct .rvt/.skp import, and built Grasshopper components for Rhino 8.)"
       },
       {
         part: "PART A • LEED V5 DECARBONIZATION (USGBC FEB 2026)",
@@ -832,15 +832,15 @@ sequenceDiagram
         note: "【白話講稿】建築有 80% 的減碳空間在「前期概念設計（LOD 200）」就決定了！等畫完施工圖再算碳排已經改不動了，所以我們的工具專門針對前期設計。<br/>(English: 80% of a building's carbon reduction potential is locked in during early schematic design. Waiting until construction drawings is too late.)"
       },
       {
-        part: "PART A • EARLY DESIGN PROBLEMS & SOLUTIONS (NEW)",
+        part: "PART A • EARLY DESIGN PROBLEMS & SOLUTIONS",
         title: "4 Early-Stage BIM Problems & How We Fix Them",
         subtitle: "Solving the Real Bottlenecks Architects Face at LOD 200",
         cards: [
-          { tag: "Fix #1: Missing Rebar", title: "Auto-Adds Steel Ratio", desc: "Early models only have concrete blocks. We auto-add standard rebar (kg/m³) so 35% steel carbon isn't missed." },
-          { tag: "Fix #2: No Material Info", title: "Auto-Baseline + 1-Click Swap", desc: "Early walls use generic defaults. We auto-match LEED baselines and let users test low-carbon concrete in 1 click." },
-          { tag: "Fix #3 & #4: Broken Exports", title: "No gbXML + 3D Red Heatmap", desc: "Skips broken gbXML exports by reading roof/window areas directly, and colors high-carbon 3D parts Red." }
+          { tag: "Fix #1: Missing Rebar", title: "Auto-Adds Steel Ratio", desc: "Early models only have concrete blocks. We auto-impute standard rebar (80–200 kg/m³) so ~35% steel carbon isn't missed." },
+          { tag: "Fix #2: Generic Materials", title: "Auto-Baseline + 1-Click Swap", desc: "Early elements lack EPDs. We map CLF/Taiwan ABRI defaults and let users run instant What-If sensitivity swaps." },
+          { tag: "Fix #3 & #4: Exports & Visibility", title: "OpenBIM .IFC + 3D Heatmap", desc: "Skips error-prone gbXML by reading .ifc / CAD geometry directly in browser and highlighting carbon hotspots in 3D." }
         ],
-        note: "【白話講稿】前期模型有四大問題：第一、沒畫鋼筋（會漏算35%碳排），我們用「標準含鋼率公式」自動補上；第二、材質未定，我們提供一鍵替換；第三、不需匯出容易破面的 gbXML；第四、直接在 3D 畫面把高碳排構件塗成紅色！<br/>(English: Early BIM models lack 3D rebar and detailed materials. Our plugin auto-imputes rebar ratios, maps baselines automatically, skips broken gbXML exports, and highlights hotspots in 3D.)"
+        note: "【白話講稿】前期模型有四大痛點：第一、沒畫鋼筋（會漏算約 35% 結構碳排），我們用含鋼率公式（80–200 kg/m³）自動補上；第二、材質尚未定案，我們對應預設基準值並提供一鍵敏感度替換；第三、跳過容易破面的 gbXML，直接讀取 .ifc 或 3D 幾何；第四、直接在 3D 畫面把高碳排構件塗成紅色熱點！<br/>(English: Early BIM models face four bottlenecks: missing 3D rebar (~35% of RC carbon), generic materials, fragile gbXML exports, and low visibility. CarboRevit auto-imputes rebar ratios, maps baseline defaults, reads .ifc/CAD directly, and highlights hotspots in 3D.)"
       },
       {
         part: "PART A • LITERATURE & LEED V5 MRp2 COMPLIANCE AUDIT",
@@ -892,37 +892,37 @@ sequenceDiagram
         note: "【白話講稿】這是我們完整的「三層跨平台交付策略（Who Needs What）」：一般使用者只要有瀏覽器就能免安裝開啟七種 3D 格式與減碳模擬器；Revit 2024 與 SketchUp 2024 使用者解壓縮 carbon-app.zip 執行 .cmd 即可直接轉檔 .rvt/.skp（若 Revit 跳出未簽署訊息選 Always Load，或出現 ACTION NEEDED 提示按 OK 即可）；Rhino 8 已有 Grasshopper 元件，Archicad 也有內建三步驟 IFC 匯出教學。<br/>(English: Here is our complete 'Who Needs What' matrix: browser users get zero-install access to 7 CAD/BIM formats and our live simulator; Windows Revit/SketchUp 2024 users get the carbon-app.zip Desktop Kit (.cmd scripts); and Rhino 8 designers get built Grasshopper components while Archicad users follow our built-in IFC export guide.)"
       },
       {
-        part: "PART C • CURRENT SITUATION",
-        title: "Why Current Manual Workflows Fail",
-        subtitle: "The Disconnected Excel & EPD Lookup Cycle",
+        part: "PART C • BEFORE VS. AFTER WORKFLOW",
+        title: "Replacing the Broken Manual Excel & EPD Cycle",
+        subtitle: "Why Traditional Carbon Takeoffs Fail — And How Our Multi-Platform Tool Fixes It",
         cards: [
-          { tag: "Step 1: Manual Export", title: "Dump Schedules to Excel", desc: "Architects manually export multiple schedules every time the design changes." },
-          { tag: "Step 2: Manual Lookup", title: "Search External EPD Tables", desc: "Manually matching materials and converting ft³ to m³ or kg causes frequent mistakes." },
-          { tag: "Step 3: Too Late", title: "Weeks-Late Feedback", desc: "By the time the carbon report is ready, the building design is already frozen." }
+          { tag: "Before: Manual Export", title: "Dump Schedules to Excel", desc: "Teams manually export multiple schedules on every design change—slow and immediately outdated." },
+          { tag: "Before: Error-Prone Lookup", title: "Manual EPD & Unit Conversion", desc: "Manual ft³-to-m³ conversions, unmodeled rebar, and missing material tags cause frequent errors." },
+          { tag: "After: CarboRevit Pipeline", title: "Direct .IFC / CSV in Browser", desc: "Import .ifc (no .cmd) or validated CSV directly in browser for instant 3D hotspots, MRp2 checklist & report export." }
         ],
-        note: "【白話講稿】現在業界算碳排非常痛苦：每次改圖都要手動匯出 Excel、人工查表換算單位，等算出來都已經過好幾週了。<br/>(English: Currently, teams export schedules to Excel and manually look up EPD factors—a slow, error-prone process that delivers feedback weeks too late.)"
+        note: "【白話講稿】進入 Part C 實作與驗證：傳統業界算碳排非常痛苦，每次改圖都要手動匯出 Excel、人工換算 ft³ 與 m³、查表對照 EPD，常拖到設計定案才算完；現在改用我們的工具，直接把 .ifc 或 CSV 匯入瀏覽器（免 .cmd），幾秒鐘就能看到 3D 熱區與 MRp2 檢核結果。<br/>(English: Moving into Part C: traditional carbon takeoffs rely on manual Excel exports, unit conversions, and slow EPD lookups that arrive too late. CarboRevit replaces that cycle with direct browser .ifc and validated CSV analysis.)"
       },
       {
-        part: "PART C • OBSERVED EVIDENCE",
-        title: "The Cost of Manual Carbon Calculation",
-        subtitle: "Comparing Manual Excel Takeoff vs. CarboRevit Multi-Platform Workflow",
+        part: "PART C • QUANTIFIED IMPACT",
+        title: "Manual Takeoff Cost vs. Instant Browser Feedback",
+        subtitle: "Eliminating Hours of Spreadsheet Cleanup & Silent Calculation Errors",
         cards: [
-          { tag: "16 Hours Wasted", title: "Manual Takeoff Time", desc: "Average time spent exporting and cleaning Excel sheets per design iteration." },
-          { tag: "30% Error Rate", title: "Unit & Material Mismatches", desc: "Mistakes from converting imperial/metric units and missing rebar weight." },
-          { tag: "0 Seconds (Instant)", title: "CarboRevit Instant Feedback", desc: "Zero-setup feedback in Browser, Revit/SketchUp 2024 Desktop Kit, or Rhino 8 Grasshopper." }
+          { tag: "16 Hours Wasted", title: "Manual Takeoff Time", desc: "Typical time spent exporting, cleaning, and matching Excel schedules per schematic iteration." },
+          { tag: "30% Error Rate", title: "Unit & Missing-Data Risks", desc: "Silent mistakes from ft³ vs. m³ unit errors, missing rebar (~35%), and uncounted building elements." },
+          { tag: "Instant + Transparent", title: "Validated Browser Feedback", desc: "Zero-.cmd browser analysis flags missing data explicitly, validates CSV schemas, and labels partial models 'Preliminary'." }
         ],
-        note: "【白話講稿】數據顯示傳統手動算一次要花 16 小時，且有 30% 的單位換算失誤率；透過 CarboRevit 的多平台方案，不論在瀏覽器、Revit/SketchUp 桌面套件或 Rhino 8 都能即時看到碳排結果。<br/>(English: Manual takeoffs waste 16 hours per iteration with a 30% mismatch rate. CarboRevit delivers instant feedback across Browser, Revit/SketchUp 2024 Desktop Kit, and Rhino 8 Grasshopper.)"
+        note: "【白話講稿】比較實際效益：傳統人工計算每次迭代常耗費十多小時，還容易藏有單位換算與漏算鋼筋的隱性錯誤；我們的工具不只把回饋時間縮短到即時，更透過 CSV Schema 防呆、缺失資料警告與 Preliminary 標註，把不確定性完全透明化。<br/>(English: Manual takeoffs consume ~16 hours per iteration with high mismatch risk. CarboRevit turns that into instant, transparent browser feedback with explicit schema validation, missing-data alerts, and preliminary labeling.)"
       },
       {
-        part: "PART C • COMPUTATIONAL SOLUTION",
-        title: "3 Core Features Across Every Platform",
-        subtitle: "What Every User Gets—Browser, Desktop Kit & Rhino 8 Grasshopper",
+        part: "PART C • CORE IMPLEMENTED MVP FEATURES",
+        title: "3 Core Features Live Across Page 1 & Page 5",
+        subtitle: "Uniting 3D Geometry Inspection (.IFC Recommended) with Early-Stage What-If Simulation",
         cards: [
-          { tag: "Feature 1", title: "Auto-Parser & CSV Validator", desc: "Extracts .rvt/.skp/Rhino geometry or validates CSV schedules, auto-imputing LOD 200 rebar carbon." },
-          { tag: "Feature 2", title: "3D Carbon Heatmap", desc: "Colors the top 20% carbon hotspots Red, medium Amber, and low-carbon Green in 3D." },
-          { tag: "Feature 3", title: "What-If Material Swap & Export", desc: "Live sliders to swap normal concrete for slag concrete, EAF rebar, or CLT timber + 1-click CSV export." }
+          { tag: "Feature 1 • Page 5 (.IFC 3D)", title: "Client-Side 3D Viewer & Parser", desc: "Opens .ifc (recommended, zero .cmd) + 6 CAD/mesh formats locally, coloring 3D elements by kg CO₂e and flagging missing data." },
+          { tag: "Feature 2 • Page 1 (MRp2)", title: "Live Top-3 Hotspots & 9-Cat Audit", desc: "Automatically ranks the Top 3 carbon hotspots with strategies and tracks all 9 LEED v5 MRp2 categories (Quantified / Missing / Absent)." },
+          { tag: "Feature 3 • Page 1 (What-If)", title: "Sliders, CSV Validator & Export", desc: "Tests SCM concrete, EAF rebar, CLT timber & Solar PV sensitivity live, validates CSV uploads, and exports Preliminary Reports with assumptions." }
         ],
-        note: "【白話講稿】不論使用者選擇哪一個平台版本，都能用到我們的核心三大功能：第一「自動解析幾何與 CSV 驗證補齊含鋼率」、第二「3D 紅黃綠碳排熱區圖」、第三「What-If 低碳材料即時替換與一鍵匯出報告」。<br/>(English: Across Web, Desktop Kit, and Rhino 8, CarboRevit delivers three core features: automated geometry parsing & CSV validation with rebar imputation, 3D Carbon Heatmaps, and live What-If swaps with CSV export.)"
+        note: "【白話講稿】目前我們已落地的三大核心 MVP 功能橫跨 Page 1 與 Page 5：第一、Page 5 的本機 3D 檢視器（推薦 .ifc 免 .cmd），直接 3D 著色並標示缺漏資料；第二、Page 1 的即時前三大碳熱點策略與九大 MRp2 材料檢核表；第三、CSV 錯誤防呆、What-If 減碳拉桿與含假設條件的初步報告一鍵匯出。<br/>(English: Our live MVP spans Page 1 and Page 5 with three core features: client-side 3D .ifc viewing with missing-data flags, live Top-3 Hotspots and the 9-category MRp2 checklist, and CSV-validated What-If sliders with assumption-documented report export.)"
       },
       {
         part: "PART C • RECOMMENDED 5-STEP WORKFLOW & GUARDRAILS",
@@ -957,22 +957,22 @@ sequenceDiagram
       },
       {
         part: "DEVELOPMENT PRIORITIES & TECHNICAL ROADMAP",
-        title: "Prioritized Roadmap (Khaing Review + Delivery Plan)",
-        subtitle: "Prioritize Data Validation, Full 9-Category Inventory & Hotspots Before Advanced Scoring",
+        title: "MVP Progress & Prioritized Roadmap",
+        subtitle: "Separating Already-Implemented MRp2 Controls from Next-Sprint & Future Milestones",
         cards: [
-          { tag: "High Priority (Next Sprint)", title: "Editable Factors & 9-Cat Checklist", desc: "Add editable Taiwan/EPD factors with source metadata, manual mapping, all 9 MRp2 categories (missing vs. absent), top-3 hotspots & assumptions report." },
-          { tag: "Medium Priority", title: "Intensity & Multi-Platform Kits", desc: "Report carbon intensity per m² by storey & element type; ship polished Web Link, carbon-app.zip Desktop Kit & Rhino 8 Package." },
-          { tag: "Future Priority", title: "Full MRc2 Pathway Compliance", desc: "Baseline vs. proposed whole-building comparisons & official MRc2 pathway-specific credit scoring (up to 6 pts NC / 8 pts C&S)." }
+          { tag: "Live Now (MVP Implemented)", title: "✅ 9-Cat Checklist & Top-3 Hotspots", desc: "Page 1 now includes Preliminary labeling, Live Top-3 Hotspots with strategies, interactive 9 MRp2 categories & assumptions-documented CSV export." },
+          { tag: "Next Sprint (High Priority)", title: "🔧 Editable EPDs & Window Split", desc: "Add editable Taiwan/EPD emission factor UI with source/year metadata, manual quantity entry, and separate IFC window glass vs. aluminum frame quantities." },
+          { tag: "Medium & Future Scope", title: "🚀 Intensity & Full MRc2 Pathways", desc: "Report carbon intensity (kg CO₂e/m²) by storey/element, ship Rhino 8 Package, and add pathway-specific MRc2 scoring (up to 6 pts NC / 8 pts C&S)." }
         ],
         table: {
-          headers: ["Priority", "Recommended Development Feature (Technical Review, 2 Dec 2026)", "Target Compliance Milestone"],
+          headers: ["Stage / Priority", "Feature Scope (Khaing Technical Review, 2 Dec 2026)", "Current Status"],
           rows: [
-            ["High", "Editable A1–A3 factors (source/region/year/EPD) + manual material mapping & quantity entry", "Audit-ready MRp2 calculation transparency"],
-            ["High", "All 9 MRp2 categories (confirmed absence vs. missing data) + top-3 hotspots + report export", "Complete LEED v5 MRp2 checklist (pp. 127–128)"],
-            ["Medium / Future", "Carbon intensity (kg CO₂e/m²) by storey/type; baseline vs. proposed MRc2 pathway scoring", "Full MRc2 pathways (6 pts NC / 8 pts C&S, pp. 132–136)"]
+            ["High (Delivered on Page 1)", "All 9 MRp2 categories (Quantified / Missing / Absent), Top-3 hotspots & assumptions CSV export", "✅ Live in MVP (Page 1)"],
+            ["High (Next Sprint)", "Editable A1–A3 factors (source/region/year/EPD), manual mapping & IFC window glass/frame split", "🔧 In Progress"],
+            ["Medium / Future", "Carbon intensity per m² by storey/type; Rhino 8 Package; full MRc2 pathways (6 NC / 8 C&S pts)", "🗓️ Planned Roadmap"]
           ]
         },
-        note: "【白話講稿】最後依據 Khaing Thinzar 的技術評審結論，我們訂出明確的優先順序：『先完善資料驗證、完整盤點九大類別、手動修正與前三大熱點報告，再往進階 MRc2 評分邁進』——高優先度聚焦可編輯係數與來源標註、九大 MRp2 檢核表與含假設說明的報告匯出；中優先度補上分層與單位面積碳強度；未來再擴展完整 MRc2 路徑評分。<br/>(English: Following Khaing's review conclusion, we prioritize data validation, full 9-category coverage, manual overrides, and top-3 hotspot reporting before advanced credit scoring: High priority covers editable sourced factors and the full MRp2 checklist; Medium adds intensity per m² by storey/type; Future adds pathway-specific MRc2 scoring.)"
+        note: "【白話講稿】最後對照 Khaing Thinzar 的技術評審清單，清楚區分目前進度與後續路線圖：高優先度的『九大 MRp2 材料檢核表、即時前三大熱點與含假設報告匯出』今天已經先落地在 Page 1；下一階段將補上可編輯 EPD/台灣係數介面與 IFC 窗戶玻璃／鋁框拆算；中長期則擴展分層碳強度、Rhino 8 封裝包與完整 MRc2 6/8 分路徑評估。<br/>(English: Tracking against Khaing's technical review: High-priority 9-category MRp2 tracking, Live Top-3 Hotspots, and assumption-documented report export are already live on Page 1; next sprint adds editable sourced factors and IFC window glass/frame splitting; Medium/Future adds storey intensity, Rhino Package, and full 6/8-pt MRc2 pathway scoring.)"
       },
       {
         part: "LIVE WEB DEMO & TECHNICAL DESIGN REVIEW",
