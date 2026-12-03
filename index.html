@@ -615,7 +615,7 @@ sequenceDiagram
                 <strong class="text-[var(--foreground)]">2. Material Naming, Native Formats &amp; Imperial Units:</strong> Elements are classified by bilingual material/layer names (<code class="text-sky-400">Concrete/混凝土</code>, <code class="text-sky-400">Steel/鋼</code>, <code class="text-sky-400">Glass/玻璃</code>, <code class="text-sky-400">Brick/磚</code>, <code class="text-sky-400">Timber/木</code>); Revit/SketchUp direct conversion takes 1–3 min via local server and Archicad <code class="text-sky-400">.pln</code> requires IFC export. <em>Mitigation:</em> Missing-data right-panel diagnostics, strict CSV schema validation, and built-in Archicad IFC export steps.
               </div>
               <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
-                <strong class="text-[var(--foreground)]">3. Generic Default Factors &amp; Scope (A1–A3 + EAp1):</strong> Emission factors use generic design-stage defaults (not product-specific EPDs) covering the 6 primary structural/envelope categories (&gt;80% of upfront carbon); verified cross-format sample parity: <code class="text-emerald-400">.obj/.3dm/.skp = 19,090.4 kg CO₂e</code> (<code class="text-sky-400">.dxf = 19,576.1 kg CO₂e</code>).
+                <strong class="text-[var(--foreground)]">3. LEED v5 MRp2 Compliance Audit &amp; Scope Guardrails (Khaing Thinzar Review, 2 Dec 2026):</strong> Ref: <em>USGBC LEED v5 BD+C Rating System (Feb 2026, pp. 127–128 &amp; 132–136)</em>. Current output uses generic A1–A3 defaults (avoiding A4 transport mixing) and must be labeled <strong>preliminary quantified carbon</strong> when partial elements are counted (e.g., 7/15 = 46.7% elements → <code class="text-emerald-400">30,694 kg CO₂e</code>; verified 150 mm RC wall <code class="text-sky-400">5.664 m³ = 2,709.66 kg CO₂e</code>). High-priority next steps: display all 9 MRp2 categories (distinguishing confirmed absence from missing data), separate window glass/frame quantities, add editable sourced factors, and disable rebar assumptions when actual rebar is modeled.
               </div>
             </div>
           </div>
@@ -651,15 +651,15 @@ sequenceDiagram
         note: "【白話講稿】老師、各位同學好，我們是 CarboRevit 團隊。我們以『Who Needs What（誰需要什麼）』的思維打造這套 LEED v5 減碳工具，依照使用者的現有環境提供三種交付方式：第一、老師、同學與業主只要有瀏覽器，給他們免安裝的網頁連結；第二、Windows + Revit 2024 / SketchUp 2024 想直接匯入 .rvt/.skp 的使用者，提供解壓縮就能雙擊使用的 Desktop Kit；第三、Rhino 8 設計師，直接提供我們已經做好的 Grasshopper 元件（未來打包成 Rhino Package）。<br/>(English: Today we present CarboRevit—designed around a 'Who Needs What' 3-tier delivery strategy: a zero-install Web Link for browser users, an unzip-and-double-click Desktop Kit for Windows Revit 2024 / SketchUp 2024 users importing .rvt/.skp directly, and already-built Grasshopper components for Rhino 8 designers.)"
       },
       {
-        part: "PART A • LEED V5 DECARBONIZATION",
-        title: "What Changed in LEED v5?",
-        subtitle: "Shifting from 'Saving Electricity Bills' to 'Cutting Total Carbon'",
+        part: "PART A • LEED V5 DECARBONIZATION (USGBC FEB 2026)",
+        title: "What Changed in LEED v5 BD+C?",
+        subtitle: "Ref: USGBC LEED v5 BD+C Rating System (Feb 2026, pp. 127–128 & 132–136)",
         cards: [
-          { tag: "Mandatory Rule (MRp2)", title: "Must Count Material Carbon", desc: "Every project must calculate carbon from concrete, steel, and glass." },
-          { tag: "Score Tiers (MRc2)", title: "10% / 20% / 40% Cut = Points", desc: "Cut carbon by 10% (1 pt), 20% (2 pts), 30% (3 pts), or 40% (4 pts max)." },
-          { tag: "Green Energy (EAp1)", title: "Operational Carbon & Solar", desc: "Tracks annual electricity carbon and rewards rooftop solar PV panels." }
+          { tag: "MRp2 (pp. 127–128)", title: "Mandatory A1–A3 & 9 Categories", desc: "Requires A1–A3 GWP for structure, enclosure, hardscape & ancillary structures, plus top 3 hotspots & reduction strategies." },
+          { tag: "MRc2 (pp. 132–136)", title: "Up to 6 pts (NC) / 8 pts (C&S)", desc: "Pathway-specific embodied carbon reductions (e.g., 10%–40%+ tiers) earn up to 6 pts for New Construction & 8 pts for Core & Shell." },
+          { tag: "Green Energy (EAp1)", title: "Operational Carbon & Solar", desc: "Tracks annual electricity carbon alongside embodied carbon and rewards on-site rooftop solar PV generation." }
         ],
-        note: "【白話講稿】以前的 LEED 只看省多少電費，但最新 LEED v5 規定：一定要算「建材本身的碳排（MRp2）」，而且只要比基準建築減碳 10%、20% 到 40%，就能拿到 1 到 4 分。<br/>(English: Unlike older versions that focused on energy cost, LEED v5 makes embodied carbon mandatory and rewards 10% to 40% carbon cuts with up to 4 points.)"
+        note: "【白話講稿】根據組員 Khaing Thinzar 查核最新 2026 年 2 月版 USGBC LEED v5 BD+C 規範（第 127–128 頁與 132–136 頁）：第一、MRp2 強制要求計算結構、外殼、景觀鋪面與附屬構造的 A1–A3 隱含碳排，且須點出前三大碳熱點與減碳策略；第二、MRc2 依路徑最高可拿 6 分（新建建築）或 8 分（核心與外殼）；第三、EAp1 則同步評估營運碳排與屋頂太陽能。<br/>(English: Per the February 2026 USGBC LEED v5 BD+C Rating System (pp. 127–128, 132–136): MRp2 mandates A1–A3 GWP across 9 material categories plus the top 3 carbon hotspots and reduction strategies; MRc2 offers up to 6 points for New Construction and 8 for Core & Shell; and EAp1 integrates operational solar PV.)"
       },
       {
         part: "PART A • EARLY STAGE IMPACT",
@@ -684,15 +684,23 @@ sequenceDiagram
         note: "【白話講稿】前期模型有四大問題：第一、沒畫鋼筋（會漏算35%碳排），我們用「標準含鋼率公式」自動補上；第二、材質未定，我們提供一鍵替換；第三、不需匯出容易破面的 gbXML；第四、直接在 3D 畫面把高碳排構件塗成紅色！<br/>(English: Early BIM models lack 3D rebar and detailed materials. Our plugin auto-imputes rebar ratios, maps baselines automatically, skips broken gbXML exports, and highlights hotspots in 3D.)"
       },
       {
-        part: "PART A • KEY LITERATURE & INNOVATION (NEW)",
-        title: "3 Benchmark Studies vs. CarboRevit",
-        subtitle: "Building on Top SCI Papers to Create Our Thesis Contribution",
+        part: "PART A • LITERATURE & LEED V5 MRp2 COMPLIANCE AUDIT",
+        title: "3 Benchmark Papers + 9 Required MRp2 Categories",
+        subtitle: "Academic Foundations & Technical Gap Audit (Khaing Thinzar, 2 Dec 2026)",
         cards: [
-          { tag: "Jalaei & Jrade (2015)", title: "1. Revit API LEED Plugin", desc: "Taught us how to build a C# Revit plugin for LEED—we upgrade it from old LEED v3/v4 to LEED v5." },
-          { tag: "Röck et al. (2018)", title: "2. 3D Carbon Heatmap", desc: "Taught us how to color 3D BIM elements by carbon impact—we link it to LEED v5 10%/20%/40% score tiers." },
-          { tag: "Alzara et al. (2023)", title: "3. Material Swap Case Study", desc: "Taught us how to compare material swaps—we combine Embodied Carbon (MR) + Solar Green Energy (EA)." }
+          { tag: "Jalaei & Jrade (2015)", title: "1. BIM-LEED Plugin Architecture", desc: "Established automated BIM-to-LEED integration—upgraded here from LEED v3/v4 to LEED v5 (Feb 2026)." },
+          { tag: "Röck et al. (2018)", title: "2. 3D Carbon Hotspot Heatmap", desc: "Element-level 3D visualization linked to MRp2 top-3 hotspot identification & missing-data warnings." },
+          { tag: "Alzara et al. (2023)", title: "3. Material Swap + MRp2 Audit", desc: "Combines material sensitivity testing with full 9-category MRp2 inventory tracking (confirmed absence vs. missing data)." }
         ],
-        note: "【白話講稿】我們的論文建立在三篇頂尖文獻上：參考 Jalaei (2015) 的 Revit 外掛架構、參考 Röck (2018) 的 3D 碳排熱區著色法、以及 Alzara (2023) 的材料替換實驗，並全面升級支援最新 LEED v5。<br/>(English: Our research builds on three core papers: Jalaei 2015 for plugin architecture, Röck 2018 for 3D heatmaps, and Alzara 2023 for material swaps—upgraded for LEED v5.)"
+        table: {
+          headers: ["LEED v5 MRp2 Required Categories (9 Total)", "Current Prototype Audit Status", "Required Next-Step Action"],
+          rows: [
+            ["Concrete & Structural Steel (Rebar)", "Calculated (assumed grade) & Rebar estimated", "Document source/year/A1–A3 boundary; disable estimate if actual rebar exists"],
+            ["Glass & Aluminum Extrusions", "Windows excluded / Not quantified (4 windows)", "Separate window glass & aluminum frame quantities in IFC parser"],
+            ["Asphalt, Masonry, Insulation, Structural Wood & Cladding", "Not detected / Not reported", "Display all 9 categories, distinguishing confirmed absence from missing data"]
+          ]
+        },
+        note: "【白話講稿】除了延續 Jalaei (2015)、Röck (2018) 與 Alzara (2023) 三篇經典文獻，組員 Khaing Thinzar 也依據 2026 年 2 月版 LEED v5 MRp2 規範進行技術盤點：規範共有九大必列材料類別，目前原型已算出混凝土與估算鋼筋，但窗戶玻璃與鋁擠型框尚未拆算、其餘五類未偵測到，因此下一階段必須完整列出九大類並區分『確認無此材料』與『資料缺漏』。<br/>(English: Alongside Jalaei 2015, Röck 2018, and Alzara 2023, Khaing Thinzar's LEED v5 MRp2 technical audit maps all 9 required material categories—showing concrete and estimated rebar are quantified today while glazing/aluminum frames and the remaining categories require explicit confirmed-absence vs. missing-data tracking.)"
       },
       {
         part: "PART B • MULTI-PLATFORM ARCHITECTURE (EMBODIED CARBON VIEWER)",
@@ -758,45 +766,54 @@ sequenceDiagram
         note: "【白話講稿】不論使用者選擇哪一個平台版本，都能用到我們的核心三大功能：第一「自動解析幾何與 CSV 驗證補齊含鋼率」、第二「3D 紅黃綠碳排熱區圖」、第三「What-If 低碳材料即時替換與一鍵匯出報告」。<br/>(English: Across Web, Desktop Kit, and Rhino 8, CarboRevit delivers three core features: automated geometry parsing & CSV validation with rebar imputation, 3D Carbon Heatmaps, and live What-If swaps with CSV export.)"
       },
       {
-        part: "PART C • SYSTEM ARCHITECTURE",
-        title: "4-Step Multi-Platform Automated Pipeline",
-        subtitle: "Local Client-Side Privacy • Zero Cloud Model Uploads • Unified LEED v5 Engine",
+        part: "PART C • RECOMMENDED 5-STEP WORKFLOW & GUARDRAILS",
+        title: "End-to-End Pipeline & Technical Corrections",
+        subtitle: "BIM Import → Material Mapping → Quantity & GWP → Hotspots & Scenarios → LEED Checklist Export",
         cards: [
-          { tag: "1. Multi-Format Input", title: "7 Direct Formats + .rvt / .skp", desc: "Reads .ifc, .dwg, .dxf, .3dm, .obj, .glb, .stl directly in browser, plus .rvt/.skp Desktop Kit server, Rhino 8 GH, and Archicad IFC." },
-          { tag: "2. Classifier & Validator", title: "Bilingual Naming + Schema Check", desc: "Maps Concrete/混凝土, Steel/鋼, Glass/玻璃, Brick/磚, Timber/木, flags missing data, converts ft³→m³, and imputes LOD 200 rebar." },
-          { tag: "3. Visual Output", title: "3D kg CO₂e Viewer + Scorecard", desc: "Colors 3D elements by carbon impact, evaluates LEED v5 MRc2 (0–4 pts) & Solar PV offset, and exports compliance CSV." }
+          { tag: "1. Import & Mapping Hierarchy", title: "7 Formats + Strict Material Priority", desc: "100% local browser import (.ifc/.dwg/.dxf/.3dm/.obj/.glb/.stl) + .rvt/.skp kit; map assigned materials/layers first, then type names, manual confirmation, & flagged defaults." },
+          { tag: "2. Strict A1–A3 & Rebar Rules", title: "No A4 Mixing + Manual Overrides", desc: "Keep strict A1–A3 boundary (no A4 transport), cite Taiwan/EPD factor metadata, and disable assumed rebar ratios (80–200 kg/m³) when actual rebar is modeled." },
+          { tag: "3. Hotspots & Report Export", title: "Top-3 Hotspots + Preliminary Label", desc: "Highlight top 3 carbon sources, clearly label partial element counts as 'preliminary' (not total building carbon), and export report with assumptions & exclusions." }
         ],
-        note: "【白話講稿】系統流程完全在本地端運算、不把模型上傳到伺服器：第一步支援七種 3D 格式直接開啟，以及 Revit/SketchUp 桌面轉檔伺服器與 Archicad IFC 匯出；第二步自動辨識中英文材料圖層並偵測缺漏資料、換算單位與補齊含鋼率；第三步即時渲染 3D 碳排著色模型、LEED v5 分數與合規報告。<br/>(English: Everything runs locally without uploading user models: 7 CAD/BIM formats plus .rvt/.skp local conversion and Archicad IFC enter our bilingual material classifier, missing-data checker, and LOD 200 rebar imputer—rendering a 3D kg CO₂e heatmap and LEED v5 scorecard.)"
+        note: "【白話講稿】整合 Khaing Thinzar 的技術審查建議，我們確立了五步驟標準流程：BIM 匯入 → 材料資料庫與優先序對應 → 數量與嚴格 A1–A3 碳排計算（不混入 A4 運輸，若有實繪鋼筋則自動關閉推估）→ 前三大碳熱點與情境分析 → 匯出含假設與排除項的 LEED 檢核報告，且未達 100% 覆蓋率時一律明確標示為『初步估算（Preliminary）』。<br/>(English: Incorporating Khaing Thinzar's technical review, our 5-step workflow enforces a strict material mapping hierarchy, pure A1–A3 boundaries without A4 transport, manual overrides that disable rebar assumptions when real steel exists, top-3 hotspot analysis, and preliminary labeling on partial inventories.)"
       },
       {
-        part: "PART C • VERIFICATION & BENCHMARK RESULTS",
-        title: "Cross-Format Viewer & 8-Story RC Verification",
-        subtitle: "Validated Across .obj / .3dm / .skp / .dxf Sample Models & 4,800 m² RC Office Case Study",
+        part: "PART C • VERIFICATION & AUDIT RESULTS (ALL 3 TEAMMATES)",
+        title: "Calculation Verification, Cross-Format Parity & Scenarios",
+        subtitle: "Element Arithmetic Audit (2,709.66 kg) • IFC Building Audit (30,694 kg) • Cross-Format (19,090.4 kg) • 8-Story RC",
         cards: [
-          { tag: "Baseline Building (4,800 m²)", title: "1,248.4 tCO₂e (0 Points)", desc: "Floors (29%), Beams (23%), and Columns (16%) drive nearly 70% of upfront embodied carbon." },
-          { tag: "What-If Low-Carbon Swap", title: "686.7 tCO₂e (-45.0% → 4 pts!)", desc: "Swapping to high-slag concrete + EAF rebar + CLT slabs jumps from 1 pt (-15.3%) to the max 4 LEED v5 points." },
-          { tag: "Cross-Format 3D Parity", title: "19,090.4 kg CO₂e Exact Match", desc: "samples\\test_model.obj, .3dm & .skp all yield an identical 19,090.4 kg CO₂e (.dxf: 19,576.1 kg CO₂e) using generic design-stage factors." }
+          { tag: "Element & IFC Audit (Khaing)", title: "2,709.66 kg & 30,694 kg CO₂e", desc: "Verified 150 mm RC wall (5.664 m³: concrete 1,807.95 + rebar 901.71 = 2,709.66 kg). Preliminary IFC total: 30,694 kg (65% concrete, 35% rebar; 7/15 = 46.7% elements)." },
+          { tag: "Sensitivity & What-If Cuts", title: "-23.5% (IFC) & -45.0% (8-Story)", desc: "Cutting concrete EF -20% & steel EF -30% saves 7,211.9 kg (-23.5% → 23,482.1 kg; sensitivity only). 8-story RC swap cuts 1,248.4 t → 686.7 tCO₂e (-45%)." },
+          { tag: "Cross-Format Parity (Chin-Yi)", title: "19,090.4 kg CO₂e Exact Match", desc: "samples\\test_model.obj, .3dm & .skp all yield an identical 19,090.4 kg CO₂e (.dxf: 19,576.1 kg CO₂e) locally in browser." }
         ],
         table: {
-          headers: ["Test Benchmark / Sample File", "Format / Scope", "Verified Result (A1–A3)"],
+          headers: ["Verification Case / Audit Item", "Scope & Verified Math", "Key Result & QA Note"],
           rows: [
-            ["samples\\test_model.obj / .3dm / .skp", "OBJ, Rhino 3DM & SketchUp SKP", "19,090.4 kg CO₂e (100% cross-format consistency)"],
-            ["samples\\test_model.dxf", "AutoCAD DXF", "19,576.1 kg CO₂e (2.5% mesh tessellation delta)"],
-            ["8-Story RC Office (4,800 m² GFA)", "Baseline → What-If Decarbonized", "1,248.4 t → 686.7 tCO₂e (-45.0% / 4 LEED v5 pts)"]
+            ["150 mm RC Wall Element Check (5.664 m³)", "Concrete (13,593.6 kg × 0.133) + Rebar (453.12 kg × 1.99)", "2,709.66 kg CO₂e (Mathematically consistent)"],
+            ["Preliminary IFC Building + Sensitivity", "7/15 elements (46.7%); Concrete -20%, Steel -30% EF", "30,694 → 23,482.1 kg CO₂e (-23.5% sensitivity; preliminary)"],
+            ["Cross-Format 3D Samples (.obj/.3dm/.skp)", "Same test model across OBJ, Rhino 3DM, SketchUp SKP", "19,090.4 kg CO₂e exact parity (.dxf: 19,576.1 kg CO₂e)"],
+            ["8-Story RC Office Simulator (4,800 m²)", "Baseline vs. High-SCM + EAF Rebar + CLT Swap", "1,248.4 t → 686.7 tCO₂e (-45.0% early-stage What-If)"]
           ]
         },
-        note: "【白話講稿】這頁展示我們兩項實測驗證結果：第一、在 Chin-Yi 的 3D 檢視器跨格式驗證中，同一棟範例模型存成 .obj、.3dm（Rhino）與 .skp（SketchUp），算出的隱含碳排完全一致都是 19,090.4 kg CO₂e（.dxf 為 19,576.1 kg CO₂e），證明跨軟體解析的穩定性；第二、在 8 層 RC 辦公大樓案例中，透過低碳混凝土與再生鋼筋替換，碳排從 1,248.4 噸大降 45% 到 686.7 噸，拿滿 LEED v5 最高的 4 分！（註：目前採一般預設碳排係數，屬設計階段估算值。）<br/>(English: We verified both cross-format consistency and LEED v5 decarbonization impact: samples\\test_model.obj, .3dm, and .skp all produce an exact 19,090.4 kg CO₂e (.dxf: 19,576.1 kg CO₂e), while our 8-story RC office cuts carbon by 45% from 1,248.4 to 686.7 tCO₂e for the maximum 4 LEED v5 points.)"
+        note: "【白話講稿】這頁彙整三位組員的完整實測驗證：第一、Khaing Thinzar 人工驗算單片 150 mm RC 牆（5.664 m³），混凝土 1,807.95 kg 加鋼筋 901.71 kg 等於 2,709.66 kg CO₂e 完全吻合；整棟 IFC 測試模型目前量化 30,694 kg（混凝土 65%、鋼筋 35%，覆蓋 7/15 構件須標示為初步值），做混凝土 -20%、鋼筋 -30% 敏感度測試可減碳 23.5%；第二、Chin-Yi 測試 .obj/.3dm/.skp 三格式完全一致為 19,090.4 kg CO₂e；第三、8 層辦公大樓模擬器可呈現最高 45% 減碳潛力。<br/>(English: This slide unites all three verification benchmarks: Khaing's manual arithmetic check confirmed the 150 mm RC wall at 2,709.66 kg CO₂e and audited the preliminary 30,694 kg IFC model (7/15 elements, -23.5% sensitivity); Chin-Yi verified exact 19,090.4 kg CO₂e parity across .obj/.3dm/.skp; and our 8-story RC simulator demonstrates up to 45% early-stage decarbonization.)"
       },
       {
-        part: "DISCUSSION & DEPLOYMENT ROADMAP",
-        title: "3 Key Decisions & Packaging Roadmap",
-        subtitle: "Aligning Database, BIM Scope & Multi-Platform Distribution",
+        part: "DEVELOPMENT PRIORITIES & TECHNICAL ROADMAP",
+        title: "Prioritized Roadmap (Khaing Review + Delivery Plan)",
+        subtitle: "Prioritize Data Validation, Full 9-Category Inventory & Hotspots Before Advanced Scoring",
         cards: [
-          { tag: "Decision 1: Database", title: "Decoupled Local CSV First", desc: "Using leed_v5_carbon_factors.csv for 100% offline reliability and Taiwan ABRI factor support, before cloud EC3 API." },
-          { tag: "Decision 2: BIM Scope", title: "Top 6 Structural & Envelope Parts", desc: "Focusing on Floors, Beams, Columns, Walls, Glazing & Roofs (>80% of building upfront carbon) with CSV validation." },
-          { tag: "Decision 3: Delivery", title: "Web + Desktop Kit + Rhino Pkg", desc: "Web Link live now; Revit/SketchUp 2024 unzip-&-click Desktop Kit + Rhino 8 Grasshopper → Rhino Package roadmap." }
+          { tag: "High Priority (Next Sprint)", title: "Editable Factors & 9-Cat Checklist", desc: "Add editable Taiwan/EPD factors with source metadata, manual mapping, all 9 MRp2 categories (missing vs. absent), top-3 hotspots & assumptions report." },
+          { tag: "Medium Priority", title: "Intensity & Multi-Platform Kits", desc: "Report carbon intensity per m² by storey & element type; ship polished Web Link, carbon-app.zip Desktop Kit & Rhino 8 Package." },
+          { tag: "Future Priority", title: "Full MRc2 Pathway Compliance", desc: "Baseline vs. proposed whole-building comparisons & official MRc2 pathway-specific credit scoring (up to 6 pts NC / 8 pts C&S)." }
         ],
-        note: "【白話講稿】這頁整理我們目前的三大架構定案：第一、採用離線穩定的獨立 CSV 碳排資料庫；第二、鎖定佔比 80% 以上的六大構件並加上嚴格防呆驗證；第三、交付形式已確立為「網頁版連結 + Revit/SketchUp 桌面免安裝包 + Rhino 8 Grasshopper 元件（後續打包為 Rhino Package）」。<br/>(English: Three core decisions guide our MVP and roadmap: offline decoupled CSV factors, the top 6 structural/envelope categories with validation, and our 3-tier delivery across Web, Revit/SketchUp 2024 Desktop Kit, and Rhino 8 Grasshopper.)"
+        table: {
+          headers: ["Priority", "Recommended Development Feature (Technical Review, 2 Dec 2026)", "Target Compliance Milestone"],
+          rows: [
+            ["High", "Editable A1–A3 factors (source/region/year/EPD) + manual material mapping & quantity entry", "Audit-ready MRp2 calculation transparency"],
+            ["High", "All 9 MRp2 categories (confirmed absence vs. missing data) + top-3 hotspots + report export", "Complete LEED v5 MRp2 checklist (pp. 127–128)"],
+            ["Medium / Future", "Carbon intensity (kg CO₂e/m²) by storey/type; baseline vs. proposed MRc2 pathway scoring", "Full MRc2 pathways (6 pts NC / 8 pts C&S, pp. 132–136)"]
+          ]
+        },
+        note: "【白話講稿】最後依據 Khaing Thinzar 的技術評審結論，我們訂出明確的優先順序：『先完善資料驗證、完整盤點九大類別、手動修正與前三大熱點報告，再往進階 MRc2 評分邁進』——高優先度聚焦可編輯係數與來源標註、九大 MRp2 檢核表與含假設說明的報告匯出；中優先度補上分層與單位面積碳強度；未來再擴展完整 MRc2 路徑評分。<br/>(English: Following Khaing's review conclusion, we prioritize data validation, full 9-category coverage, manual overrides, and top-3 hotspot reporting before advanced credit scoring: High priority covers editable sourced factors and the full MRp2 checklist; Medium adds intensity per m² by storey/type; Future adds pathway-specific MRc2 scoring.)"
       },
       {
         part: "LIVE WEB DEMO & TECHNICAL DESIGN REVIEW",

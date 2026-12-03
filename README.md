@@ -226,14 +226,27 @@ python revit_plugin/carborevit_leed_v5_cli.py data/sample_invalid_schedule_for_t
 
 ---
 
-## 13. Known Limitations
-1. **Lifecycle Boundary (A1–A3 & Operational EAp1):** The current MVP evaluates upfront product-stage embodied carbon (Stages A1–A3) for the 6 primary structural and envelope categories (>80% of total building embodied carbon) plus rooftop solar PV operational carbon offset. Maintenance/replacement (Stages B1–B5), end-of-life (C1–C4), and MEP systems are excluded.
-2. **Parametric Rebar Estimation at LOD 200:** Because 3D rebar is not modeled during Schematic Design, rebar mass is imputed using empirical structural ratios (`kg/m³`). Detailed structural shop drawings at LOD 400 are required for final fabrication sign-off.
-3. **Static Offline Carbon Baseline CSV:** Uses a curated offline CSV database (`data/leed_v5_carbon_factors.csv`) for reliability and speed rather than querying live cloud EPD endpoints during slider interaction.
+## 13. Known Limitations & LEED v5 MRp2 Technical Review (Khaing Thinzar, 2 Dec 2026)
+**Authoritative Reference:** *USGBC, LEED v5 BD+C Rating System, February 2026 edition, printed pp. 127–128 (MRp2) and pp. 132–136 (MRc2: up to 6 points for New Construction and 8 points for Core & Shell).*
+
+1. **Preliminary Inventory Coverage vs. Total Building Carbon:** In our IFC prototype audit, **7 of 15 elements (46.7% by element count)** were quantified (`30,694 kg CO₂e` = `19,963 kg` concrete [65%] + `10,731 kg` estimated rebar [35%]; element-level check verified a `150 mm` RC wall of `5.664 m³` = `1,807.95 kg` concrete + `901.71 kg` rebar = **`2,709.66 kg CO₂e`**). Partial inventories must be explicitly labeled **preliminary quantified carbon**, not total building carbon, and sensitivity runs (e.g., `-20%` concrete EF & `-30%` steel EF → `23,482.1 kg CO₂e`, saving `7,211.9 kg` / `-23.5%`) are design sensitivity analyses rather than full MRc2 proof.
+2. **All 9 Required MRp2 Material Categories:** LEED v5 MRp2 requires A1–A3 GWP for structure, enclosure, hardscape, and ancillary structures across 9 material categories (*Asphalt, Concrete, Masonry, Structural steel, Insulation, Aluminum extrusions, Structural wood & composites, Cladding, Glass*). Future UI updates must display all 9 categories—distinguishing **confirmed absence** from **missing data**—and separate unquantified window glass and aluminum frame quantities.
+3. **Technical Guardrails for Emission Factors, Rebar & Material Mapping:**
+   - **Emission Factors:** Document source, region, year, declared unit, material grade, and strict A1–A3 boundary (do not mix A4 transport into A1–A3); prioritize Taiwan data or verified EPDs and make factors editable.
+   - **Reinforcement Ratios:** Default ratios (`columns 200`, `beams 160`, `slabs/stairs 90`, `walls 80 kg/m³` in the IFC viewer; `85–150 kg/m³` in the 8-story simulator) are engineering assumptions, not LEED rules—support manual overrides and disable estimates when actual rebar is modeled.
+   - **Material Mapping Hierarchy:** Prioritize assigned engineering materials & constituent layers → type names → manual confirmation → flagged defaults (`IfcWall` class alone cannot establish reinforced concrete).
 
 ---
 
-## 14. Future Development
-- **Cloud EC3 API Integration:** Connect directly to the BuildingTransparency EC3 REST API to fetch manufacturer-specific regional EPDs in real time.
-- **Compiled C# .NET DockablePane Add-In:** Package the WPF C# prototype into a signed `.msi` installer for Autodesk Revit 2025/2026 with automated Shared Parameter write-back.
-- **Whole-Life Carbon (Stages A–C) & Cost Pareto Optimization:** Expand calculation coverage to include construction transport (A4–A5), replacement cycles (B4), and multi-objective cost vs. carbon Pareto front optimization.
+## 14. Future Development (Prioritized Roadmap)
+**Recommended 5-Step Workflow:** `BIM import → Material database & mapping → Quantity & GWP calculation → Carbon hotspots & design scenarios → LEED checklist & report export`
+
+- **High Priority (Immediate Next Sprint):**
+  - Editable A1–A3 emission factors with source/region/year/EPD references plus manual material mapping and quantity entry.
+  - Display all **9 LEED v5 MRp2 material categories** with project boundary and missing-data vs. confirmed-absence checklist.
+  - Automated **top 3 carbon hotspots** identification with project-specific reduction strategies and exportable assessment reports detailing assumptions and exclusions.
+- **Medium Priority:**
+  - Carbon intensity per `m²`, broken down by storey and element type.
+  - Packaged Rhino 8 Package distribution alongside the Web Link and `carbon-app.zip` Desktop Kit.
+- **Future Priority:**
+  - Full baseline vs. proposed design comparison and official **LEED v5 MRc2 pathway-specific credit evaluation** (up to 6 pts NC / 8 pts Core & Shell), plus cloud EC3 EPD API integration and whole-life carbon (Stages B–C).

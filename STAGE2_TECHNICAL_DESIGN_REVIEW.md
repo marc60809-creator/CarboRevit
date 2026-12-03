@@ -159,8 +159,14 @@ Both the web application and the Python CLI verification script are fully functi
 
 ---
 
-## 10. Major Technical Risks and Limitations
+## 10. Major Technical Risks, Limitations & LEED v5 MRp2 Technical Review
 
-1. **LOD 200 Missing 3D Reinforcement Risk:** Schematic BIM models lack modeled 3D rebar (~35% of structural carbon). *Mitigation:* Impute empirical rebar density (`85–150 kg/m³`) by category and expose Slider #4 (`75%–120%`) for structural sensitivity testing.
-2. **Inconsistent Revit Family Naming & Unit Mismatches:** Different firms name families differently and Revit stores internal volume in `ft³`. *Mitigation:* Anchor mapping to standard `BuiltInCategory` enums (`OST_Floors`, `OST_StructuralColumns`, etc.) and validate metric quantities on CSV import.
-3. **Scope Boundary Limitation:** The MVP targets the top 6 structural and envelope categories (>80% of upfront embodied carbon) rather than MEP equipment or interior finishes.
+*(Incorporating Khaing Thinzar's Technical Review & Development Recommendations, 2 Dec 2026 — Reference: USGBC LEED v5 BD+C Rating System, Feb 2026, pp. 127–128 & 132–136)*
+
+1. **LOD 200 Missing 3D Reinforcement & Override Control:** Schematic BIM models lack modeled 3D rebar (~35% of structural carbon; verified on a `150 mm` RC wall of `5.664 m³`: `1,807.95 kg` concrete + `901.71 kg` rebar = **`2,709.66 kg CO₂e`**). *Mitigation:* Impute empirical rebar density (`80–200 kg/m³`) as explicit engineering assumptions (not LEED rules), allow manual overrides, and disable automatic rebar estimates when actual reinforcement is modeled.
+2. **Partial Inventory Coverage & 9-Category MRp2 Gap:** In our IFC prototype audit, **7 of 15 elements (46.7%)** yielded **`30,694 kg CO₂e`** (`65%` concrete, `35%` rebar), with `-23.5%` sensitivity savings (`23,482.1 kg CO₂e`) under `-20%` concrete / `-30%` steel EF cuts. *Mitigation:* Label partial outputs strictly as **preliminary quantified carbon** (not total building carbon), display all **9 required MRp2 categories** (*Asphalt, Concrete, Masonry, Structural steel, Insulation, Aluminum extrusions, Structural wood & composites, Cladding, Glass*) distinguishing confirmed absence from missing data, and separate window glass & frame quantities.
+3. **Material Mapping Hierarchy & Strict A1–A3 Boundary:** Enforce a deterministic material mapping order (assigned engineering materials/layers → type names → manual confirmation → flagged defaults; `IfcWall` class alone does not imply RC), document factor source/region/year/grade, and avoid mixing A4 transport into A1–A3.
+4. **Prioritized Development Roadmap:**
+   - **High Priority:** Editable A1–A3 factors with source/EPD metadata, all 9 MRp2 categories + missing-data checklist, top-3 carbon hotspots with project-specific reduction strategies, and exportable reports with assumptions/exclusions.
+   - **Medium Priority:** Carbon intensity per `m²` by storey and element type.
+   - **Future Priority:** Full baseline vs. proposed MRc2 pathway-specific evaluation (up to 6 points NC / 8 points Core & Shell).
