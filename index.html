@@ -612,10 +612,10 @@ sequenceDiagram
                 <strong class="text-[var(--foreground)]">1. Unmodeled 3D Rebar at LOD 200:</strong> Schematic BIM models omit 3D reinforcement (~35% of structural carbon). <em>Mitigation:</em> Parametric rebar density imputation (95–150 kg/m³) adjustable via Slider #4.
               </div>
               <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
-                <strong class="text-[var(--foreground)]">2. Non-Standard Revit Family Naming &amp; Imperial Units:</strong> Revit internally stores volume in <code class="text-sky-400">ft³</code> and area in <code class="text-sky-400">ft²</code>. <em>Mitigation:</em> Category-level mapping via <code class="text-sky-400">BuiltInCategory</code> and strict schema/unit validation before calculation.
+                <strong class="text-[var(--foreground)]">2. Material Naming, Native Formats &amp; Imperial Units:</strong> Elements are classified by bilingual material/layer names (<code class="text-sky-400">Concrete/混凝土</code>, <code class="text-sky-400">Steel/鋼</code>, <code class="text-sky-400">Glass/玻璃</code>, <code class="text-sky-400">Brick/磚</code>, <code class="text-sky-400">Timber/木</code>); Revit/SketchUp direct conversion takes 1–3 min via local server and Archicad <code class="text-sky-400">.pln</code> requires IFC export. <em>Mitigation:</em> Missing-data right-panel diagnostics, strict CSV schema validation, and built-in Archicad IFC export steps.
               </div>
               <div class="p-2.5 rounded bg-[var(--background)] border border-[var(--border)]">
-                <strong class="text-[var(--foreground)]">3. Scope Limitation (Upfront A1–A3 + Operational EAp1):</strong> Focuses on the 6 primary structural and envelope categories (>80% of building carbon); MEP systems and interior finishes (B/C stages) are excluded in the MVP.
+                <strong class="text-[var(--foreground)]">3. Generic Default Factors &amp; Scope (A1–A3 + EAp1):</strong> Emission factors use generic design-stage defaults (not product-specific EPDs) covering the 6 primary structural/envelope categories (&gt;80% of upfront carbon); verified cross-format sample parity: <code class="text-emerald-400">.obj/.3dm/.skp = 19,090.4 kg CO₂e</code> (<code class="text-sky-400">.dxf = 19,576.1 kg CO₂e</code>).
               </div>
             </div>
           </div>
@@ -695,34 +695,34 @@ sequenceDiagram
         note: "【白話講稿】我們的論文建立在三篇頂尖文獻上：參考 Jalaei (2015) 的 Revit 外掛架構、參考 Röck (2018) 的 3D 碳排熱區著色法、以及 Alzara (2023) 的材料替換實驗，並全面升級支援最新 LEED v5。<br/>(English: Our research builds on three core papers: Jalaei 2015 for plugin architecture, Röck 2018 for 3D heatmaps, and Alzara 2023 for material swaps—upgraded for LEED v5.)"
       },
       {
-        part: "PART B • MULTI-PLATFORM ARCHITECTURE",
-        title: "How CarboRevit Connects Each User Environment",
-        subtitle: "Three Front-End Entry Points Sharing One Decoupled LEED v5 Engine",
+        part: "PART B • MULTI-PLATFORM ARCHITECTURE (EMBODIED CARBON VIEWER)",
+        title: "How CarboRevit Works Across Every File Format",
+        subtitle: "100% Local Processing (No Model Uploads) • Direct CAD/BIM Viewer + Desktop Kit + Rhino 8",
         cards: [
-          { tag: "1. Web Link (Browser)", title: "Zero-Install Simulator & CSV", desc: "Runs directly in any browser—upload Revit schedules, validate schemas, test What-If sliders, and export CSV reports." },
-          { tag: "2. Desktop Kit (Windows)", title: "Direct .rvt / .skp Extraction", desc: "Unzip & double-click kit for Revit 2024 / SketchUp 2024—auto-extracts volumes (m³) & areas (m²) via FilteredElementCollector." },
-          { tag: "3. Rhino 8 (Grasshopper)", title: "Parametric GH Components", desc: "Already-built Grasshopper components compute real-time Brep carbon inside Rhino 8, ready to wrap as a Rhino Package." }
+          { tag: "1. Browser Direct (index.html)", title: "7 Formats Locally in Browser", desc: "Opens .ifc, .dwg, .dxf, .3dm (Rhino), .obj, .glb/.gltf & .stl directly via cdn.jsdelivr.net—zero upload, 3D kg CO₂e color + missing-data panel." },
+          { tag: "2. Desktop Kit (.rvt / .skp)", title: "Local Converter + IFC Fallback", desc: "Windows + Revit/SketchUp 2024: run Install Revit add-in.cmd once + Start Carbon App (RVT, SKP).cmd (1–3 min). Archicad .pln exports via IFC." },
+          { tag: "3. Smart Classification", title: "Bilingual Material Parser + Rhino 8", desc: "Auto-classifies elements by bilingual layer/material names (Concrete/混凝土, Steel/鋼, Glass/玻璃, Brick/磚, Timber/木) + built Rhino 8 GH components." }
         ],
-        note: "【白話講稿】在技術架構上，三種交付版本背後共用同一套 LEED v5 碳排與含鋼率核心：網頁版支援免安裝瀏覽器即時模擬與 CSV 防呆驗證；桌面版 Desktop Kit 針對 Windows + Revit 2024 / SketchUp 2024 直接讀取 .rvt/.skp 幾何體積與面積；Rhino 8 則透過我們已開發完成的 Grasshopper 元件在參數化設計階段即時運算。<br/>(English: All three delivery channels share one unified LEED v5 calculation core: the zero-install Web Simulator for browser users, the unzip-and-click Desktop Kit for direct .rvt/.skp extraction on Revit/SketchUp 2024, and our already-built Grasshopper components for Rhino 8.)"
+        note: "【白話講稿】這頁詳細說明我們的『建築隱含碳計算工具（carbon-app.zip）』如何跨格式運作：第一、直接雙擊 index.html 就能在 Chrome/Edge/Firefox 離線端直接開啟 .ifc、.dwg、.dxf、.3dm、.obj、.glb/.gltf、.stl 七種格式，模型檔案完全不會上傳到雲端，保障設計隱私；第二、Revit (.rvt) 與 SketchUp (.skp) 支援一鍵 IFC 匯出，或使用 Windows 桌面套件的 Install Revit add-in.cmd 與 Start Carbon App (RVT, SKP).cmd 直接轉換（Archicad .pln 也可透過 IFC 匯出）；第三、系統會自動辨識中英文材料與圖層名稱（如 Concrete/混凝土、Steel/鋼、Glass/玻璃、Brick/磚、Timber/木）並標示缺失資料。<br/>(English: Our Embodied Carbon Viewer runs 100% client-side with zero model uploads: index.html opens .ifc, .dwg, .dxf, .3dm, .obj, .glb/.gltf, and .stl directly; Revit/SketchUp 2024 users can export IFC or run our Windows Desktop Kit scripts; Archicad .pln exports via IFC; and bilingual material/layer naming auto-classifies Concrete, Steel, Glass, Brick, and Timber.)"
       },
       {
         part: "PART B • MULTI-PLATFORM DELIVERY (WHO NEEDS WHAT)",
         title: "Who Needs What: 3-Tier User Delivery Strategy",
         subtitle: "Matching the Right Package to Every AEC Stakeholder Without Setup Friction",
         cards: [
-          { tag: "1. Browser Users", title: "A Web Link (Zero Install)", desc: "For teachers, classmates & clients with only a browser—open our GitHub Pages link and run live simulations immediately." },
-          { tag: "2. Revit / SketchUp 2024", title: "Unzip & Double-Click Desktop Kit", desc: "For Windows users importing .rvt / .skp models directly—bundled desktop kit with no manual dependency setup." },
-          { tag: "3. Rhino 8 Designers", title: "Grasshopper Components Ready", desc: "Already built Grasshopper components for Rhino 8 parametric workflows, with a roadmap to ship as a Rhino Package." }
+          { tag: "1. Browser Users", title: "A Web Link / index.html", desc: "Teacher, classmates & clients open in any browser—supports .ifc, .dwg, .dxf, .3dm, .obj, .glb/.gltf, .stl + live LEED v5 simulator." },
+          { tag: "2. Revit / SketchUp 2024", title: "carbon-app.zip Desktop Kit", desc: "Unzip & run Install Revit add-in.cmd (once) + Start Carbon App (RVT, SKP).cmd for direct .rvt / .skp import (1–3 min conversion)." },
+          { tag: "3. Rhino 8 & Archicad", title: "Grasshopper Ready + IFC Guide", desc: "Rhino 8 designers use already-built Grasshopper components (later Rhino Package); Archicad .pln users follow built-in 3-step IFC export guide." }
         ],
         table: {
           headers: ["User", "What they have", "What to give them"],
           rows: [
-            ["Most people (teacher, classmates, clients)", "A browser", "A web link. Nothing to install"],
-            ["Revit or SketchUp users importing .rvt / .skp directly", "Windows + Revit 2024 or SketchUp 2024", "A desktop kit they unzip and double-click"],
-            ["Designers working in Rhino / Grasshopper", "Rhino 8", "The Grasshopper components (already built), later as a Rhino package"]
+            ["Most people (teacher, classmates, clients)", "A browser (Chrome / Edge / Firefox)", "A web link / index.html (.ifc, .dwg, .dxf, .3dm, .obj, .glb, .stl — nothing to install)"],
+            ["Revit or SketchUp users importing .rvt / .skp directly", "Windows + Revit 2024 or SketchUp 2024", "carbon-app.zip Desktop Kit (Install Revit add-in.cmd + Start Carbon App (RVT, SKP).cmd)"],
+            ["Designers in Rhino / Grasshopper (or Archicad .pln)", "Rhino 8 (or Archicad IFC Export)", "Grasshopper components (already built, later Rhino package) / built-in IFC export steps"]
           ]
         },
-        note: "【白話講稿】這頁是我們組員 Chin-Yi 整理的「三層跨平台交付策略（Who Needs What）」：第一、老師、同學與業主只要有瀏覽器，直接點網頁連結免安裝就能用；第二、使用 Windows 搭配 Revit 2024 或 SketchUp 2024 想直接匯入 .rvt/.skp 的人，我們提供解壓縮後雙擊即用的 Desktop Kit；第三、使用 Rhino 8 的設計師，我們已經做好 Grasshopper 元件，未來會進一步打包成正式的 Rhino Package。<br/>(English: Here is our 'Who Needs What' multi-platform delivery matrix: browser users get a zero-install web link; Windows Revit 2024 / SketchUp 2024 users who want direct .rvt/.skp import get an unzip-and-double-click desktop kit; and Rhino 8 designers get our already-built Grasshopper components, to be distributed later as a Rhino package.)"
+        note: "【白話講稿】這是我們完整的「三層跨平台交付策略（Who Needs What）」：一般使用者只要有瀏覽器就能免安裝開啟七種 3D 格式與減碳模擬器；Revit 2024 與 SketchUp 2024 使用者解壓縮 carbon-app.zip 執行 .cmd 即可直接轉檔 .rvt/.skp（若 Revit 跳出未簽署訊息選 Always Load，或出現 ACTION NEEDED 提示按 OK 即可）；Rhino 8 已有 Grasshopper 元件，Archicad 也有內建三步驟 IFC 匯出教學。<br/>(English: Here is our complete 'Who Needs What' matrix: browser users get zero-install access to 7 CAD/BIM formats and our live simulator; Windows Revit/SketchUp 2024 users get the carbon-app.zip Desktop Kit (.cmd scripts); and Rhino 8 designers get built Grasshopper components while Archicad users follow our built-in IFC export guide.)"
       },
       {
         part: "PART C • CURRENT SITUATION",
@@ -760,24 +760,32 @@ sequenceDiagram
       {
         part: "PART C • SYSTEM ARCHITECTURE",
         title: "4-Step Multi-Platform Automated Pipeline",
-        subtitle: "Unified LEED v5 Engine Connecting Web, Revit/SketchUp & Rhino 8",
+        subtitle: "Local Client-Side Privacy • Zero Cloud Model Uploads • Unified LEED v5 Engine",
         cards: [
-          { tag: "1. Multi-Source Input", title: "Web CSV / .rvt & .skp / Rhino 8", desc: "Accepts direct .rvt/.skp Desktop Kit extraction, Grasshopper geometry components, or validated schedule CSVs." },
-          { tag: "2. Validator & DB", title: "Schema Check + CSV Baseline", desc: "Validates units (ft³→m³) & quantities, imputes LOD 200 rebar (kg/m³), and matches CLF/Taiwan ABRI CSV factors." },
-          { tag: "3. Visual Output", title: "Scorecard + 3D Heatmap + Export", desc: "Outputs LEED v5 MRc2 points (0–4 pts), solar PV offset, 3D Red/Amber/Green heatmap, and compliance CSV." }
+          { tag: "1. Multi-Format Input", title: "7 Direct Formats + .rvt / .skp", desc: "Reads .ifc, .dwg, .dxf, .3dm, .obj, .glb, .stl directly in browser, plus .rvt/.skp Desktop Kit server, Rhino 8 GH, and Archicad IFC." },
+          { tag: "2. Classifier & Validator", title: "Bilingual Naming + Schema Check", desc: "Maps Concrete/混凝土, Steel/鋼, Glass/玻璃, Brick/磚, Timber/木, flags missing data, converts ft³→m³, and imputes LOD 200 rebar." },
+          { tag: "3. Visual Output", title: "3D kg CO₂e Viewer + Scorecard", desc: "Colors 3D elements by carbon impact, evaluates LEED v5 MRc2 (0–4 pts) & Solar PV offset, and exports compliance CSV." }
         ],
-        note: "【白話講稿】在系統架構上，無論資料來自網頁 CSV 上傳、Revit/SketchUp 桌面套件（.rvt/.skp），或是 Rhino 8 Grasshopper 元件，都會進入同一套驗證與碳排運算核心：自動檢查格式與換算公制單位、補算含鋼率、比對獨立 CSV 碳排資料庫，最後輸出 LEED v5 分數、3D 熱區圖與合規報告。<br/>(English: Regardless of entry point—Web CSV, Revit/SketchUp 2024 Desktop Kit, or Rhino 8 Grasshopper—all geometry flows through our unified schema validator, LOD 200 rebar imputer, decoupled CSV baseline DB, and 3D heatmap + compliance export engine.)"
+        note: "【白話講稿】系統流程完全在本地端運算、不把模型上傳到伺服器：第一步支援七種 3D 格式直接開啟，以及 Revit/SketchUp 桌面轉檔伺服器與 Archicad IFC 匯出；第二步自動辨識中英文材料圖層並偵測缺漏資料、換算單位與補齊含鋼率；第三步即時渲染 3D 碳排著色模型、LEED v5 分數與合規報告。<br/>(English: Everything runs locally without uploading user models: 7 CAD/BIM formats plus .rvt/.skp local conversion and Archicad IFC enter our bilingual material classifier, missing-data checker, and LOD 200 rebar imputer—rendering a 3D kg CO₂e heatmap and LEED v5 scorecard.)"
       },
       {
-        part: "PART C • CASE STUDY VERIFICATION",
-        title: "8-Story Office Building Simulation Results",
-        subtitle: "Testing CarboRevit on a 4,800 m² RC Building Model",
+        part: "PART C • VERIFICATION & BENCHMARK RESULTS",
+        title: "Cross-Format Viewer & 8-Story RC Verification",
+        subtitle: "Validated Across .obj / .3dm / .skp / .dxf Sample Models & 4,800 m² RC Office Case Study",
         cards: [
-          { tag: "Baseline Building", title: "1,248.4 tCO₂e (0 Points)", desc: "Floors (29%), Beams (23%), and Columns (16%) drive nearly 70% of total carbon." },
-          { tag: "Original Proposed", title: "1,057.1 tCO₂e (-15.3% → 1 pt)", desc: "Modest material improvements pass the 10% Tier 1 threshold for 1 LEED point." },
-          { tag: "What-If Low-Carbon Swap", title: "686.7 tCO₂e (-45.0% → 4 pts!)", desc: "Swapping to high-slag concrete + EAF rebar + CLT slabs earns the maximum 4 LEED v5 points!" }
+          { tag: "Baseline Building (4,800 m²)", title: "1,248.4 tCO₂e (0 Points)", desc: "Floors (29%), Beams (23%), and Columns (16%) drive nearly 70% of upfront embodied carbon." },
+          { tag: "What-If Low-Carbon Swap", title: "686.7 tCO₂e (-45.0% → 4 pts!)", desc: "Swapping to high-slag concrete + EAF rebar + CLT slabs jumps from 1 pt (-15.3%) to the max 4 LEED v5 points." },
+          { tag: "Cross-Format 3D Parity", title: "19,090.4 kg CO₂e Exact Match", desc: "samples\\test_model.obj, .3dm & .skp all yield an identical 19,090.4 kg CO₂e (.dxf: 19,576.1 kg CO₂e) using generic design-stage factors." }
         ],
-        note: "【白話講稿】我們用一棟 8 層樓辦公大樓實測：原本基準碳排是 1,248 噸，透過外掛找出樓板與樑柱是紅色熱點，一鍵替換為低碳混凝土與再生鋼筋後，碳排大減 45%，直接拿滿 LEED v5 最高的 4 分！（等一下我會在 Page 1 現場拉動拉桿示範給大家看）<br/>(English: On our 8-story test building, swapping the red hotspot slabs and beams to low-carbon concrete and EAF rebar cuts carbon by 45%—jumping from 1 point to the maximum 4 LEED v5 points!)"
+        table: {
+          headers: ["Test Benchmark / Sample File", "Format / Scope", "Verified Result (A1–A3)"],
+          rows: [
+            ["samples\\test_model.obj / .3dm / .skp", "OBJ, Rhino 3DM & SketchUp SKP", "19,090.4 kg CO₂e (100% cross-format consistency)"],
+            ["samples\\test_model.dxf", "AutoCAD DXF", "19,576.1 kg CO₂e (2.5% mesh tessellation delta)"],
+            ["8-Story RC Office (4,800 m² GFA)", "Baseline → What-If Decarbonized", "1,248.4 t → 686.7 tCO₂e (-45.0% / 4 LEED v5 pts)"]
+          ]
+        },
+        note: "【白話講稿】這頁展示我們兩項實測驗證結果：第一、在 Chin-Yi 的 3D 檢視器跨格式驗證中，同一棟範例模型存成 .obj、.3dm（Rhino）與 .skp（SketchUp），算出的隱含碳排完全一致都是 19,090.4 kg CO₂e（.dxf 為 19,576.1 kg CO₂e），證明跨軟體解析的穩定性；第二、在 8 層 RC 辦公大樓案例中，透過低碳混凝土與再生鋼筋替換，碳排從 1,248.4 噸大降 45% 到 686.7 噸，拿滿 LEED v5 最高的 4 分！（註：目前採一般預設碳排係數，屬設計階段估算值。）<br/>(English: We verified both cross-format consistency and LEED v5 decarbonization impact: samples\\test_model.obj, .3dm, and .skp all produce an exact 19,090.4 kg CO₂e (.dxf: 19,576.1 kg CO₂e), while our 8-story RC office cuts carbon by 45% from 1,248.4 to 686.7 tCO₂e for the maximum 4 LEED v5 points.)"
       },
       {
         part: "DISCUSSION & DEPLOYMENT ROADMAP",

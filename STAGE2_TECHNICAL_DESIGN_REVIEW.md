@@ -123,13 +123,16 @@ Our interface is implemented as a responsive dark-mode engineering dashboard (`i
 | **BIM / CLI Script** | Python 3 / pyRevit (`revit_plugin/carborevit_leed_v5_cli.py`) | Supports both inside-Revit execution and standalone CLI CSV verification without requiring a Revit license on the grading machine. |
 | **Decoupled Data Storage** | CSV (`data/leed_v5_carbon_factors.csv` & `data/sample_revit_schedule_*.csv`) | Enforces Content-Presentation Decoupling so regional GWP factors (CLF / Taiwan ABRI) can be updated without modifying application code. |
 
-### Multi-Platform Delivery Matrix ("Who Needs What")
+### Multi-Platform Delivery Matrix ("Who Needs What" — `carbon-app.zip` Embodied Carbon Viewer)
 
 | User | What they have | What to give them |
 | :--- | :--- | :--- |
-| **Most people (teacher, classmates, clients)** | A browser | **A web link.** Nothing to install |
-| **Revit or SketchUp users importing `.rvt` / `.skp` directly** | Windows + Revit 2024 or SketchUp 2024 | **A desktop kit** they unzip and double-click |
-| **Designers working in Rhino / Grasshopper** | Rhino 8 | **The Grasshopper components** (already built), later as a Rhino package |
+| **Most people (teacher, classmates, clients)** | A browser (Chrome / Edge / Firefox) | **A web link / `index.html`.** Nothing to install — runs 100% locally (no file uploads). Direct support for `.ifc`, `.dwg`, `.dxf`, `.3dm`, `.obj`, `.glb/.gltf`, `.stl`. |
+| **Revit or SketchUp users importing `.rvt` / `.skp` directly** | Windows + Revit 2024 or SketchUp 2024 | **`carbon-app.zip` Desktop Kit:** Unzip → run `Install Revit add-in.cmd` once (*Always Load*) → double-click `Start Carbon App (RVT, SKP).cmd` (1–3 min local conversion; *ACTION NEEDED* prompts handled cleanly). Or export `.ifc`. |
+| **Designers in Rhino / Grasshopper (or Archicad `.pln`)** | Rhino 8 (or Archicad IFC Export) | **Grasshopper components** (already built, later as a Rhino package); Archicad `.pln` exports `.ifc` with *IFC Base Quantities* & *Building Material Properties/Classifications* enabled. |
+
+- **Verified Cross-Format Samples:** `samples\test_model.obj` / `.3dm` / `.skp` → **`19,090.4 kg CO₂e`**; `samples\test_model.dxf` → **`19,576.1 kg CO₂e`**.
+- **Bilingual Classification & Estimate Scope:** Classifies elements by bilingual material/layer naming (`Concrete / 混凝土`, `Steel / 鋼`, `Glass / 玻璃`, `Brick / 磚`, `Timber / 木`) using generic design-stage emission factors (LEED v5 MRp2, A1–A3, non-EPD estimates).
 
 ---
 
