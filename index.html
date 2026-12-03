@@ -425,6 +425,9 @@
           </span>
         </div>
         <div class="flex items-center gap-2">
+          <button id="toggle-speaker-note-btn" onclick="toggleSpeakerNote()" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition">
+            🙈 隱藏講稿提示 (N)
+          </button>
           <button onclick="changeSlide(-1)" class="px-3.5 py-1.5 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
             ← Prev Slide
           </button>
@@ -439,9 +442,14 @@
         <!-- Populated dynamically by renderCurrentSlide() -->
       </div>
 
-      <!-- Easy Bilingual Speaker Note Box (1-minute plain explanation for presenting) -->
-      <div class="bg-[var(--card)] border border-emerald-500/30 rounded-xl p-4 shadow-sm">
-        <div class="text-xs font-bold text-emerald-400 mb-1">💡 一句話白話講稿提示 (Easy Speaker Note for Presentation):</div>
+      <!-- Easy Bilingual Speaker Note Box (Toggleable for Presenting) -->
+      <div id="speaker-note-box" class="bg-[var(--card)] border border-emerald-500/30 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="text-xs font-bold text-emerald-400">💡 一句話白話講稿提示 (Easy Speaker Note for Presentation):</div>
+          <button onclick="toggleSpeakerNote()" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-semibold transition">
+            隱藏 ✕
+          </button>
+        </div>
         <div id="slide-speaker-note" class="text-xs md:text-sm text-[var(--foreground)] leading-relaxed"></div>
       </div>
 
@@ -1002,11 +1010,32 @@ sequenceDiagram
       renderCurrentSlide();
     }
 
+    let speakerNoteVisible = true;
+
+    function toggleSpeakerNote() {
+      speakerNoteVisible = !speakerNoteVisible;
+      const box = document.getElementById('speaker-note-box');
+      const btn = document.getElementById('toggle-speaker-note-btn');
+      if (box) box.classList.toggle('hidden', !speakerNoteVisible);
+      if (btn) {
+        if (speakerNoteVisible) {
+          btn.textContent = '🙈 隱藏講稿提示 (N)';
+          btn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition';
+        } else {
+          btn.textContent = '💡 顯示講稿提示 (N)';
+          btn.className = 'px-3 py-1.5 text-xs font-bold rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition';
+        }
+      }
+    }
+
     document.addEventListener('keydown', (e) => {
       const p3 = document.getElementById('page-3-container');
       if (!p3.classList.contains('hidden')) {
         if (e.key === 'ArrowRight') changeSlide(1);
         if (e.key === 'ArrowLeft') changeSlide(-1);
+        if ((e.key === 'n' || e.key === 'N') && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+          toggleSpeakerNote();
+        }
       }
     });
 
