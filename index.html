@@ -108,7 +108,7 @@
               </span>
             </div>
             <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-              Upload a Revit schedule CSV (<code class="text-sky-400">BuiltInCategory,Unit,Quantity,MaterialGWP,RebarRatio_kg_m3</code>), test built-in BIM datasets, or trigger input validation error handling.
+              Upload a Revit schedule CSV (<code class="text-sky-400">BuiltInCategory,Unit,Quantity,MaterialGWP,RebarRatio_kg_m3</code>), test built-in BIM datasets, or export <strong class="text-emerald-400">.ifc (Recommended)</strong> to calculate directly in 3D on <button onclick="switchPage(5)" class="underline text-sky-400 hover:text-sky-300 font-semibold">Page 5: 3D Carbon Viewer</button> (no <code>.cmd</code> needed).
             </p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
@@ -643,18 +643,18 @@ sequenceDiagram
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+              ⭐ Recommended Format: .IFC (OpenBIM — No .cmd Needed)
+            </span>
             <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
               Built by Chin-Yi Yang (R14544029) • 100% Client-Side 3D Viewer
-            </span>
-            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-              Direct: .ifc .dwg .dxf .3dm .obj .glb .stl (No Uploads)
             </span>
           </div>
           <h1 class="text-xl md:text-2xl font-bold mt-2">
             Embodied Carbon 3D Viewer (LEED v5 MRp2, A1–A3)
           </h1>
           <p class="text-xs md:text-sm text-[var(--muted-foreground)] mt-1">
-            Download a sample model below and click <strong>"Import Test Model"</strong> or <strong>"Import IFC Model"</strong> inside the 3D viewer. Verified samples: <code>test_model.obj / .3dm / .skp = 19,090.4 kg CO₂e</code> | <code>test_model.dxf = 19,576.1 kg CO₂e</code>.
+            Export <strong class="text-emerald-400">.ifc</strong> from Revit, SketchUp, Archicad, or Rhino and click <strong>"Import IFC Model"</strong> below for the most accurate browser calculation—or download a quick sample model to test immediately.
           </p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -678,6 +678,28 @@ sequenceDiagram
             class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-sky-500 text-white hover:bg-sky-600 transition">
             Open Fullscreen ↗
           </a>
+        </div>
+      </div>
+
+      <!-- Recommended IFC Calculation Callout Banner -->
+      <div class="bg-emerald-500/10 border border-emerald-500/35 rounded-xl p-4 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="space-y-1">
+          <div class="font-extrabold text-emerald-400">⭐ Why .IFC is Recommended for Calculation</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            Runs <strong>100% in your browser with zero <code>.cmd</code> or server setup</strong> and zero cloud uploads. Works universally from <strong>Revit</strong> (<code>File &gt; Export &gt; IFC</code>), <strong>SketchUp</strong>, <strong>Archicad</strong>, and <strong>Rhino</strong>.
+          </p>
+        </div>
+        <div class="space-y-1">
+          <div class="font-extrabold text-sky-400">🎯 Higher Accuracy via BIM Element Classes</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            Unlike generic mesh files (<code>.obj/.dxf</code>), <code>.ifc</code> preserves BIM classes for element-specific rebar ratios (<code>IfcColumn 200</code>, <code>IfcBeam 160</code>, <code>IfcSlab 90</code>, <code>IfcWall 80 kg/m³</code>) and auto-excludes non-MRp2 furniture &amp; MEP.
+          </p>
+        </div>
+        <div class="space-y-1">
+          <div class="font-extrabold text-amber-400">⚡ Other Direct Formats &amp; Verified Samples</div>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            Also opens <code>.dwg .dxf .3dm .obj .glb .stl</code> directly (no <code>.cmd</code>). Verified samples: <code>.obj/.3dm/.skp = 19,090.4 kg CO₂e</code> | <code>.dxf = 19,576.1 kg CO₂e</code>. (Only raw <code>.rvt/.skp</code> requires Windows <code>.cmd</code>.)
+          </p>
         </div>
       </div>
 
@@ -763,11 +785,11 @@ sequenceDiagram
         title: "How CarboRevit Works Across Every File Format",
         subtitle: "100% Local Processing (No Model Uploads) • Direct CAD/BIM Viewer + Desktop Kit + Rhino 8",
         cards: [
-          { tag: "1. Browser Direct (index.html)", title: "7 Formats Locally in Browser", desc: "Opens .ifc, .dwg, .dxf, .3dm (Rhino), .obj, .glb/.gltf & .stl directly via cdn.jsdelivr.net—zero upload, 3D kg CO₂e color + missing-data panel." },
-          { tag: "2. Desktop Kit (.rvt / .skp)", title: "Local Converter + IFC Fallback", desc: "Windows + Revit/SketchUp 2024: run Install Revit add-in.cmd once + Start Carbon App (RVT, SKP).cmd (1–3 min). Archicad .pln exports via IFC." },
-          { tag: "3. Smart Classification", title: "Bilingual Material Parser + Rhino 8", desc: "Auto-classifies elements by bilingual layer/material names (Concrete/混凝土, Steel/鋼, Glass/玻璃, Brick/磚, Timber/木) + built Rhino 8 GH components." }
+          { tag: "1. ⭐ .IFC Recommended (Browser)", title: "Best Accuracy • Zero .cmd Setup", desc: "Export .ifc from Revit, SketchUp, Archicad & Rhino → Import IFC Model locally in browser. Preserves BIM classes (IfcColumn/Beam/Slab/Wall rebar) & auto-excludes non-MRp2 furniture/MEP." },
+          { tag: "2. 6 Mesh Formats (No .cmd)", title: ".dwg .dxf .3dm .obj .glb .stl", desc: "Also opens directly via cdn.jsdelivr.net with zero cloud uploads—3D kg CO₂e color heatmap + bilingual layer/material parser (Concrete/混凝土, Steel/鋼, Glass/玻璃, Brick/磚, Timber/木)." },
+          { tag: "3. Optional Desktop Kit & Rhino 8", title: "Direct .rvt/.skp (.cmd) + GH", desc: "Only raw .rvt/.skp direct import needs Windows Desktop Kit (Install Revit add-in.cmd + Start Carbon App (RVT, SKP).cmd); Rhino 8 designers also have built Grasshopper components." }
         ],
-        note: "【白話講稿】這頁詳細說明我們的『建築隱含碳計算工具（carbon-app.zip）』如何跨格式運作：第一、直接雙擊 index.html 就能在 Chrome/Edge/Firefox 離線端直接開啟 .ifc、.dwg、.dxf、.3dm、.obj、.glb/.gltf、.stl 七種格式，模型檔案完全不會上傳到雲端，保障設計隱私；第二、Revit (.rvt) 與 SketchUp (.skp) 支援一鍵 IFC 匯出，或使用 Windows 桌面套件的 Install Revit add-in.cmd 與 Start Carbon App (RVT, SKP).cmd 直接轉換（Archicad .pln 也可透過 IFC 匯出）；第三、系統會自動辨識中英文材料與圖層名稱（如 Concrete/混凝土、Steel/鋼、Glass/玻璃、Brick/磚、Timber/木）並標示缺失資料。<br/>(English: Our Embodied Carbon Viewer runs 100% client-side with zero model uploads: index.html opens .ifc, .dwg, .dxf, .3dm, .obj, .glb/.gltf, and .stl directly; Revit/SketchUp 2024 users can export IFC or run our Windows Desktop Kit scripts; Archicad .pln exports via IFC; and bilingual material/layer naming auto-classifies Concrete, Steel, Glass, Brick, and Timber.)"
+        note: "【白話講稿】這頁重點強調：在網頁端進行隱含碳計算時，我們最推薦使用 .ifc（OpenBIM）格式！原因有三：第一、完全不需要開啟 .cmd 或本機伺服器，直接在瀏覽器 100% 本地運算；第二、.ifc 保留了完整的 BIM 構件分類，系統能精準套用柱 200 / 樑 160 / 板 90 / 牆 80 kg/m³ 的含鋼率，並自動排除非 MRp2 範圍的家具與機電；第三、Revit、SketchUp、Archicad、Rhino 都能直接匯出 .ifc。其餘 6 種網格檔也能免 .cmd 直開，只有要直接讀未轉檔的 .rvt/.skp 時才需要 Windows .cmd。<br/>(English: We strongly recommend .ifc (OpenBIM) for embodied carbon calculations: it runs 100% in the browser with zero .cmd setup, preserves true BIM classes for element-specific rebar ratios (Column 200, Beam 160, Slab 90, Wall 80 kg/m³), auto-excludes non-MRp2 furniture/MEP, and works from Revit, SketchUp, Archicad, and Rhino.)"
       },
       {
         part: "PART B • MULTI-PLATFORM DELIVERY (WHO NEEDS WHAT)",

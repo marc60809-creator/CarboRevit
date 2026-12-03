@@ -125,6 +125,8 @@ Our interface is implemented as a responsive dark-mode engineering dashboard (`i
 
 ### Multi-Platform Delivery Matrix ("Who Needs What" — `carbon-app.zip` Embodied Carbon Viewer)
 
+> **⭐ Recommended Calculation Format: `.ifc` (OpenBIM)** — Runs 100% locally in the browser with **zero `.cmd` setup**, preserves BIM element classes (`IfcColumn 200`, `IfcBeam 160`, `IfcSlab 90`, `IfcWall 80 kg/m³` rebar ratios), automatically excludes non-MRp2 elements (furniture/MEP/spaces), and works universally across Revit, SketchUp, Archicad, and Rhino. Only raw `.rvt` / `.skp` direct import requires the Windows `.cmd` Desktop Kit.
+
 | User | What they have | What to give them |
 | :--- | :--- | :--- |
 | **Most people (teacher, classmates, clients)** | A browser (Chrome / Edge / Firefox) | **A web link / `index.html`.** Nothing to install — runs 100% locally (no file uploads). Direct support for `.ifc`, `.dwg`, `.dxf`, `.3dm`, `.obj`, `.glb/.gltf`, `.stl`. |

@@ -159,6 +159,12 @@ sequenceDiagram
 
 ## 10. Installation / Setup Instructions & Multi-Platform Delivery
 
+### ⭐ Recommended Format for Embodied Carbon Calculation: `.ifc` (OpenBIM)
+We **strongly recommend exporting `.ifc`** (`File > Export > IFC` from Revit, SketchUp, Archicad, or Rhino) and opening it via **Page 5 (`Import IFC Model`)**:
+- **Zero `.cmd` / Zero Server Needed:** Runs 100% locally in Chrome, Edge, or Firefox with zero cloud file uploads.
+- **Higher Calculation Accuracy:** Unlike generic mesh files (`.obj`/`.dxf`), `.ifc` preserves true BIM element classes for element-specific rebar imputation (`IfcColumn = 200`, `IfcBeam = 160`, `IfcSlab/Stair = 90`, `IfcWall = 80 kg/m³`) and automatically excludes non-MRp2 elements (`IfcFurnishingElement`, `IfcFlowTerminal`, `IfcSpace`).
+- **Optional `.cmd` Only for Raw `.rvt` / `.skp`:** You only need Windows `.cmd` scripts (`Start Carbon App (RVT, SKP).cmd`) if importing raw `.rvt` or `.skp` directly without exporting `.ifc` first.
+
 ### Who Needs What (3-Tier User Delivery Matrix)
 | User | What they have | What to give them |
 | :--- | :--- | :--- |
