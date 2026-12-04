@@ -53,6 +53,10 @@
           class="px-3.5 py-2 text-xs font-bold rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition">
           🧊 Page 5: 3D Carbon Viewer (Chin-Yi)
         </button>
+        <button id="nav-btn-page6" onclick="switchPage(6)"
+          class="px-3.5 py-2 text-xs font-bold rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition">
+          🏗️ Page 6: How We Built This Site
+        </button>
       </div>
     </div>
 
@@ -857,11 +861,575 @@ sequenceDiagram
         </div>
       </div>
 
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 shadow-sm">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 shadow-sm">
         <div class="w-full h-[78vh] min-h-[680px] rounded-lg overflow-hidden border border-[var(--border)] bg-[#eceae5]">
           <iframe id="carbon-viewer-iframe" data-src="qui/carbon-app/index.html" class="w-full h-full border-0" title="Chin-Yi Yang Embodied Carbon 3D Viewer"></iframe>
         </div>
       </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- PAGE 6: HOW WE BUILT THIS SITE (TECHNICAL ARCHITECTURE & 3 DIAGRAMS)    -->
+    <!-- ======================================================================= -->
+    <div id="page-6-container" class="hidden space-y-5">
+
+      <!-- Page 6 Hero Header -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">
+              Technical Engineering Breakdown
+            </span>
+            <span class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              100% Client-Side • Zero Backend • GitHub Pages CI/CD
+            </span>
+          </div>
+          <h1 class="text-xl md:text-2xl font-bold mt-2">
+            🏗️ How We Built CarboRevit: Website &amp; BIM Tool Architecture
+          </h1>
+          <p class="text-xs md:text-sm text-[var(--muted-foreground)] mt-1">
+            Step-by-step technical guide explaining how we engineered this 6-page LEED v5 portal—combining static HTML5/SVG, decoupled CSV databases, an embedded 3D OpenBIM (.ifc) viewer, and deterministic client-side carbon math.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="https://github.com/marc60809-creator/CarboRevit" target="_blank"
+            class="px-3.5 py-2 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+            💻 View Source on GitHub ↗
+          </a>
+          <button onclick="downloadBuildDiagramPNG()"
+            class="px-3.5 py-2 text-xs font-bold rounded-lg bg-sky-500 text-white hover:bg-sky-600 transition">
+            ⬇️ Download Active Diagram (.PNG)
+          </button>
+        </div>
+      </div>
+
+      <!-- 4-Layer Technical Stack Overview -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] border-t-4 border-t-sky-500 rounded-xl p-4 shadow-sm space-y-1.5">
+          <div class="text-xs font-bold text-sky-400">LAYER 1 • MULTI-PAGE SPA &amp; 3D</div>
+          <div class="text-sm font-extrabold">HTML5 + Tailwind + SVG + 3D Viewer</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Unified 6-page Single-Page App (<code>index.html</code>) using inline SVG polygons for instant 3D heatmaps on Page 1, plus Chin-Yi's lazy-loaded client-side <code>.ifc</code> / 3D Viewer on Page 5.
+          </p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] border-t-4 border-t-emerald-500 rounded-xl p-4 shadow-sm space-y-1.5">
+          <div class="text-xs font-bold text-emerald-400">LAYER 2 • DECOUPLED DATA</div>
+          <div class="text-sm font-extrabold">CSV Factors + USGBC July 2026 Docs</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Strict content-presentation decoupling: CLF/EC3 &amp; Taiwan ABRI emission factors and LOD 200 rebar ratios live in <code>data/leed_v5_carbon_factors.csv</code>—editable without touching code.
+          </p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] border-t-4 border-t-amber-500 rounded-xl p-4 shadow-sm space-y-1.5">
+          <div class="text-xs font-bold text-amber-400">LAYER 3 • CLIENT ENGINE</div>
+          <div class="text-sm font-extrabold">Deterministic JS + LOD 200 Guard</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Zero cloud API latency (&lt;10 ms). Includes CSV schema validation, 9-category MRp2 audit tracking, Top-3 hotspot ranking, and parametric rebar imputation (80–200 kg/m³).
+          </p>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] border-t-4 border-t-indigo-500 rounded-xl p-4 shadow-sm space-y-1.5">
+          <div class="text-xs font-bold text-indigo-400">LAYER 4 • CI/CD &amp; MULTI-CHANNEL</div>
+          <div class="text-sm font-extrabold">Git + GitHub Pages + Desktop Kit</div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+            Git-versioned static deployment on GitHub Pages (HTTPS, zero install for browsers), paired with Python CLI (<code>revit_plugin/</code>) and Windows Revit/SketchUp extractors (<code>qui/carbon-app/</code>).
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive 3-Diagram Presentation Switcher -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2">
+          <button id="build-tab-1" onclick="showBuildDiagram(1)" class="px-3.5 py-2 text-xs font-bold rounded-lg bg-emerald-500 text-white transition">
+            1. Proposed User Workflow
+          </button>
+          <button id="build-tab-2" onclick="showBuildDiagram(2)" class="px-3.5 py-2 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+            2. Data Flow &amp; Transformations
+          </button>
+          <button id="build-tab-3" onclick="showBuildDiagram(3)" class="px-3.5 py-2 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+            3. Runtime Sequence Diagram
+          </button>
+        </div>
+        <span class="text-xs text-[var(--muted-foreground)]">
+          16:9 Slide-Ready Vector Diagrams • Click "Download Active Diagram (.PNG)" to export 2x high-DPI slides
+        </span>
+      </div>
+
+      <!-- Diagram 1 -->
+      <div id="build-panel-1" class="bg-white rounded-2xl border border-[var(--border)] shadow-md p-3 overflow-x-auto">
+        <svg id="svg-diagram-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 630" class="w-full min-w-[820px] h-auto" style="font-family: 'Segoe UI', Inter, Arial, sans-serif;">
+          <defs>
+            <marker id="arrow-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+            </marker>
+            <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
+            </marker>
+            <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+            </marker>
+          </defs>
+
+          <!-- White Slide Canvas -->
+          <rect width="1120" height="630" fill="#ffffff" rx="12" />
+
+          <!-- Slide Header -->
+          <text x="36" y="42" font-size="22" font-weight="800" fill="#0f172a">CarboRevit — Proposed User Workflow</text>
+
+          <!-- PHASE 1 SWIMLANE -->
+          <rect x="30" y="62" width="1060" height="270" rx="14" fill="#eff6ff" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="50" y="88" font-size="12" font-weight="800" fill="#1d4ed8" letter-spacing="0.5">PHASE 1 • PROJECT ONBOARDING (BIM EXTRACTION WITH LOD 200 ERROR &amp; MANUAL FALLBACK)</text>
+
+          <!-- Node: Start -->
+          <rect x="48" y="132" width="84" height="58" rx="29" fill="#ecfdf5" stroke="#10b981" stroke-width="2" />
+          <text x="90" y="157" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">Start</text>
+          <text x="90" y="175" text-anchor="middle" font-size="11" fill="#047857">Open Web/App</text>
+
+          <!-- Arrow Start -> Decision 1 -->
+          <line x1="132" y1="161" x2="164" y2="161" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)" />
+
+          <!-- Decision 1: Have Revit BIM Model? -->
+          <polygon points="224,113 282,161 224,209 166,161" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" />
+          <text x="224" y="157" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">Have Revit</text>
+          <text x="224" y="173" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">BIM Model?</text>
+
+          <!-- Yes Badge 1 -->
+          <line x1="282" y1="161" x2="342" y2="161" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)" />
+          <rect x="291" y="148" width="38" height="22" rx="11" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" />
+          <text x="310" y="163" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">Yes</text>
+
+          <!-- Process: 1-Click API Collector -->
+          <rect x="344" y="128" width="146" height="66" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+          <text x="417" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Upload CSV / .IFC</text>
+          <text x="417" y="174" text-anchor="middle" font-size="11" fill="#475569">Parse & Validate Schema</text>
+
+          <!-- Arrow Parser -> Decision 2 -->
+          <line x1="490" y1="161" x2="522" y2="161" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)" />
+
+          <!-- Decision 2: Rebar & EPD Complete? -->
+          <polygon points="582,113 640,161 582,209 524,161" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" />
+          <text x="582" y="157" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">Rebar &amp; EPD</text>
+          <text x="582" y="173" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">Complete?</text>
+
+          <!-- Yes Badge 2 -->
+          <line x1="640" y1="161" x2="700" y2="161" stroke="#059669" stroke-width="2" marker-end="url(#arrow-green)" />
+          <rect x="649" y="148" width="38" height="22" rx="11" fill="#d1fae5" stroke="#10b981" stroke-width="1.2" />
+          <text x="668" y="163" text-anchor="middle" font-size="11" font-weight="700" fill="#065f46">Yes</text>
+
+          <!-- Process: Auto-Fill Exact Profile -->
+          <rect x="702" y="128" width="154" height="66" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+          <text x="779" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Auto-Fill Profile</text>
+          <text x="779" y="174" text-anchor="middle" font-size="11" fill="#475569">Exact Steel + EPD Data</text>
+
+          <!-- No (LOD 200) Path Down from Decision 2 -->
+          <line x1="582" y1="209" x2="582" y2="246" stroke="#b45309" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#arrow-amber)" />
+          <rect x="530" y="216" width="104" height="20" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.2" />
+          <text x="582" y="230" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">No (LOD 200)</text>
+
+          <!-- Amber Fallback Box: Error/Gap Guard -->
+          <rect x="498" y="248" width="168" height="66" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2" stroke-dasharray="6,4" />
+          <text x="582" y="274" text-anchor="middle" font-size="12.5" font-weight="700" fill="#92400e">LOD 200 Auto-Impute</text>
+          <text x="582" y="293" text-anchor="middle" font-size="11" fill="#b45309">Rebar Ratio + CSV Baseline</text>
+
+          <!-- Arrow Fallback -> Manual/Web Preset Form -->
+          <line x1="666" y1="281" x2="700" y2="281" stroke="#b45309" stroke-width="2" marker-end="url(#arrow-amber)" />
+
+          <!-- No (Alt Path: Web Demo) Dotted Path from Decision 1 -->
+          <path d="M 224 209 L 224 298 L 779 298 L 779 314" fill="none" stroke="none" />
+          <path d="M 224 209 L 224 294 L 465 294 L 465 322 L 779 322 L 779 316" fill="none" stroke="none" />
+          <polyline points="224,209 224,296 476,296 476,322 779,322 779,316" fill="none" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5,4" />
+          <rect x="260" y="284" width="194" height="22" rx="11" fill="#fef3c7" stroke="#d97706" stroke-width="1.2" />
+          <text x="357" y="299" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">No (Alt Path: Web Simulator)</text>
+
+          <!-- Process: Web Preset / Manual Setup -->
+          <rect x="702" y="248" width="154" height="66" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+          <text x="779" y="274" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Preset / Manual Form</text>
+          <text x="779" y="293" text-anchor="middle" font-size="11" fill="#475569">8-Story RC • 4,800 m²</text>
+
+          <!-- Merge arrows into Confirm Building Profile -->
+          <polyline points="856,161 886,161 886,216 906,216" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)" />
+          <polyline points="856,281 886,281 886,216 906,216" fill="none" stroke="#475569" stroke-width="2" />
+
+          <!-- Process: Confirm Profile -->
+          <rect x="908" y="172" width="158" height="88" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5" />
+          <text x="987" y="203" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">Confirm Profile</text>
+          <text x="987" y="223" text-anchor="middle" font-size="11.5" fill="#475569">6 BIM Categories</text>
+          <text x="987" y="241" text-anchor="middle" font-size="11.5" fill="#475569">Baseline: 1,248.4 t</text>
+
+          <!-- Vertical Connector Phase 1 -> Phase 2 -->
+          <line x1="987" y1="260" x2="987" y2="404" stroke="#475569" stroke-width="2.2" marker-end="url(#arrow-slate)" />
+          <rect x="928" y="346" width="118" height="24" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" />
+          <text x="987" y="362" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">Load Project</text>
+
+          <!-- PHASE 2 SWIMLANE -->
+          <rect x="30" y="356" width="1060" height="224" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="50" y="382" font-size="12" font-weight="800" fill="#1d4ed8" letter-spacing="0.5">PHASE 2 • INTERACTIVE WHAT-IF CARBON OPTIMIZATION &amp; CONTINUOUS DESIGN LOOP</text>
+
+          <!-- Step 1 (Right): Evaluate LEED v5 Score -->
+          <rect x="876" y="406" width="190" height="74" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.2" />
+          <text x="971" y="435" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f172a">Compute LEED v5 Score</text>
+          <text x="971" y="454" text-anchor="middle" font-size="11" fill="#475569">MRc2 (10-40%) + Solar PV</text>
+          <text x="971" y="470" text-anchor="middle" font-size="11" fill="#059669" font-weight="600">Deterministic (&lt; 10ms)</text>
+
+          <!-- Arrow Right -> Mid-Right -->
+          <line x1="876" y1="443" x2="826" y2="443" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)" />
+
+          <!-- Step 2: Instant 3D Heatmap Feedback -->
+          <rect x="640" y="406" width="184" height="74" rx="12" fill="#ffffff" stroke="#2563eb" stroke-width="2" />
+          <text x="732" y="435" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">3D Heatmap Feedback</text>
+          <text x="732" y="454" text-anchor="middle" font-size="11" fill="#475569">Red Top 20% • Amber • Green</text>
+          <text x="732" y="470" text-anchor="middle" font-size="11" fill="#475569">Category Table &amp; Gauge</text>
+
+          <!-- Arrow Mid-Right -> Mid-Left -->
+          <line x1="640" y1="443" x2="588" y2="443" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)" />
+
+          <!-- Step 3 (Green): What-If Slider Adjustment -->
+          <rect x="404" y="406" width="182" height="74" rx="12" fill="#ecfdf5" stroke="#059669" stroke-width="2.2" />
+          <text x="495" y="435" text-anchor="middle" font-size="13.5" font-weight="800" fill="#065f46">What-If Slider Swap</text>
+          <text x="495" y="454" text-anchor="middle" font-size="11" fill="#047857">SCM Concrete • EAF Rebar</text>
+          <text x="495" y="470" text-anchor="middle" font-size="11" fill="#047857">CLT Timber • Solar PV %</text>
+
+          <!-- Arrow Mid-Left -> Decision 3 -->
+          <line x1="404" y1="443" x2="352" y2="443" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)" />
+
+          <!-- Decision 3: Target Tier Met? -->
+          <polygon points="292,395 350,443 292,491 234,443" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" />
+          <text x="292" y="439" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">Target Score</text>
+          <text x="292" y="455" text-anchor="middle" font-size="12" font-weight="700" fill="#312e81">Met?</text>
+
+          <!-- Yes -> Export Box -->
+          <line x1="234" y1="443" x2="188" y2="443" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)" />
+          <text x="211" y="434" text-anchor="middle" font-size="11" font-weight="700" fill="#059669">Yes</text>
+
+          <rect x="48" y="406" width="138" height="74" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2" />
+          <text x="117" y="434" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">📄 Export &amp; Share</text>
+          <text x="117" y="453" text-anchor="middle" font-size="11" fill="#b45309">Page 2 English PDF</text>
+          <text x="117" y="469" text-anchor="middle" font-size="11" fill="#b45309">Revit Shared Params</text>
+
+          <!-- Continuous Loop Arrow from Decision 3 back to Compute -->
+          <polyline points="292,491 292,546 971,546 971,482" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow-slate)" />
+          <rect x="470" y="534" width="330" height="24" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" />
+          <text x="635" y="550" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">Drag Sliders / Switch Tier Preset → Live Continuous Loop</text>
+
+          <!-- Bottom Legend -->
+          <rect x="30" y="596" width="18" height="14" rx="3" fill="#ffffff" stroke="#2563eb" stroke-width="1.8" />
+          <text x="55" y="608" font-size="12" fill="#475569">Process / Action</text>
+
+          <polygon points="180,595 190,603 180,611 170,603" fill="#eef2ff" stroke="#4f46e5" stroke-width="1.8" />
+          <text x="198" y="608" font-size="12" fill="#475569">Decision Point</text>
+
+          <rect x="306" y="596" width="18" height="14" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" stroke-dasharray="3,2" />
+          <text x="331" y="608" font-size="12" fill="#475569">Alternative / LOD 200 Fallback Path (Graceful Recovery)</text>
+
+          <rect x="676" y="596" width="18" height="14" rx="3" fill="#ecfdf5" stroke="#059669" stroke-width="1.8" />
+          <text x="701" y="608" font-size="12" fill="#475569">Interactive Decarbonization Action</text>
+        </svg>
+      </div>
+
+      <!-- Diagram 2 -->
+      <div id="build-panel-2" class="hidden bg-white rounded-2xl border border-[var(--border)] shadow-md p-3 overflow-x-auto">
+        <svg id="svg-diagram-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 630" class="w-full min-w-[820px] h-auto" style="font-family: 'Segoe UI', Inter, Arial, sans-serif;">
+          <defs>
+            <marker id="arrow2-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+            </marker>
+            <marker id="arrow2-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+            </marker>
+          </defs>
+
+          <!-- White Slide Canvas -->
+          <rect width="1120" height="630" fill="#ffffff" rx="12" />
+
+          <!-- Title -->
+          <text x="36" y="42" font-size="22" font-weight="800" fill="#0f172a">CarboRevit — Data Flow &amp; Transformations</text>
+
+          <!-- TRACK 1: OFFLINE DATA CURATION -->
+          <rect x="30" y="62" width="1060" height="156" rx="14" fill="#eef2ff" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="7,5" />
+          <text x="50" y="88" font-size="12" font-weight="800" fill="#4338ca" letter-spacing="0.5">TRACK 1 • OFFLINE DATA CURATION (RAW EPD STANDARDS → STRUCTURED DECOUPLED CSV)</text>
+
+          <!-- Box 1: Raw Sources -->
+          <rect x="52" y="106" width="218" height="90" rx="12" fill="#ffffff" stroke="#4f46e5" stroke-width="2" />
+          <text x="161" y="128" text-anchor="middle" font-size="11" font-weight="800" fill="#4f46e5">RAW STANDARDS</text>
+          <text x="161" y="152" text-anchor="middle" font-size="14.5" font-weight="800" fill="#0f172a">CLF / EC3 &amp; ABRI</text>
+          <text x="161" y="174" text-anchor="middle" font-size="11.5" fill="#475569">LEED v5 + Taiwan LEBR Factors</text>
+
+          <!-- Arrow 1 -> 2 -->
+          <line x1="270" y1="151" x2="306" y2="151" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow2-indigo)" />
+
+          <!-- Box 2: Clean & Normalize -->
+          <rect x="308" y="114" width="174" height="74" rx="12" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.8" />
+          <text x="395" y="146" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1e1b4b">Clean • Map • Align</text>
+          <text x="395" y="168" text-anchor="middle" font-size="11" fill="#3730a3">Unit Sync (m³/m²) • Rebar %</text>
+
+          <!-- Arrow 2 -> 3 -->
+          <line x1="482" y1="151" x2="518" y2="151" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow2-indigo)" />
+
+          <!-- Box 3: Structured CSV (Green) -->
+          <rect x="520" y="106" width="270" height="90" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2.2" />
+          <text x="655" y="128" text-anchor="middle" font-size="11" font-weight="800" fill="#059669">STRUCTURED CSV DATABASE</text>
+          <text x="655" y="152" text-anchor="middle" font-size="14" font-weight="800" fill="#064e3b">data/leed_v5_carbon_factors.csv</text>
+          <text x="655" y="174" text-anchor="middle" font-size="11.5" fill="#047857">category • rebar_ratio • base/swap GWP</text>
+
+          <!-- Box 4: Quality Yield Card -->
+          <rect x="816" y="106" width="250" height="90" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6" />
+          <text x="941" y="128" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">DATA QUALITY &amp; DECOUPLING</text>
+          <text x="941" y="153" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">12 Core Materials → 100%</text>
+          <text x="941" y="174" text-anchor="middle" font-size="11.5" fill="#059669" font-weight="600">0 Unmapped • Editable Without Code</text>
+
+          <!-- TRACK 2: ONLINE PAYLOAD TRANSFORMATION -->
+          <rect x="30" y="242" width="1060" height="332" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+          <text x="50" y="268" font-size="12" font-weight="800" fill="#1d4ed8" letter-spacing="0.5">TRACK 2 • ONLINE PAYLOAD TRANSFORMATION (4 CONCRETE RUNTIME DATA STATES)</text>
+
+          <!-- STATE 1: RAW INPUT -->
+          <rect x="52" y="294" width="206" height="202" rx="12" fill="#ffffff" stroke="#3b82f6" stroke-width="2" />
+          <text x="155" y="318" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb">STATE 1 • RAW INPUT</text>
+          <text x="155" y="344" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">Revit / Web Sliders</text>
+          <rect x="68" y="362" width="174" height="114" rx="8" fill="#f1f5f9" />
+          <text x="155" y="388" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Revit CSV / .IFC 3D Model</text>
+          <text x="155" y="408" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">OR 6 What-If Sliders</text>
+          <text x="155" y="434" text-anchor="middle" font-size="11" fill="#64748b">SCM % • EAF % • CLT %</text>
+          <text x="155" y="454" text-anchor="middle" font-size="11" fill="#64748b">Rebar % • Facade • PV %</text>
+
+          <!-- Arrow State 1 -> State 2 -->
+          <line x1="258" y1="395" x2="304" y2="395" stroke="#475569" stroke-width="2" marker-end="url(#arrow2-slate)" />
+          <text x="281" y="384" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">Parse</text>
+
+          <!-- STATE 2: UNIFIED SCHEMA -->
+          <rect x="306" y="294" width="218" height="202" rx="12" fill="#ffffff" stroke="#3b82f6" stroke-width="2" />
+          <text x="415" y="318" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb">STATE 2 • UNIFIED SCHEMA</text>
+          <text x="415" y="344" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">BuildingState JSON</text>
+          <rect x="322" y="362" width="186" height="114" rx="8" fill="#f1f5f9" />
+          <text x="334" y="386" font-size="11.5" font-family="Consolas, monospace" fill="#0f172a">"floors_m3": 720.0,</text>
+          <text x="334" y="408" font-size="11.5" font-family="Consolas, monospace" fill="#0f172a">"rebar_ratio": 95,</text>
+          <text x="334" y="430" font-size="11.5" font-family="Consolas, monospace" fill="#0f172a">"scm_pct": 42,</text>
+          <text x="334" y="452" font-size="11.5" font-family="Consolas, monospace" fill="#0f172a">"pv_coverage": 0.80</text>
+
+          <!-- Arrow State 2 -> Score Badge -> State 3 -->
+          <line x1="524" y1="395" x2="588" y2="395" stroke="#475569" stroke-width="2" marker-end="url(#arrow2-slate)" />
+
+          <!-- Vertical Join Arrow from Track 1 CSV DB directly into Score Engine -->
+          <line x1="556" y1="196" x2="556" y2="378" stroke="#4f46e5" stroke-width="2.2" marker-end="url(#arrow2-indigo)" />
+          <rect x="498" y="220" width="116" height="22" rx="11" fill="#e0e7ff" stroke="#6366f1" stroke-width="1.2" />
+          <text x="556" y="235" text-anchor="middle" font-size="11" font-weight="700" fill="#3730a3">12 Baseline Rules</text>
+
+          <!-- Score Pill -->
+          <rect x="528" y="382" width="56" height="26" rx="13" fill="#ffffff" stroke="#4f46e5" stroke-width="1.8" />
+          <text x="556" y="399" text-anchor="middle" font-size="11.5" font-weight="800" fill="#312e81">Score</text>
+
+          <!-- STATE 3: UI PAYLOAD -->
+          <rect x="590" y="294" width="218" height="202" rx="12" fill="#ffffff" stroke="#3b82f6" stroke-width="2" />
+          <text x="699" y="318" text-anchor="middle" font-size="11" font-weight="800" fill="#2563eb">STATE 3 • UI PAYLOAD</text>
+          <text x="699" y="344" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">LEEDScorecard JSON</text>
+          <rect x="606" y="362" width="186" height="114" rx="8" fill="#f1f5f9" />
+          <text x="618" y="386" font-size="11.5" font-family="Consolas, monospace" fill="#0f172a">"proposed_t": 686.7,</text>
+          <text x="618" y="408" font-size="11.5" font-family="Consolas, monospace" fill="#059669" font-weight="bold">"reduction": -45.0%,</text>
+          <text x="618" y="430" font-size="11.5" font-family="Consolas, monospace" fill="#059669" font-weight="bold">"mrc2_pts": 4,</text>
+          <text x="618" y="452" font-size="11.5" font-family="Consolas, monospace" fill="#0f172a">"hex": ["#10b981"...]</text>
+
+          <!-- Arrow State 3 -> State 4 -->
+          <line x1="808" y1="395" x2="854" y2="395" stroke="#475569" stroke-width="2" marker-end="url(#arrow2-slate)" />
+          <text x="831" y="384" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">Render</text>
+
+          <!-- STATE 4: UPDATED STATE (Amber) -->
+          <rect x="856" y="294" width="212" height="202" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2.2" />
+          <text x="962" y="318" text-anchor="middle" font-size="11" font-weight="800" fill="#b45309">STATE 4 • UPDATED UI</text>
+          <text x="962" y="344" text-anchor="middle" font-size="15" font-weight="800" fill="#0f172a">3D Heatmap &amp; HUD</text>
+          <rect x="872" y="362" width="180" height="114" rx="8" fill="#fef3c7" />
+          <text x="884" y="388" font-size="11.5" font-weight="700" fill="#78350f">• Tier Gauge (0–4 pts)</text>
+          <text x="884" y="412" font-size="11.5" font-weight="700" fill="#78350f">• 3D SVG Fill Override</text>
+          <text x="884" y="436" font-size="11.5" font-weight="700" fill="#78350f">• Solar PV kWh Offset</text>
+          <text x="884" y="460" font-size="11.5" font-weight="700" fill="#78350f">• Page 2 PDF Sync</text>
+
+          <!-- Closed Loop Arrow from State 4 back to Score -->
+          <polyline points="962,496 962,542 556,542 556,410" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow2-slate)" />
+          <rect x="646" y="530" width="236" height="24" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2" />
+          <text x="764" y="546" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">Closed Loop: Real-Time Slider Event</text>
+
+          <!-- Bottom Badge -->
+          <rect x="30" y="588" width="520" height="28" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2" />
+          <text x="290" y="606" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Zero External Cloud API at Runtime — Deterministic Client-Side Engine (GitHub Pages)</text>
+        </svg>
+      </div>
+
+      <!-- Diagram 3 -->
+      <div id="build-panel-3" class="hidden bg-white rounded-2xl border border-[var(--border)] shadow-md p-3 overflow-x-auto">
+        <svg id="svg-diagram-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 630" class="w-full min-w-[820px] h-auto" style="font-family: 'Segoe UI', Inter, Arial, sans-serif;">
+          <defs>
+            <marker id="seq-solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+            </marker>
+            <marker id="seq-dashed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+            </marker>
+            <marker id="seq-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
+            </marker>
+          </defs>
+
+          <!-- White Slide Canvas -->
+          <rect width="1120" height="630" fill="#ffffff" rx="12" />
+
+          <!-- Title -->
+          <text x="36" y="40" font-size="22" font-weight="800" fill="#0f172a">CarboRevit — Runtime Sequence Diagram</text>
+
+          <!-- 4 Lifelines Vertical Dashed Lines -->
+          <line x1="120" y1="116" x2="120" y2="575" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6,5" />
+          <line x1="390" y1="116" x2="390" y2="575" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6,5" />
+          <line x1="700" y1="116" x2="700" y2="575" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6,5" />
+          <line x1="990" y1="116" x2="990" y2="575" stroke="#94a3b8" stroke-width="1.6" stroke-dasharray="6,5" />
+
+          <!-- Actor Boxes -->
+          <rect x="44" y="58" width="152" height="56" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.8" />
+          <text x="120" y="83" text-anchor="middle" font-size="14" font-weight="800" fill="#0f172a">Architect / User</text>
+          <text x="120" y="101" text-anchor="middle" font-size="11" fill="#475569">Early-Stage Designer</text>
+
+          <rect x="306" y="58" width="168" height="56" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="2" />
+          <text x="390" y="83" text-anchor="middle" font-size="14" font-weight="800" fill="#1e3a8a">Web SPA / Revit UI</text>
+          <text x="390" y="101" text-anchor="middle" font-size="11" fill="#2563eb">HTML5 + Tailwind + SVG</text>
+
+          <rect x="612" y="58" width="176" height="56" rx="10" fill="#eef2ff" stroke="#6366f1" stroke-width="2" />
+          <text x="700" y="83" text-anchor="middle" font-size="14" font-weight="800" fill="#312e81">CarboRevit Engine</text>
+          <text x="700" y="101" text-anchor="middle" font-size="11" fill="#4f46e5">JS / pyRevit / C# Logic</text>
+
+          <rect x="900" y="58" width="180" height="56" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2" />
+          <text x="990" y="83" text-anchor="middle" font-size="14" font-weight="800" fill="#065f46">CSV DB &amp; 3D View</text>
+          <text x="990" y="101" text-anchor="middle" font-size="11" fill="#047857">Baseline Rules • DOM/SVG</text>
+
+          <!-- Activation Bars -->
+          <rect x="384" y="142" width="12" height="260" rx="4" fill="#93c5fd" stroke="#2563eb" stroke-width="1.2" />
+          <rect x="694" y="170" width="12" height="222" rx="4" fill="#a5b4fc" stroke="#4f46e5" stroke-width="1.2" />
+          <rect x="984" y="196" width="12" height="36" rx="4" fill="#86efac" stroke="#059669" stroke-width="1.2" />
+
+          <!-- Step 1 -->
+          <line x1="120" y1="148" x2="382" y2="148" stroke="#1e293b" stroke-width="1.8" marker-end="url(#seq-solid)" />
+          <text x="251" y="140" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">1. Open Web Portal / Run Plugin</text>
+
+          <!-- Step 2 -->
+          <line x1="396" y1="176" x2="692" y2="176" stroke="#1e293b" stroke-width="1.8" marker-end="url(#seq-solid)" />
+          <text x="544" y="168" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">2. updateSimulation(buildingQty, sliderParams)</text>
+
+          <!-- Step 3 -->
+          <line x1="706" y1="202" x2="982" y2="202" stroke="#1e293b" stroke-width="1.8" marker-end="url(#seq-solid)" />
+          <text x="844" y="194" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">3. Load 6 Categories &amp; Baseline GWP</text>
+
+          <!-- Step 3 Return -->
+          <line x1="984" y1="226" x2="708" y2="226" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#seq-dashed)" />
+          <text x="844" y="220" text-anchor="middle" font-size="11" fill="#475569">Return Rules (Baseline: 1,248.4 tCO2e)</text>
+
+          <!-- ALT BLOCK: LOD 200 Missing Rebar Guard -->
+          <rect x="576" y="242" width="466" height="128" rx="10" fill="#fffbeb" fill-opacity="0.85" stroke="#d97706" stroke-width="1.8" />
+          <path d="M 576 242 L 626 242 L 626 260 L 616 268 L 576 268 Z" fill="#d97706" />
+          <text x="598" y="259" text-anchor="middle" font-size="11.5" font-weight="800" fill="#ffffff">alt</text>
+          <text x="808" y="260" text-anchor="middle" font-size="12" font-weight="800" fill="#92400e">LOD 200 Missing-Data Guard (Per-Category Check)</text>
+
+          <!-- Branch 1 -->
+          <text x="720" y="282" font-size="11" font-style="italic" font-weight="600" fill="#78350f">[3D Rebar &amp; Specific EPD Present (LOD 350+)]</text>
+          <path d="M 706 290 L 758 290 L 758 308 L 708 308" fill="none" stroke="#1e293b" stroke-width="1.6" marker-end="url(#seq-solid)" />
+          <text x="766" y="303" font-size="11" font-weight="700" fill="#0f172a">4a. Direct Calc: Vol × EPD_GWP + Steel</text>
+
+          <!-- Divider Line inside alt -->
+          <line x1="576" y1="316" x2="1042" y2="316" stroke="#d97706" stroke-width="1.3" stroke-dasharray="5,4" />
+
+          <!-- Branch 2 -->
+          <text x="720" y="332" font-size="11" font-style="italic" font-weight="600" fill="#b45309">[else: LOD 200 Concrete Only (No 3D Rebar)]</text>
+          <rect x="984" y="336" width="12" height="24" rx="4" fill="#86efac" stroke="#059669" stroke-width="1.2" />
+          <line x1="706" y1="344" x2="982" y2="344" stroke="#b45309" stroke-width="1.8" marker-end="url(#seq-amber)" />
+          <text x="844" y="339" text-anchor="middle" font-size="11" font-weight="700" fill="#92400e">4b. Impute Rebar Ratio (95–150 kg/m³)</text>
+          <line x1="984" y1="360" x2="708" y2="360" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#seq-dashed)" />
+
+          <!-- Step 5 Return -->
+          <line x1="694" y1="392" x2="398" y2="392" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#seq-dashed)" />
+          <text x="544" y="384" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">5. Return Scorecard JSON (tCO2e, %, 0–4 pts, Hex Colors)</text>
+
+          <!-- Phase Divider Pill -->
+          <line x1="60" y1="422" x2="1060" y2="422" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="4,4" />
+          <rect x="405" y="410" width="310" height="24" rx="12" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2" />
+          <text x="560" y="426" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">What-If Slider Swap &amp; 3D Heatmap Render Phase</text>
+
+          <!-- Phase 2 Activation Bars -->
+          <rect x="384" y="454" width="12" height="106" rx="4" fill="#93c5fd" stroke="#2563eb" stroke-width="1.2" />
+          <rect x="694" y="478" width="12" height="72" rx="4" fill="#a5b4fc" stroke="#4f46e5" stroke-width="1.2" />
+          <rect x="984" y="502" width="12" height="32" rx="4" fill="#86efac" stroke="#059669" stroke-width="1.2" />
+
+          <!-- Step 6 -->
+          <line x1="120" y1="462" x2="382" y2="462" stroke="#1e293b" stroke-width="1.8" marker-end="url(#seq-solid)" />
+          <text x="251" y="454" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">6. Drag Sliders (SCM 42%, EAF 95%)</text>
+
+          <!-- Step 7 -->
+          <line x1="396" y1="486" x2="692" y2="486" stroke="#1e293b" stroke-width="1.8" marker-end="url(#seq-solid)" />
+          <text x="544" y="478" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">7. Re-Compute MRc2 (-45%) &amp; Solar PV Offset</text>
+
+          <!-- Step 8 -->
+          <line x1="706" y1="510" x2="982" y2="510" stroke="#1e293b" stroke-width="1.8" marker-end="url(#seq-solid)" />
+          <text x="844" y="502" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">8. Override 3D SVG Fills (Red → Green)</text>
+
+          <!-- Step 8 Return -->
+          <line x1="984" y1="532" x2="708" y2="532" stroke="#475569" stroke-width="1.5" stroke-dasharray="5,4" marker-end="url(#seq-dashed)" />
+          <text x="844" y="527" text-anchor="middle" font-size="11" fill="#475569">DOM &amp; SVG Painted</text>
+
+          <!-- Step 9 Return -->
+          <line x1="694" y1="550" x2="398" y2="550" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#seq-dashed)" />
+          <text x="544" y="544" text-anchor="middle" font-size="11.5" font-weight="700" fill="#059669">9. Instant Live Update (4/4 LEED v5 Pts in &lt; 10ms)</text>
+
+          <!-- Bottom Legend -->
+          <line x1="36" y1="604" x2="68" y2="604" stroke="#1e293b" stroke-width="1.8" marker-end="url(#seq-solid)" />
+          <text x="76" y="608" font-size="12" fill="#475569">Synchronous Request / Function Call</text>
+
+          <line x1="312" y1="604" x2="344" y2="604" stroke="#475569" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#seq-dashed)" />
+          <text x="352" y="608" font-size="12" fill="#475569">Return Payload / UI Update</text>
+
+          <rect x="536" y="595" width="28" height="16" rx="3" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
+          <text x="550" y="607" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">alt</text>
+          <text x="572" y="608" font-size="12" fill="#475569">Alternative / LOD 200 Recovery Guard (Prevents 35% Missing-Rebar Error)</text>
+        </svg>
+      </div>
+
+      <!-- Bilingual Technical Presenter Walkthrough -->
+      <div id="build-explanation-box" class="bg-[var(--card)] border border-emerald-500/30 rounded-xl p-4 shadow-sm text-xs md:text-sm leading-relaxed"></div>
+
+      <!-- Actual Repository Structure & Engineering Highlights -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+          <h2 class="text-sm font-bold text-emerald-400 mb-3">📂 Actual GitHub Repository File Architecture</h2>
+          <pre class="text-xs bg-[var(--background)] border border-[var(--border)] rounded-lg p-3.5 overflow-x-auto text-slate-200 leading-relaxed">marc60809-creator/CarboRevit/
+├── index.html                        # 6-Page SPA Portal (Pages 1–6)
+├── data/
+│   ├── leed_v5_carbon_factors.csv    # Decoupled GWP &amp; Rebar Ratio DB
+│   ├── sample_revit_schedule_8story_rc.csv
+│   ├── sample_revit_schedule_12story_tower.csv
+│   └── sample_invalid_schedule_for_testing.csv  # Error-State QA
+├── qui/carbon-app/                   # Page 5 Client-Side 3D Viewer
+│   ├── index.html                    # Local .IFC / .OBJ / .3DM / .DXF
+│   ├── app/converters/revit/         # C# LeedCarbonExporter.cs
+│   └── samples/                      # Verified Cross-Format 3D Models
+├── revit_plugin/
+│   └── carborevit_leed_v5_cli.py     # Python / pyRevit CLI Engine
+├── Research_Proposal_For_Professor_EN.pdf
+├── 04.pdf                            # Khaing Thinzar MRp2 Audit
+└── LEED_v5_MR_Documentation_Guide_Jul2026.pdf</pre>
+        </div>
+
+        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm flex flex-col justify-between space-y-3">
+          <div>
+            <h2 class="text-sm font-bold text-sky-400 mb-3">⚙️ 5 Key Engineering Decisions That Make This Site Work</h2>
+            <ul class="space-y-2.5 text-xs text-[var(--muted-foreground)] leading-relaxed">
+              <li><strong class="text-[var(--foreground)]">1. Zero-Server Privacy &amp; Speed:</strong> Everything runs locally in the visitor's browser—architectural models (<code>.ifc</code>, <code>.csv</code>) never leave the user's computer, eliminating server costs and upload lag.</li>
+              <li><strong class="text-[var(--foreground)]">2. Lazy-Loaded Iframe Isolation (Page 5):</strong> Page 5's heavy 3D viewer uses <code>data-src</code> lazy loading so Pages 1–4 &amp; 6 load instantaneously, only initializing WebGL when Page 5 is opened.</li>
+              <li><strong class="text-[var(--foreground)]">3. Graceful Error Handling &amp; LOD 200 Guard:</strong> Invalid CSV uploads display an explicit red error banner while preserving safe state; missing 3D rebar triggers parametric steel ratio imputation (<code>80–200 kg/m³</code>).</li>
+              <li><strong class="text-[var(--foreground)]">4. Vector SVG Re-Coloring (&lt;10 ms):</strong> Page 1's 3D Carbon Heatmap dynamically mutates SVG <code>fill</code> and <code>stroke</code> attributes directly on slider <code>oninput</code> events.</li>
+              <li><strong class="text-[var(--foreground)]">5. Automated GitHub Pages Publishing:</strong> Every <code>git push origin main</code> automatically updates the live HTTPS portal for teachers, classmates, and mobile reviewers.</li>
+            </ul>
+          </div>
+          <div class="pt-2 border-t border-[var(--border)] flex flex-wrap gap-2">
+            <button onclick="switchPage(1)" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+              🎛️ Try Page 1 Simulator
+            </button>
+            <button onclick="switchPage(5)" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 hover:bg-sky-500/25 transition">
+              🧊 Try Page 5 3D IFC Viewer
+            </button>
+          </div>
+        </div>
+      </div>
+
     </div>
 
   </div>
