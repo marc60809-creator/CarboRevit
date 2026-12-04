@@ -319,40 +319,63 @@
         </div>
 
         <div class="lg:col-span-7 space-y-5">
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 mb-3">
               <div>
-                <h2 class="text-base font-bold">🏢 In-Revit 3D Carbon Heatmap Preview (`OverrideGraphicSettings`)</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">
-                  Based on Röck et al. (2018): Dynamically color-codes 3D BIM elements into Red (Hotspot), Amber (Medium), and Emerald (Low-Carbon)
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 id="heatmap-card-title" class="text-base font-bold">🏢 Imported Project LEED v5 Carbon Analysis</h2>
+                  <span id="heatmap-source-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                    Sample: 8-Story RC Office
+                  </span>
+                </div>
+                <p id="heatmap-card-subtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5">
+                  Dynamically reflects your imported .IFC / 3D Model (Page 5) or Revit CSV Schedule — Red (Hotspot), Amber (Medium), Emerald (Low-Carbon)
                 </p>
               </div>
-              <div class="flex items-center gap-3 text-xs font-semibold">
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-red-500 inline-block"></span>Hotspot</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span>Medium</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span>Low-Carbon</span>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button id="btn-toggle-3d-mode" onclick="toggleHeatmapVisualMode()" class="hidden px-2.5 py-1 text-[11px] font-bold rounded-md border border-sky-500/40 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition">
+                  🔄 Switch to Parametric View
+                </button>
+                <div class="flex items-center gap-2 text-xs font-semibold">
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-500 inline-block"></span>Hotspot</span>
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></span>Med</span>
+                  <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>Low</span>
+                </div>
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-              <div class="md:col-span-5 flex justify-center bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
-                <svg viewBox="0 0 260 270" class="w-full max-w-[230px] h-auto">
-                  <polygon id="svg-roof" points="130,18 225,62 130,106 35,62" fill="#10b981" fill-opacity="0.85" stroke="#0f172a" stroke-width="1.5" />
-                  <text x="130" y="65" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">Roof + Solar PV</text>
-                  <polygon id="svg-walls" points="35,62 130,106 130,242 35,198" fill="#10b981" fill-opacity="0.35" stroke="#334155" stroke-width="1.5" />
-                  <polygon id="svg-glazing" points="130,106 225,62 225,198 130,242" fill="#f59e0b" fill-opacity="0.40" stroke="#334155" stroke-width="1.5" />
-                  <polygon id="svg-floor-1" points="45,105 130,145 215,105 130,65" fill="#ef4444" fill-opacity="0.82" stroke="#1e293b" stroke-width="1.2" />
-                  <polygon id="svg-floor-2" points="45,148 130,188 215,148 130,108" fill="#ef4444" fill-opacity="0.82" stroke="#1e293b" stroke-width="1.2" />
-                  <polygon id="svg-floor-3" points="45,191 130,231 215,191 130,151" fill="#ef4444" fill-opacity="0.82" stroke="#1e293b" stroke-width="1.2" />
-                  <line id="svg-beam-1" x1="45" y1="105" x2="130" y2="145" stroke="#ef4444" stroke-width="4" />
-                  <line id="svg-beam-2" x1="130" y1="145" x2="215" y2="105" stroke="#ef4444" stroke-width="4" />
-                  <line id="svg-beam-3" x1="45" y1="148" x2="130" y2="188" stroke="#ef4444" stroke-width="4" />
-                  <line id="svg-beam-4" x1="130" y1="188" x2="215" y2="148" stroke="#ef4444" stroke-width="4" />
-                  <line id="svg-col-1" x1="52" y1="70" x2="52" y2="205" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
-                  <line id="svg-col-2" x1="130" y1="106" x2="130" y2="242" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
-                  <line id="svg-col-3" x1="208" y1="70" x2="208" y2="205" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
-                </svg>
+              <!-- Dynamic Left Preview Box: Shows Actual Imported 3D Snapshot OR Adaptive Parametric Building SVG -->
+              <div id="dynamic-project-visual-box" class="md:col-span-5 flex flex-col items-center justify-between bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 min-h-[270px]">
+                <!-- Mode A: Actual Imported 3D Model Snapshot + Live LEED v5 HUD -->
+                <div id="imported-3d-snapshot-wrap" class="hidden w-full space-y-2">
+                  <div class="relative rounded-lg overflow-hidden border-2 border-emerald-500/60 bg-[#eceae5]" id="imported-3d-frame">
+                    <img id="imported-3d-img" src="" alt="Imported 3D Model Carbon View" class="w-full h-[185px] object-contain" />
+                    <div class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded bg-slate-900/85 text-white text-[10px] font-bold" id="imported-3d-badge">
+                      3D IFC Model
+                    </div>
+                    <div class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded bg-slate-900/85 text-emerald-400 text-[11px] font-extrabold" id="imported-3d-hud-score">
+                      -15.3% • Tier 1
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px] px-1">
+                    <span id="imported-3d-meta-text" class="text-[var(--muted-foreground)] truncate font-semibold">Imported 3D Model</span>
+                    <button onclick="switchPage(5)" class="text-sky-400 hover:underline font-bold shrink-0 ml-2">Inspect 3D ↗</button>
+                  </div>
+                </div>
+
+                <!-- Mode B: Adaptive Parametric SVG (Dynamically redrawn per imported CSV / storeys / categories) -->
+                <div id="parametric-svg-wrap" class="w-full flex flex-col items-center">
+                  <svg id="dynamic-building-svg" viewBox="0 0 260 285" class="w-full max-w-[235px] h-auto"></svg>
+                </div>
+
+                <!-- Quick Bottom Summary Strip inside Visual Box -->
+                <div id="visual-box-footer" class="w-full mt-2 pt-2 border-t border-[var(--border)] flex items-center justify-between text-[11px]">
+                  <span id="visual-project-gfa" class="text-[var(--muted-foreground)] font-medium">GFA: 4,800 m²</span>
+                  <span id="visual-project-ec-tag" class="font-bold text-emerald-400">1,057.1 tCO₂e</span>
+                </div>
               </div>
+
               <div id="heatmap-cards-container" class="md:col-span-7 grid grid-cols-2 gap-2.5"></div>
             </div>
           </div>
@@ -861,7 +884,18 @@ sequenceDiagram
         </div>
       </div>
 
-            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 shadow-sm">
+                  <!-- Live Sync Banner to Page 1 LEED v5 Analysis -->
+      <div id="page5-sync-banner" class="hidden bg-emerald-500/15 border border-emerald-500/40 rounded-xl p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="text-xs text-emerald-300">
+          <span class="font-extrabold">✅ Synced Imported Project to LEED v5 Simulator:</span>
+          <span id="page5-sync-text" class="ml-1 font-semibold text-white"></span>
+        </div>
+        <button onclick="switchPage(1)" class="px-3.5 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition shrink-0">
+          📊 View LEED v5 Carbon Analysis (Page 1) →
+        </button>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 shadow-sm">
         <div class="w-full h-[78vh] min-h-[680px] rounded-lg overflow-hidden border border-[var(--border)] bg-[#eceae5]">
           <iframe id="carbon-viewer-iframe" data-src="qui/carbon-app/index.html" class="w-full h-full border-0" title="Chin-Yi Yang Embodied Carbon 3D Viewer"></iframe>
         </div>
@@ -1872,6 +1906,10 @@ sequenceDiagram
     let BUILDING_GFA_M2 = 4800.0;
     let ROOF_AREA_M2 = 600.0;
     let ACTIVE_DATASET_NAME = '8-Story RC Office (Default)';
+    let ACTIVE_SOURCE_TYPE = 'sample'; // 'sample' | 'csv' | '3d'
+    let ACTIVE_STOREYS = 8;
+    let IMPORTED_3D_STATE = null;      // Holds payload from Page 5 (3D Carbon Viewer)
+    let SHOW_3D_SNAPSHOT = true;       // Toggle between actual 3D snapshot & parametric SVG
     let LAST_COMPUTED_ROWS = [];
     const BASELINE_REBAR_GWP = 1.99;
     const EAF_REBAR_GWP = 0.95;
@@ -2022,6 +2060,9 @@ sequenceDiagram
       if (roofCat) ROOF_AREA_M2 = roofCat.qty;
       BUILDING_GFA_M2 = customGfa || (ROOF_AREA_M2 * 8.0);
       ACTIVE_DATASET_NAME = datasetLabel;
+      ACTIVE_SOURCE_TYPE = (datasetLabel.includes('8-Story') || datasetLabel.includes('12-Story')) ? 'sample' : 'csv';
+      IMPORTED_3D_STATE = null;
+      ACTIVE_STOREYS = Math.max(2, Math.min(20, Math.round(BUILDING_GFA_M2 / Math.max(ROOF_AREA_M2, 100))));
 
       document.getElementById('csv-status-pill').textContent = `Active Dataset: ${datasetLabel}`;
       document.getElementById('active-model-subtitle').textContent =
@@ -2073,6 +2114,146 @@ sequenceDiagram
       updateSimulation();
     }
 
+    function toggleHeatmapVisualMode() {
+      SHOW_3D_SNAPSHOT = !SHOW_3D_SNAPSHOT;
+      updateSimulation();
+    }
+
+    function applyImported3DModelToLeedV5(payload) {
+      if (!payload || !payload.buckets || !payload.buckets.length) return;
+      IMPORTED_3D_STATE = payload;
+      SHOW_3D_SNAPSHOT = !!payload.snapshot;
+      ACTIVE_SOURCE_TYPE = '3d';
+      ACTIVE_DATASET_NAME = `${payload.modelName} (${payload.format} 3D)`;
+      BUILDING_GFA_M2 = Math.max(25.0, payload.estGfa || 500.0);
+      ROOF_AREA_M2 = Math.max(20.0, payload.estRoofArea || 120.0);
+      ACTIVE_STOREYS = Math.max(1, Math.min(24, payload.estStoreys || 4));
+
+      const newCategories = [];
+      const orderedKeys = ['OST_Floors', 'OST_StructuralFraming', 'OST_StructuralColumns', 'OST_CurtainWall', 'OST_Walls', 'OST_Roofs'];
+      orderedKeys.forEach(k => {
+        const b = payload.buckets.find(item => item.revitCat === k);
+        if (!b) return;
+        const meta = CATEGORY_META_BY_BUILT_IN[k];
+        if (!meta) return;
+
+        // Preserve exact calculated material & rebar GWP from the imported 3D model!
+        const useVol = (meta.unit === 'm³' && b.qtyVol > 0);
+        const qty = useVol ? b.qtyVol : Math.max(b.qtyArea, b.qtyVol, 0.1);
+        const unitLabel = useVol ? 'm³' : 'm²';
+        const effectiveBaseMatGwp = qty > 0 ? (b.gwpMaterialKg / qty) : 320.0;
+        // Effective rebar ratio normalized to BASELINE_REBAR_GWP (1.99) so baseline matches 3D viewer exact kg!
+        const effectiveRebarRatio = (qty > 0 && b.gwpRebarKg > 0) ? (b.gwpRebarKg / (qty * BASELINE_REBAR_GWP)) : 0.0;
+
+        newCategories.push({
+          ...meta,
+          revitCat: k,
+          unit: unitLabel,
+          qty: Math.round(qty * 100) / 100,
+          rebarRatio: Math.round(effectiveRebarRatio * 10) / 10,
+          baseMatGwp: Math.round(effectiveBaseMatGwp * 10) / 10,
+          isConcrete: b.isConcrete || effectiveRebarRatio > 0,
+          elementCount: b.count
+        });
+      });
+
+      if (newCategories.length > 0) {
+        CATEGORIES = newCategories;
+      }
+
+      // Sync Page 1 header & validation banner
+      const statusPill = document.getElementById('csv-status-pill');
+      if (statusPill) statusPill.textContent = `Imported 3D: ${payload.modelName}`;
+      const subEl = document.getElementById('active-model-subtitle');
+      if (subEl) {
+        subEl.textContent = `Imported 3D ${payload.format} Project: ${payload.modelName} (${payload.counts.included} quantified elements | Est. GFA: ${BUILDING_GFA_M2.toLocaleString()} m² | Est. Roof: ${ROOF_AREA_M2.toLocaleString()} m²) — Live LEED v5 MRp2/MRc2 Analysis`;
+      }
+      showValidationBanner(true, `🧊 Synced Imported 3D Project: "${payload.modelName}" (${payload.format})`, [
+        `Imported ${payload.counts.included} included elements (${(payload.totalKg / 1000.0).toFixed(2)} tCO₂e baseline A1–A3; rebar share: ${(payload.totalRebarKg / 1000.0).toFixed(2)} tCO₂e).`,
+        `Mapped into ${newCategories.length} active BIM categories. Drag the 6 What-If sliders below to test LEED v5 MRc2 decarbonization strategies on this imported project!`
+      ]);
+
+      // Sync Page 5 notification banner
+      const p5Banner = document.getElementById('page5-sync-banner');
+      const p5Text = document.getElementById('page5-sync-text');
+      if (p5Banner && p5Text) {
+        p5Banner.classList.remove('hidden');
+        p5Text.textContent = `${payload.modelName} (${payload.counts.included} elements • ${(payload.totalKg / 1000.0).toFixed(2)} tCO₂e) is ready on Page 1!`;
+      }
+
+      updateSimulation();
+    }
+
+    // Listen for live 3D model imports from Page 5 (qui/carbon-app iframe)
+    window.addEventListener('message', function(event) {
+      if (event.data && event.data.type === 'CARBOREVIT_3D_MODEL_IMPORTED' && event.data.payload) {
+        applyImported3DModelToLeedV5(event.data.payload);
+      }
+    });
+
+    function renderDynamicBuildingSvg(mapById, totalProposedTons, totalRedPct, pvYieldKwh) {
+      const svgEl = document.getElementById('dynamic-building-svg');
+      if (!svgEl) return;
+
+      const has = (k) => !!mapById[k];
+      const colOf = (k) => has(k) ? mapById[k].heat.hex : '#475569';
+      const opOf = (k, activeOp) => has(k) ? activeOp : 0.12;
+      const dashOf = (k) => has(k) ? '' : 'stroke-dasharray="4,3"';
+
+      // Adapt visible floor slab count to imported building storeys (2 to 6 slabs)
+      const numSlabs = Math.max(2, Math.min(6, Math.round(ACTIVE_STOREYS / 2)));
+      const topY = 48;
+      const bottomY = 234;
+      const roofH = 38;
+      const wallTopL = topY + roofH / 2;
+      const wallBotL = bottomY - roofH / 2;
+
+      // Generate floor slabs evenly distributed from top to bottom
+      let slabsMarkup = '';
+      let beamsMarkup = '';
+      for (let i = 0; i < numSlabs; i++) {
+        const t = (i + 1) / (numSlabs + 0.35);
+        const cy = wallTopL + t * (wallBotL - wallTopL);
+        const yTop = cy - 26;
+        const yMid = cy + 6;
+        const yBot = cy + 38;
+        slabsMarkup += `<polygon points="48,${yMid} 130,${yBot} 212,${yMid} 130,${yTop}" fill="${colOf('floors')}" fill-opacity="${opOf('floors', 0.80)}" stroke="#0f172a" stroke-width="1.1" ${dashOf('floors')} />`;
+        beamsMarkup += `<line x1="48" y1="${yMid}" x2="130" y2="${yBot}" stroke="${colOf('beams')}" stroke-opacity="${opOf('beams', 0.95)}" stroke-width="3.2" ${dashOf('beams')} />`;
+        beamsMarkup += `<line x1="130" y1="${yBot}" x2="212" y2="${yMid}" stroke="${colOf('beams')}" stroke-opacity="${opOf('beams', 0.95)}" stroke-width="3.2" ${dashOf('beams')} />`;
+      }
+
+      const shortTitle = ACTIVE_DATASET_NAME.length > 26 ? ACTIVE_DATASET_NAME.slice(0, 24) + '…' : ACTIVE_DATASET_NAME;
+
+      svgEl.innerHTML = `
+        <!-- Top Project Label -->
+        <text x="130" y="15" text-anchor="middle" fill="#94a3b8" font-size="10" font-weight="bold">${shortTitle}</text>
+        <text x="130" y="29" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="bold">Est. ${ACTIVE_STOREYS}F • ${totalProposedTons.toFixed(1)} tCO₂e (${totalRedPct >= 0 ? '-' : '+'}${Math.abs(totalRedPct).toFixed(1)}%)</text>
+
+        <!-- Roof Deck + Solar PV -->
+        <polygon points="130,${topY - 12} 222,${topY + 26} 130,${topY + 64} 38,${topY + 26}" fill="${colOf('roofs')}" fill-opacity="${opOf('roofs', 0.85)}" stroke="#0f172a" stroke-width="1.5" ${dashOf('roofs')} />
+        <text x="130" y="${topY + 24}" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="bold">Roof + Solar PV</text>
+        <text x="130" y="${topY + 37}" text-anchor="middle" fill="#f8fafc" font-size="9">${Math.round(pvYieldKwh / 1000)} MWh/yr</text>
+
+        <!-- Exterior Walls (Left Face) -->
+        <polygon points="38,${topY + 26} 130,${topY + 64} 130,${bottomY + 24} 38,${bottomY - 14}" fill="${colOf('walls')}" fill-opacity="${opOf('walls', 0.34)}" stroke="#475569" stroke-width="1.3" ${dashOf('walls')} />
+
+        <!-- Curtain Wall Glazing (Right Face) -->
+        <polygon points="130,${topY + 64} 222,${topY + 26} 222,${bottomY - 14} 130,${bottomY + 24}" fill="${colOf('glazing')}" fill-opacity="${opOf('glazing', 0.38)}" stroke="#475569" stroke-width="1.3" ${dashOf('glazing')} />
+
+        <!-- Adaptive Floor Slabs & Beams -->
+        ${slabsMarkup}
+        ${beamsMarkup}
+
+        <!-- Structural Columns -->
+        <line x1="52" y1="${topY + 32}" x2="52" y2="${bottomY - 8}" stroke="${colOf('columns')}" stroke-opacity="${opOf('columns', 0.95)}" stroke-width="4.5" stroke-linecap="round" ${dashOf('columns')} />
+        <line x1="130" y1="${topY + 64}" x2="130" y2="${bottomY + 24}" stroke="${colOf('columns')}" stroke-opacity="${opOf('columns', 0.95)}" stroke-width="4.5" stroke-linecap="round" ${dashOf('columns')} />
+        <line x1="208" y1="${topY + 32}" x2="208" y2="${bottomY - 8}" stroke="${colOf('columns')}" stroke-opacity="${opOf('columns', 0.95)}" stroke-width="4.5" stroke-linecap="round" ${dashOf('columns')} />
+
+        <!-- Bottom Legend inside SVG for missing categories -->
+        <text x="130" y="276" text-anchor="middle" fill="#64748b" font-size="9.5">${Object.keys(mapById).length} active categories in imported dataset</text>
+      `;
+    }
+
     function getMrp2NineCategories(timberPct) {
       const hasConcrete = CATEGORIES.some(c => c.isConcrete && c.qty > 0);
       const hasRebar = CATEGORIES.some(c => c.rebarRatio > 0 && c.qty > 0);
@@ -2081,11 +2262,11 @@ sequenceDiagram
         { key: 'concrete', name: '1. Concrete', status: hasConcrete ? 'quantified' : 'missing', note: hasConcrete ? 'Quantified (assumed grade; A1–A3)' : 'Not detected' },
         { key: 'steel', name: '2. Structural Steel', status: hasRebar ? 'quantified' : 'missing', note: hasRebar ? 'Rebar imputed (LOD 200 assumption)' : 'Not detected' },
         { key: 'glass', name: '3. Glass', status: hasGlazing ? 'quantified' : 'missing', note: hasGlazing ? 'Curtain wall estimated (split frame/glass)' : 'Windows excluded' },
-        { key: 'wood', name: '4. Structural Wood', status: timberPct > 0 ? 'quantified' : 'absent', note: timberPct > 0 ? `CLT/Glulam swap (${timberPct}%) quantified` : 'Confirmed absent (0% timber swap)' },
-        { key: 'aluminum', name: '5. Aluminum Extrusions', status: MRP2_MANUAL_STATUS.aluminum, toggleable: true, note: MRP2_MANUAL_STATUS.aluminum === 'missing' ? 'Missing data: separate window frames' : 'Confirmed absent in project boundary' },
+        { key: 'wood', name: '4. Structural Wood', status: (hasWood3D || timberPct > 0) ? 'quantified' : 'absent', note: timberPct > 0 ? `CLT/Glulam swap (${timberPct}%) quantified` : 'Confirmed absent (0% timber swap)' },
+        { key: 'aluminum', name: '5. Aluminum Extrusions', status: hasAlu3D ? 'quantified' : MRP2_MANUAL_STATUS.aluminum, toggleable: !hasAlu3D, note: MRP2_MANUAL_STATUS.aluminum === 'missing' ? 'Missing data: separate window frames' : 'Confirmed absent in project boundary' },
         { key: 'insulation', name: '6. Insulation', status: MRP2_MANUAL_STATUS.insulation, toggleable: true, note: MRP2_MANUAL_STATUS.insulation === 'missing' ? 'Missing data: envelope insulation not modeled' : 'Confirmed absent / excluded' },
         { key: 'asphalt', name: '7. Asphalt (Hardscape)', status: MRP2_MANUAL_STATUS.asphalt, toggleable: true, note: MRP2_MANUAL_STATUS.asphalt === 'missing' ? 'Missing data: verify site hardscape' : 'Confirmed absent (no asphalt paving)' },
-        { key: 'masonry', name: '8. Masonry', status: MRP2_MANUAL_STATUS.masonry, toggleable: true, note: MRP2_MANUAL_STATUS.masonry === 'missing' ? 'Missing data: verify CMU/brick partitions' : 'Confirmed absent (RC structure)' },
+        { key: 'masonry', name: '8. Masonry', status: hasMasonry3D ? 'quantified' : MRP2_MANUAL_STATUS.masonry, toggleable: !hasMasonry3D, note: MRP2_MANUAL_STATUS.masonry === 'missing' ? 'Missing data: verify CMU/brick partitions' : 'Confirmed absent (RC structure)' },
         { key: 'cladding', name: '9. Cladding', status: MRP2_MANUAL_STATUS.cladding, toggleable: true, note: MRP2_MANUAL_STATUS.cladding === 'missing' ? 'Missing data: verify exterior cladding' : 'Confirmed absent (curtain wall + RC)' }
       ];
     }
@@ -2231,12 +2412,51 @@ sequenceDiagram
       const mapById = {};
       computedRows.forEach(r => { mapById[r.id] = r; });
 
-      ['svg-floor-1', 'svg-floor-2', 'svg-floor-3'].forEach(id => document.getElementById(id).setAttribute('fill', mapById.floors.heat.hex));
-      ['svg-beam-1', 'svg-beam-2', 'svg-beam-3', 'svg-beam-4'].forEach(id => document.getElementById(id).setAttribute('stroke', mapById.beams.heat.hex));
-      ['svg-col-1', 'svg-col-2', 'svg-col-3'].forEach(id => document.getElementById(id).setAttribute('stroke', mapById.columns.heat.hex));
-      document.getElementById('svg-glazing').setAttribute('fill', mapById.glazing.heat.hex);
-      document.getElementById('svg-walls').setAttribute('fill', mapById.walls.heat.hex);
-      document.getElementById('svg-roof').setAttribute('fill', mapById.roofs.heat.hex);
+            // Update dynamic Imported-Project Visual Box (Actual 3D Snapshot OR Adaptive Parametric SVG)
+      const badgeEl = document.getElementById('heatmap-source-badge');
+      const toggleBtn = document.getElementById('btn-toggle-3d-mode');
+      const snapWrap = document.getElementById('imported-3d-snapshot-wrap');
+      const svgWrap = document.getElementById('parametric-svg-wrap');
+      const footerGfa = document.getElementById('visual-project-gfa');
+      const footerEc = document.getElementById('visual-project-ec-tag');
+
+      if (badgeEl) {
+        if (ACTIVE_SOURCE_TYPE === '3d') {
+          badgeEl.textContent = `🧊 Imported 3D (${IMPORTED_3D_STATE.format}): ${IMPORTED_3D_STATE.modelName}`;
+          badgeEl.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/40';
+        } else if (ACTIVE_SOURCE_TYPE === 'csv') {
+          badgeEl.textContent = `📄 Imported CSV: ${ACTIVE_DATASET_NAME}`;
+          badgeEl.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-sky-500/20 text-sky-300 border border-sky-500/40';
+        } else {
+          badgeEl.textContent = `🏢 ${ACTIVE_DATASET_NAME}`;
+          badgeEl.className = 'px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        }
+      }
+
+      if (footerGfa) footerGfa.textContent = `GFA: ${Math.round(BUILDING_GFA_M2).toLocaleString()} m² • ${ACTIVE_STOREYS}F`;
+      if (footerEc) footerEc.textContent = `${totalProposedTons.toFixed(1)} tCO₂e (${totalRedPct >= 0 ? '-' : '+'}${Math.abs(totalRedPct).toFixed(1)}%)`;
+
+      const canShowSnapshot = (ACTIVE_SOURCE_TYPE === '3d' && IMPORTED_3D_STATE && IMPORTED_3D_STATE.snapshot);
+      if (toggleBtn) {
+        toggleBtn.classList.toggle('hidden', !canShowSnapshot);
+        toggleBtn.textContent = SHOW_3D_SNAPSHOT ? '🔄 Switch to Parametric SVG' : '🧊 Show Imported 3D View';
+      }
+
+      if (canShowSnapshot && SHOW_3D_SNAPSHOT) {
+        snapWrap.classList.remove('hidden');
+        svgWrap.classList.add('hidden');
+        document.getElementById('imported-3d-img').src = IMPORTED_3D_STATE.snapshot;
+        document.getElementById('imported-3d-badge').textContent = `${IMPORTED_3D_STATE.format} • ${IMPORTED_3D_STATE.counts.included} Elements`;
+        document.getElementById('imported-3d-hud-score').textContent = `${totalRedPct >= 0 ? '-' : '+'}${Math.abs(totalRedPct).toFixed(1)}% • Tier ${mrc2Pts}`;
+        document.getElementById('imported-3d-meta-text').textContent = `${IMPORTED_3D_STATE.modelName} (Base ${(IMPORTED_3D_STATE.totalKg / 1000).toFixed(1)}t → ${totalProposedTons.toFixed(1)}t)`;
+        const frame = document.getElementById('imported-3d-frame');
+        const borderCls = totalRedPct >= 20 ? 'border-emerald-500/80' : (totalRedPct >= 10 ? 'border-amber-500/80' : 'border-red-500/80');
+        frame.className = `relative rounded-lg overflow-hidden border-2 ${borderCls} bg-[#eceae5]`;
+      } else {
+        if (snapWrap) snapWrap.classList.add('hidden');
+        if (svgWrap) svgWrap.classList.remove('hidden');
+        renderDynamicBuildingSvg(mapById, totalProposedTons, totalRedPct, pvYieldKwh);
+      }
 
       document.getElementById('heatmap-cards-container').innerHTML = computedRows.map(r => `
         <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between">
@@ -2252,7 +2472,7 @@ sequenceDiagram
       `).join('');
 
       document.getElementById('category-table-body').innerHTML = computedRows.map(r => {
-        const barPct = Math.min(100, Math.round((r.propTons / 370.0) * 100));
+        const maxCatTons = Math.max(0.1, ...computedRows.map(x => x.propTons)); const barPct = Math.min(100, Math.max(4, Math.round((r.propTons / maxCatTons) * 100)));
         return `
           <tr>
             <td class="py-2.5 pr-2 font-semibold">${r.name}</td>

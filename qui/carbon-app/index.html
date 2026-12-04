@@ -2249,6 +2249,111 @@ function fitView() {
   camera.updateProjectionMatrix();
 }
 
+function notifyParentLeedV5(kind) {
+  try {
+    if (!window.parent || window.parent === window) return;
+    const w = WF[kind];
+    if (!w || !w.results || w.results.infoOnly || w.results.noQuantities) return;
+    const R = w.results;
+    const inc = (R.rows || []).filter((r) => r.status === "included");
+    if (!inc.length) return;
+
+    // Force a crisp render frame so snapshot matches current fitted 3D view
+    controls.update();
+    renderer.render(scene, camera);
+    let snapshot = "";
+    try { snapshot = renderer.domElement.toDataURL("image/png"); } catch (e) {}
+
+    // Map each included 3D element into CarboRevit's 6 structural/envelope buckets
+    const buckets = {};
+    const ensureBucket = (revitCat) => {
+      if (!buckets[revitCat]) {
+        buckets[revitCat] = {
+          revitCat,
+          qtyVol: 0,
+          qtyArea: 0,
+          gwpMaterialKg: 0,
+          gwpRebarKg: 0,
+          rebarMassKg: 0,
+          count: 0,
+          isConcrete: false
+        };
+      }
+      return buckets[revitCat];
+    };
+
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    let slabAreaSum = 0, roofAreaSum = 0;
+
+    for (const r of inc) {
+      if (r.bbox && r.bbox.min && r.bbox.max) {
+        minX = Math.min(minX, r.bbox.min[0]); maxX = Math.max(maxX, r.bbox.max[0]);
+        minY = Math.min(minY, r.bbox.min[1]); maxY = Math.max(maxY, r.bbox.max[1]);
+        minZ = Math.min(minZ, r.bbox.min[2]); maxZ = Math.max(maxZ, r.bbox.max[2]);
+      }
+      const cls = (r.ifcClass || "").toUpperCase();
+      const label = ((r.typeName || "") + " " + (r.factorName || "")).toLowerCase();
+      const cat = (r.category || "").toLowerCase();
+
+      let targetCat = "OST_Walls";
+      if (cat === "glass" || cat === "aluminum_extrusions" || /window|glaz|glass|curtain|mullion|窗|玻|帷幕/.test(label)) {
+        targetCat = "OST_CurtainWall";
+      } else if (cls === "IFCROOF" || /roof|屋頂/.test(label)) {
+        targetCat = "OST_Roofs";
+      } else if (cls === "IFCSLAB" || cls === "IFCSTAIRFLIGHT" || cls === "IFCSTAIR" || /slab|floor|stair|樓板|地板|梯/.test(label)) {
+        targetCat = "OST_Floors";
+      } else if (cls === "IFCBEAM" || cls === "IFCMEMBER" || /beam|girder|truss|樑|梁/.test(label)) {
+        targetCat = "OST_StructuralFraming";
+      } else if (cls === "IFCCOLUMN" || /col|pillar|柱/.test(label)) {
+        targetCat = "OST_StructuralColumns";
+      } else if (cls === "IFCWALL" || cls === "IFCWALLSTANDARDCASE" || cls === "IFCFOOTING" || /wall|footing|foundation|牆|基礎/.test(label)) {
+        targetCat = "OST_Walls";
+      } else if (cat === "concrete") {
+        targetCat = "OST_Floors";
+      }
+
+      const b = ensureBucket(targetCat);
+      const vol = r.materialVolume_m3 || r.volumeModel_m3 || 0;
+      const area = (r.area_m2 || 0) / 2.0; // single face approx
+      b.qtyVol += vol;
+      b.qtyArea += area;
+      b.gwpMaterialKg += (r.gwpMaterial || 0);
+      b.gwpRebarKg += (r.gwpRebar || 0);
+      b.rebarMassKg += (r.rebar_kg || 0);
+      b.count += 1;
+      if (cat === "concrete") b.isConcrete = true;
+
+      if (targetCat === "OST_Floors") slabAreaSum += area;
+      if (targetCat === "OST_Roofs") roofAreaSum += area;
+    }
+
+    const footprint = (isFinite(minX) && isFinite(maxX) && isFinite(minZ) && isFinite(maxZ))
+      ? Math.max(25, (maxX - minX) * (maxZ - minZ)) : 200;
+    const heightM = (isFinite(minY) && isFinite(maxY)) ? Math.max(3.2, maxY - minY) : 12;
+    const estStoreys = Math.max(1, Math.min(40, Math.round(heightM / 3.6)));
+    const estRoofArea = roofAreaSum > 10 ? roofAreaSum : footprint;
+    const estGfa = slabAreaSum > 20 ? slabAreaSum : (footprint * estStoreys);
+
+    const payload = {
+      modelName: R.modelName || w.name || "Imported 3D Model",
+      format: (R.format || "3D").toUpperCase(),
+      workflowKind: kind,
+      totalKg: R.total || 0,
+      totalRebarKg: R.totalRebar || 0,
+      byCat: R.byCat || {},
+      counts: R.counts || { included: inc.length, excluded: 0 },
+      buckets: Object.values(buckets),
+      estGfa: Math.round(estGfa * 10) / 10,
+      estRoofArea: Math.round(estRoofArea * 10) / 10,
+      estStoreys,
+      snapshot
+    };
+
+    window.parent.postMessage({ type: "CARBOREVIT_3D_MODEL_IMPORTED", payload }, "*");
+  } catch (e) {
+    console.warn("notifyParentLeedV5 failed:", e);
+  }
+}
 function setActiveView(key, refit = false) {
   // Remember the camera per workflow so switching back keeps the view.
   const prev = curWF();
@@ -2264,6 +2369,7 @@ function setActiveView(key, refit = false) {
   applyFilters();
   renderPanel();
   updateToolbar();
+  if (activeView && WF[activeView]?.results) setTimeout(() => notifyParentLeedV5(activeView), 120);
 }
 
 // Runs one import + calculation. Only one may run at a time; results are
@@ -2301,6 +2407,7 @@ async function runWorkflow(kind, getInput) {
     scene.add(w.group);
     window.__carbon = results;
     setActiveView(kind, true);
+    setTimeout(() => notifyParentLeedV5(kind), 180);
     showNotice(`${w.label} loaded: ${name}`, "info");
     $("formats").open = false; // give the model room; the guide stays one click away
   } catch (err) {
