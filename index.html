@@ -1761,17 +1761,74 @@ sequenceDiagram
       }
     });
 
+    let activeBuildDiagramIdx = 1;
+    const BUILD_DIAGRAM_NOTES = {
+      1: '<strong class="text-emerald-400">📌 Diagram 1 — Proposed User Workflow (使用者操作與防呆流程):</strong><br/><strong>Phase 1 (Onboarding &amp; Fallbacks)</strong> features two amber dashed recovery paths: browser users without Revit seamlessly fall back to built-in 8-Story / 12-Story presets or direct <code>.ifc</code> import, while LOD 200 concrete models without 3D rebar trigger automatic steel ratio imputation (80–200 kg/m³) so ~35% steel carbon is never omitted. <strong>Phase 2 (Optimization Loop)</strong> connects live LEED v5 MRc2 scoring, 3D Heatmap cues, and 6 What-If sliders.<br/><span class="text-[var(--muted-foreground)]">【白話解說】上半部展示雙重防呆機制（沒開 Revit 就跑網頁預設案或直接匯入 .ifc；前期沒畫 3D 鋼筋就自動補標準含鋼率）；下半部則是「算分數 → 看 3D 紅綠熱區 → 拉動減碳拉桿 → 達標匯出報表」的即時閉環。</span>',
+      2: '<strong class="text-emerald-400">📌 Diagram 2 — Data Flow &amp; Transformations (離線資料清洗與 4 大狀態轉換):</strong><br/><strong>Track 1 (Offline Data Curation)</strong> cleans CLF/EC3, Taiwan ABRI LEBR, and USGBC July 2026 MRp2 rules into a decoupled CSV (<code>data/leed_v5_carbon_factors.csv</code>)—100% editable without modifying code. <strong>Track 2 (Online Payload Transformation)</strong> traces 4 deterministic client-side states: Raw Input (Revit CSV / .IFC / 6 Sliders) → Unified <code>BuildingState JSON</code> → <code>LEEDScorecard JSON</code> (joined with CSV rules) → Updated DOM, 9-Category MRp2 Audit &amp; 3D SVG Heatmap.<br/><span class="text-[var(--muted-foreground)]">【白話解說】上方展示資料解耦（把碳排係數與配筋率整理成獨立 CSV 檔）；下方展示網頁瀏覽器內 4 個即時資料狀態轉換，零雲端 API 延遲、10 毫秒內完成所有運算。</span>',
+      3: '<strong class="text-emerald-400">📌 Diagram 3 — Runtime Sequence Diagram (系統執行時序圖):</strong><br/>Traces synchronous calls across 4 lifelines (<strong>Architect → Web SPA/Revit UI → CarboRevit Engine → CSV DB &amp; 3D View</strong>). The amber <code>alt</code> guard block (<strong>LOD 200 Missing-Data Guard</strong>) checks every element category: LOD 350+ modeled rebar computes directly, while LOD 200 concrete volumes automatically fetch parametric rebar ratios. The lower phase traces real-time slider drags recalculating MRc2 (-45% / 4 pts) and repainting the 3D SVG from Red to Green.<br/><span class="text-[var(--muted-foreground)]">【白話解說】標準 UML 時序圖，亮點是中間橘色 <code>alt</code> 保護框：自動判斷前期模型有沒有畫鋼筋並安全插補；下半部展示使用者拉動拉桿時，如何在 10 毫秒內重算分數並即時把 3D 模型由紅轉綠。</span>'
+    };
+
+    function showBuildDiagram(idx) {
+      activeBuildDiagramIdx = idx;
+      for (let i = 1; i <= 3; i++) {
+        const panel = document.getElementById(`build-panel-${i}`);
+        if (panel) panel.classList.toggle('hidden', i !== idx);
+        const btn = document.getElementById(`build-tab-${i}`);
+        if (btn) {
+          btn.className = (i === idx)
+            ? 'px-3.5 py-2 text-xs font-bold rounded-lg bg-emerald-500 text-white transition'
+            : 'px-3.5 py-2 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition';
+        }
+      }
+      const box = document.getElementById('build-explanation-box');
+      if (box) box.innerHTML = BUILD_DIAGRAM_NOTES[idx];
+    }
+
+    function downloadBuildDiagramPNG() {
+      const svgEl = document.getElementById(`svg-diagram-${activeBuildDiagramIdx}`);
+      if (!svgEl) return;
+      const names = {
+        1: 'CarboRevit_1_Proposed_User_Workflow.png',
+        2: 'CarboRevit_2_Data_Flow_Transformations.png',
+        3: 'CarboRevit_3_Runtime_Sequence_Diagram.png'
+      };
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(svgEl);
+      const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement('canvas');
+        canvas.width = 2240;
+        canvas.height = 1260;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = names[activeBuildDiagramIdx];
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      };
+      img.src = url;
+    }
+
     function switchPage(pageNum) {
       const p1 = document.getElementById('page-1-container');
       const p2 = document.getElementById('page-2-container');
       const p3 = document.getElementById('page-3-container');
       const p4 = document.getElementById('page-4-container');
       const p5 = document.getElementById('page-5-container');
+      const p6 = document.getElementById('page-6-container');
       const btn1 = document.getElementById('nav-btn-page1');
       const btn2 = document.getElementById('nav-btn-page2');
       const btn3 = document.getElementById('nav-btn-page3');
       const btn4 = document.getElementById('nav-btn-page4');
       const btn5 = document.getElementById('nav-btn-page5');
+      const btn6 = document.getElementById('nav-btn-page6');
 
       const activeClass = 'px-3.5 py-2 text-xs font-bold rounded-lg bg-emerald-500 text-white shadow-sm transition';
       const inactiveClass = 'px-3.5 py-2 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition';
@@ -1781,12 +1838,14 @@ sequenceDiagram
       p3.classList.toggle('hidden', pageNum !== 3);
       if (p4) p4.classList.toggle('hidden', pageNum !== 4);
       if (p5) p5.classList.toggle('hidden', pageNum !== 5);
+      if (p6) p6.classList.toggle('hidden', pageNum !== 6);
 
       btn1.className = (pageNum === 1) ? activeClass : inactiveClass;
       btn2.className = (pageNum === 2) ? activeClass : inactiveClass;
       btn3.className = (pageNum === 3) ? activeClass : inactiveClass;
       if (btn4) btn4.className = (pageNum === 4) ? activeClass : inactiveClass;
       if (btn5) btn5.className = (pageNum === 5) ? activeClass : inactiveClass;
+      if (btn6) btn6.className = (pageNum === 6) ? activeClass : inactiveClass;
 
       if (pageNum === 3) renderCurrentSlide();
       if (pageNum === 4 && window.mermaid) {
@@ -1807,6 +1866,7 @@ sequenceDiagram
           }
         }
       }
+      if (pageNum === 6) showBuildDiagram(activeBuildDiagramIdx);
     }
 
     let BUILDING_GFA_M2 = 4800.0;
