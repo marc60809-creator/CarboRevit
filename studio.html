@@ -388,8 +388,21 @@
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-              <div class="md:col-span-5 flex justify-center bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
-                <svg viewBox="0 0 260 270" class="w-full max-w-[230px] h-auto">
+              <div id="heatmap-preview-box" class="md:col-span-5 flex flex-col items-center justify-center bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 relative min-h-[250px]">
+                <!-- Live Rendered Imported 3D Model View (shown automatically in 3D Mode) -->
+                <div id="live-3d-preview-wrap" class="hidden w-full flex flex-col items-center gap-2">
+                  <img id="live-3d-preview-img" src="" alt="Rendered Imported 3D Model Carbon Heatmap"
+                    class="w-full h-[215px] object-contain rounded-md border border-[var(--border)] bg-[#eceae5]" />
+                  <div class="w-full flex items-center justify-between gap-2 text-[11px]">
+                    <span id="live-3d-preview-caption" class="text-sky-400 font-semibold truncate">Live 3D Model</span>
+                    <button onclick="request3DSnapshot()"
+                      class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 transition shrink-0">
+                      📷 Sync Angle
+                    </button>
+                  </div>
+                </div>
+                <!-- Schematic SVG Fallback (shown only in CSV Mode when no 3D file is imported) -->
+                <svg id="svg-heatmap-fallback" viewBox="0 0 260 270" class="w-full max-w-[230px] h-auto">
                   <polygon id="svg-roof" points="130,18 225,62 130,106 35,62" fill="#10b981" fill-opacity="0.85" stroke="#0f172a" stroke-width="1.5" />
                   <text x="130" y="65" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">Roof + Solar PV</text>
                   <polygon id="svg-walls" points="35,62 130,106 130,242 35,198" fill="#10b981" fill-opacity="0.35" stroke="#334155" stroke-width="1.5" />
@@ -634,25 +647,60 @@
       }
     }
 
+    function request3DSnapshot() {
+      const iframe = document.getElementById('carbon-viewer-iframe');
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: 'CARBOREVIT_CAPTURE_SNAPSHOT' }, '*');
+      }
+    }
+
+    function setHeatmapPreviewVisual(is3D, snapshotUrl, captionText) {
+      const wrap = document.getElementById('live-3d-preview-wrap');
+      const img = document.getElementById('live-3d-preview-img');
+      const cap = document.getElementById('live-3d-preview-caption');
+      const svg = document.getElementById('svg-heatmap-fallback');
+      if (is3D && snapshotUrl) {
+        img.src = snapshotUrl;
+        if (captionText) cap.textContent = captionText;
+        wrap.classList.remove('hidden');
+        svg.classList.add('hidden');
+      } else {
+        wrap.classList.add('hidden');
+        svg.classList.remove('hidden');
+      }
+    }
+
     window.addEventListener('message', (ev) => {
-      if (!ev.data || ev.data.type !== 'CARBOREVIT_3D_RESULTS') return;
+      if (!ev.data) return;
+      if (ev.data.type === 'CARBOREVIT_3D_SNAPSHOT' && ev.data.snapshot && DATA_MODE === '3d') {
+        const img = document.getElementById('live-3d-preview-img');
+        if (img) img.src = ev.data.snapshot;
+        return;
+      }
+      if (ev.data.type !== 'CARBOREVIT_3D_RESULTS') return;
       const p = ev.data.payload;
       if (!p || !p.total_kg || p.total_kg <= 0) return;
 
       DATA_MODE = '3d';
       LIVE_3D_PAYLOAD = p;
       ACTIVE_DATASET_NAME = `3D Viewer: ${p.modelName}`;
+      if (p.estGfa > 0) BUILDING_GFA_M2 = p.estGfa;
+      if (p.estRoofArea > 0) ROOF_AREA_M2 = p.estRoofArea;
+
+      setHeatmapPreviewVisual(true, p.snapshot, `Live 3D: ${p.modelName}`);
+      // Capture a second crisp snapshot after Three.js finishes fitting the camera
+      setTimeout(() => request3DSnapshot(), 250);
 
       const pill = document.getElementById('active-source-pill');
       pill.textContent = `🔗 Live 3D Sync: ${p.modelName} (${p.counts.included} el.)`;
       pill.className = 'px-2.5 py-0.5 text-xs font-bold rounded-full bg-sky-500/20 text-sky-400 border border-sky-500/40';
 
       document.getElementById('active-model-subtitle').textContent =
-        `Synced live from Step 1 3D Viewer (${p.modelName} • ${p.counts.included} counted / ${p.counts.excluded} excluded • Baseline: ${p.total_kg.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg CO₂e). Drag sliders below to run What-If reductions on this 3D model!`;
+        `Synced live from Step 1 3D Viewer (${p.modelName} • ${p.counts.included} counted / ${p.counts.excluded} excluded • Baseline: ${p.total_kg.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg CO₂e). Drag sliders below to re-color the 3D model & run What-If reductions!`;
 
       showValidationBanner(true, `🔗 Live Synced from 3D Viewer: "${p.modelName}"`, [
         `Quantified ${p.counts.included} elements (${p.counts.excluded} excluded) totaling ${p.total_kg.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg CO₂e (${(p.total_kg / 1000).toFixed(2)} tCO₂e).`,
-        `Auto-updated What-If Simulator, Top-3 Carbon Hotspots, and All 9 LEED v5 MRp2 Material Categories below.`
+        `Rendered imported 3D model inside the Carbon Heatmap Summary and synced Top-3 Hotspots & All 9 LEED v5 MRp2 Categories.`
       ]);
 
       // Reset sliders to Baseline (0% reduction) on fresh 3D sync so user sees exact verified 3D Viewer total first!
@@ -728,6 +776,7 @@
       }
 
       DATA_MODE = 'csv';
+      setHeatmapPreviewVisual(false);
       CATEGORIES = newCategories;
       const roofCat = CATEGORIES.find(c => c.id === 'roofs');
       if (roofCat) ROOF_AREA_M2 = roofCat.qty;
@@ -982,7 +1031,18 @@
       document.getElementById('gauge-status-text').textContent =
         `Current Reduction: ${totalRedPct.toFixed(1)}% — Screening Tier: ${mrc2Pts} / 4`;
 
-      // Update SVG Heatmap colors safely in both CSV and 3D modes
+      // Push live What-If Red/Amber/Emerald colors into the actual 3D WebGL model when in 3D Mode!
+      if (DATA_MODE === '3d' && LIVE_3D_PAYLOAD) {
+        const isBaseline = (scmPct === 0 && eafPct === 0 && timberPct === 0 && rebarDensityPct === 100 && facadeRedPct === 0);
+        const catColors = {};
+        computedRows.forEach(r => { catColors[r.id] = r.heat.hex; });
+        const iframe = document.getElementById('carbon-viewer-iframe');
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: 'CARBOREVIT_UPDATE_HEATMAP', catColors, isBaseline }, '*');
+        }
+      }
+
+      // Update SVG Heatmap colors safely in CSV Mode
       const mapById = {};
       computedRows.forEach(r => { mapById[r.id] = r; });
       const fallbackColor = getHeatColor(totalBaselineKg > 0 ? totalProposedKg / totalBaselineKg : 1).hex;

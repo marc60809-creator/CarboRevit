@@ -2598,11 +2598,22 @@ function renderPanel() {
     <div class="row"><span>${CAT_LABEL[k] || k}</span><span>${fmt(v)} kg · ${fmt((v / R.total) * 100, 1)}%</span></div>
     <div class="bar"><i style="width:${(v / max) * 100}%"></i></div>`).join("") || `<span class="muted">Nothing counted.</span>`;
 
-  // Broadcast live 3D results to unified CarboRevit Studio parent page (no-op when standalone)
+  // Broadcast live 3D results (with live rendered 3D snapshot) to unified CarboRevit Studio parent page
   if (window.parent && window.parent !== window) {
     try {
+      controls.update();
+      renderer.render(scene, camera);
+      let snapshot = "";
+      try { snapshot = renderer.domElement.toDataURL("image/png"); } catch (e) {}
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity, minZ = Infinity, maxZ = -Infinity;
       const byIfcClass = {};
       for (const r of inc) {
+        if (r.bbox && r.bbox.min && r.bbox.max) {
+          minX = Math.min(minX, r.bbox.min[0]); maxX = Math.max(maxX, r.bbox.max[0]);
+          minY = Math.min(minY, r.bbox.min[1]); maxY = Math.max(maxY, r.bbox.max[1]);
+          minZ = Math.min(minZ, r.bbox.min[2]); maxZ = Math.max(maxZ, r.bbox.max[2]);
+        }
         const cls = r.ifcClass || "MESH";
         if (!byIfcClass[cls]) byIfcClass[cls] = { count: 0, vol_m3: 0, matGwp_kg: 0, rebar_kg: 0, rebarGwp_kg: 0, totalGwp_kg: 0 };
         byIfcClass[cls].count += 1;
@@ -2612,6 +2623,13 @@ function renderPanel() {
         byIfcClass[cls].rebarGwp_kg += (r.gwpRebar || 0);
         byIfcClass[cls].totalGwp_kg += (r.gwp || 0);
       }
+      const footprint = (isFinite(minX) && isFinite(maxX) && isFinite(minZ) && isFinite(maxZ))
+        ? Math.max(25, (maxX - minX) * (maxZ - minZ)) : 200;
+      const heightM = (isFinite(minY) && isFinite(maxY)) ? Math.max(3.2, maxY - minY) : 12;
+      const estStoreys = Math.max(1, Math.min(40, Math.round(heightM / 3.6)));
+      const estRoofArea = Math.round(footprint * 10) / 10;
+      const estGfa = Math.round(footprint * estStoreys * 10) / 10;
+
       window.parent.postMessage({
         type: "CARBOREVIT_3D_RESULTS",
         payload: {
@@ -2622,6 +2640,10 @@ function renderPanel() {
           counts: R.counts,
           byCat: R.byCat,
           byIfcClass,
+          estGfa,
+          estRoofArea,
+          estStoreys,
+          snapshot,
           issues: (R.issues || []).map((i) => ({ text: i.text, n: i.n })),
         }
       }, "*");
@@ -2868,12 +2890,45 @@ hideStatus();
   if (localServer && !busy) runWorkflow("ifc", (token, progress) => fetchModel(DEFAULT_IFC, token, progress));
 })();
 
-// Allow unified parent studio to trigger built-in sample model imports cleanly
+// Allow unified parent studio to trigger sample imports, dynamic 3D heatmap coloring & snapshot refresh
 window.addEventListener("message", (ev) => {
-  if (!ev.data || ev.data.type !== "CARBOREVIT_LOAD_SAMPLE" || busy) return;
-  const { url, wf } = ev.data;
-  if (!url || !wf) return;
-  runWorkflow(wf, (token, progress) => fetchModel(url, token, progress));
+  if (!ev.data) return;
+  if (ev.data.type === "CARBOREVIT_LOAD_SAMPLE" && !busy) {
+    const { url, wf } = ev.data;
+    if (url && wf) runWorkflow(wf, (token, progress) => fetchModel(url, token, progress));
+    return;
+  }
+  if (ev.data.type === "CARBOREVIT_UPDATE_HEATMAP" && !busy) {
+    const { catColors, isBaseline } = ev.data;
+    const meshes = curMeshes();
+    if (!meshes || !meshes.length) return;
+    for (const m of meshes) {
+      const r = m.userData?.row;
+      if (!r || r.status !== "included") continue;
+      if (isBaseline || !catColors) {
+        if (m.userData.baseColor) m.material.color.copy(m.userData.baseColor);
+      } else {
+        const cat = r.category || "other";
+        const hex = catColors[cat] || catColors.concrete;
+        if (hex) m.material.color.set(hex);
+      }
+    }
+    controls.update();
+    renderer.render(scene, camera);
+    try {
+      const snapshot = renderer.domElement.toDataURL("image/png");
+      window.parent.postMessage({ type: "CARBOREVIT_3D_SNAPSHOT", snapshot }, "*");
+    } catch (e) {}
+    return;
+  }
+  if (ev.data.type === "CARBOREVIT_CAPTURE_SNAPSHOT" && !busy) {
+    controls.update();
+    renderer.render(scene, camera);
+    try {
+      const snapshot = renderer.domElement.toDataURL("image/png");
+      window.parent.postMessage({ type: "CARBOREVIT_3D_SNAPSHOT", snapshot }, "*");
+    } catch (e) {}
+  }
 });
 </script>
 <script type="text/plain" id="lc-factors">id,name,category,gwp_per_kg,density_kg_m3,source,notes
