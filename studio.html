@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarboRevit Studio — Unified 3D Embodied Carbon Viewer &amp; LEED v5 Simulator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0f172a;
+      --card: #1e293b;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --border: #334155;
+    }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 md:p-6">
+  <div class="max-w-7xl mx-auto space-y-5">
+
+    <!-- ======================================================================= -->
+    <!-- UNIFIED STUDIO TOP NAVIGATION & QUICK JUMP BAR                          -->
+    <!-- ======================================================================= -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></div>
+          <span class="font-extrabold text-sm tracking-wide">CarboRevit Studio</span>
+          <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+            ⭐ .IFC Recommended (Zero .cmd • 100% Local Browser)
+          </span>
+          <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
+            LEED v5 BD+C (MRp2 / MRc2 &amp; EAp1)
+          </span>
+        </div>
+        <h1 class="text-lg md:text-xl font-bold">
+          Unified 3D Embodied Carbon Viewer &amp; LEED v5 Decarbonization Simulator
+        </h1>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          Step 1: Inspect &amp; quantify your 3D BIM/CAD model below (auto-syncs live!) → Step 2: Run early-stage What-If decarbonization swaps, Top-3 Hotspots &amp; 9-Category MRp2 audit.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a href="#section-3d-viewer" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 hover:bg-sky-500/25 transition">
+          🧊 1. 3D Viewer
+        </a>
+        <a href="#section-whatif" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
+          🎛️ 2. What-If Simulator
+        </a>
+        <a href="#section-mrp2" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition">
+          📋 3. MRp2 / MRc2 Audit
+        </a>
+        <a href="index.html" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition">
+          ← Research Portal
+        </a>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- SECTION 1: EMBEDDED 3D EMBODIED CARBON VIEWER (FORMERLY PAGE 5)         -->
+    <!-- ======================================================================= -->
+    <section id="section-3d-viewer" class="space-y-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">🧊 Step 1 • Client-Side 3D Embodied Carbon Viewer (LEED v5 MRp2, A1–A3)</span>
+              <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                Auto-Syncs to Simulator Below
+              </span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              Click a <strong>1-Click Sample</strong> below to load directly into the 3D viewer, or import your own <strong class="text-emerald-400">.ifc (Recommended)</strong> / <code>.dwg .dxf .3dm .obj .glb .stl</code> file locally (zero cloud uploads).
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="load3DSample('samples/archicad3D.ifc', 'ifc')"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition">
+              🏗️ Load Sample .IFC (Archicad)
+            </button>
+            <button onclick="load3DSample('samples/test_model.obj', 'test')"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/40 hover:bg-sky-500/25 transition">
+              🧊 Load .OBJ (19,090.4 kg)
+            </button>
+            <button onclick="load3DSample('samples/test_model.3dm', 'test')"
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+              🦏 Load .3DM
+            </button>
+            <button onclick="load3DSample('samples/test_model.dxf', 'test')"
+              class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+              📐 Load .DXF
+            </button>
+            <a href="qui/carbon-app/index.html" target="_blank"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg border border-sky-500/40 text-sky-400 hover:bg-sky-500/10 transition">
+              Fullscreen ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Compact 3-Column .IFC Recommended Callout -->
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div>
+            <strong class="text-emerald-400">⭐ Why .IFC is Recommended:</strong>
+            <span class="text-[var(--muted-foreground)]"> Runs 100% locally in browser with <strong>zero <code>.cmd</code></strong> across Revit (<code>File &gt; Export &gt; IFC</code>), SketchUp, Archicad &amp; Rhino.</span>
+          </div>
+          <div>
+            <strong class="text-sky-400">🎯 BIM-Class Rebar Accuracy:</strong>
+            <span class="text-[var(--muted-foreground)]"> Preserves <code>IfcColumn 200</code>, <code>IfcBeam 160</code>, <code>IfcSlab 90</code>, <code>IfcWall 80 kg/m³</code> &amp; auto-excludes furniture/MEP.</span>
+          </div>
+          <div>
+            <strong class="text-amber-400">🔗 Live Sync + Downloads:</strong>
+            <span class="text-[var(--muted-foreground)]"> Importing any model auto-updates Step 2 &amp; Step 3 below. Download: </span>
+            <a href="qui/carbon-app/samples/archicad3D.ifc" download class="underline text-emerald-400 font-semibold">.ifc</a> ·
+            <a href="qui/carbon-app/samples/test_model.obj" download class="underline text-sky-400 font-semibold">.obj</a> ·
+            <a href="qui/carbon-app/samples/test_model.3dm" download class="underline text-sky-400 font-semibold">.3dm</a> ·
+            <a href="qui/carbon-app/samples/test_model.dxf" download class="underline text-sky-400 font-semibold">.dxf</a>
+          </div>
+        </div>
+
+        <!-- Live 3D Viewer Iframe -->
+        <div class="w-full h-[70vh] min-h-[600px] rounded-lg overflow-hidden border border-[var(--border)] bg-[#eceae5]">
+          <iframe id="carbon-viewer-iframe" src="qui/carbon-app/index.html" class="w-full h-full border-0" title="CarboRevit Embodied Carbon 3D Viewer"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- LIVE SYNC & CSV DATA SOURCE BAR (BRIDGING 3D VIEWER <-> SIMULATOR)      -->
+    <!-- ======================================================================= -->
+    <section id="section-whatif" class="space-y-5">
+      <div class="bg-[var(--card)] border border-emerald-500/35 rounded-xl p-4 shadow-sm space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">🔗 Step 2 • Active Data Source &amp; CSV Schema Validator</span>
+              <span id="active-source-pill" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                CSV Mode: 8-Story RC Office (Default)
+              </span>
+            </div>
+            <p id="active-model-subtitle" class="text-xs text-[var(--muted-foreground)] mt-1">
+              Import any 3D model above to auto-sync live quantities, OR load/upload a Revit schedule CSV below to simulate early-stage What-If material swaps.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500 text-white hover:bg-sky-600 transition cursor-pointer">
+              📤 Upload Revit CSV
+              <input id="csv-file-input" type="file" accept=".csv" class="hidden" onchange="handleCsvFileUpload(event)" />
+            </label>
+            <button onclick="loadSampleDataset('8story')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+              🏢 8-Story RC Sample
+            </button>
+            <button onclick="loadSampleDataset('12story')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition">
+              🏙️ 12-Story Tower CSV
+            </button>
+            <button onclick="loadSampleDataset('invalid')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-red-500/40 bg-red-500/10 text-red-400 hover:bg-red-500/20 transition">
+              ⚠️ Test Invalid CSV
+            </button>
+            <button onclick="exportComplianceCsv()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition">
+              ⬇️ Export Preliminary Report (.CSV)
+            </button>
+          </div>
+        </div>
+        <!-- Dynamic Sync / Validation Banner -->
+        <div id="validation-alert-box" class="hidden rounded-lg p-3 text-xs border"></div>
+      </div>
+
+      <!-- Preset Quick-Apply Header -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold">🎛️ LEED v5 What-If Decarbonization &amp; Green Energy Simulator</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Apply quick benchmark presets or drag sliders below to test low-carbon concrete, recycled EAF steel, mass timber &amp; rooftop solar PV.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="applyPreset('baseline')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+            🏢 Baseline (0%)
+          </button>
+          <button onclick="applyPreset('tier1')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition">
+            🌿 Tier 1 (~15%)
+          </button>
+          <button onclick="applyPreset('tier2')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-400 hover:bg-amber-500/20 transition">
+            ⚡ Low-Carbon RC (~26%)
+          </button>
+          <button onclick="applyPreset('tier4')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 transition">
+            🏆 Max Decarbonization (~45%)
+          </button>
+        </div>
+      </div>
+
+      <!-- Top KPI Scorecard Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">Preliminary Embodied Carbon (A1–A3)</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">Preliminary</span>
+          </div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpi-proposed-ec" class="text-2xl font-bold">1,057.1</span>
+            <span id="kpi-proposed-unit" class="text-xs font-semibold text-[var(--muted-foreground)]">tCO₂e</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">
+            Baseline Reference: <span id="kpi-baseline-ec" class="font-semibold">1,248.4 tCO₂e</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)]">
+            <span id="kpi-sub-metric-label">Carbon Intensity:</span> <span id="kpi-ec-intensity" class="font-semibold text-[var(--foreground)]">220.2 kgCO₂e/m²</span>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
+          <div class="text-xs font-medium text-[var(--muted-foreground)]">Sensitivity Carbon Reduction (MRc2)</div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpi-reduction-pct" class="text-2xl font-bold text-emerald-500">-15.3%</span>
+            <span id="kpi-saved-tons" class="text-xs font-semibold text-emerald-500">(191.3 t saved)</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-2">
+            Next Tier Benchmark: <span id="kpi-next-tier-hint" class="font-semibold text-[var(--foreground)]">4.7% more for 2 tiers</span>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">LEED v5 MRc2 Screening</span>
+            <span class="px-2 py-0.5 text-xs font-bold rounded bg-sky-500/15 text-sky-400">MRp2 Audit</span>
+          </div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpi-mrc2-points" class="text-3xl font-extrabold text-emerald-500">1</span>
+            <span class="text-sm font-semibold text-[var(--muted-foreground)]">/ 4 Tiers*</span>
+          </div>
+          <div id="kpi-mrc2-tier-badge" class="text-xs font-semibold mt-1 text-sky-500">
+            Tier 1 (≥10% Reduction)
+          </div>
+          <div class="text-[10px] text-[var(--muted-foreground)] mt-0.5">
+            *USGBC Feb 2026 MRc2: up to 6 pts NC / 8 pts C&amp;S
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-[var(--muted-foreground)]">Operational Carbon &amp; Solar PV (EAp1)</span>
+            <span id="kpi-eac1-pts" class="px-2 py-0.5 text-xs font-bold rounded bg-amber-500/15 text-amber-500">Green Energy +1 pt</span>
+          </div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpi-op-carbon" class="text-2xl font-bold">265.7</span>
+            <span class="text-xs font-semibold text-[var(--muted-foreground)]">tCO₂e/yr</span>
+          </div>
+          <div class="text-xs text-[var(--muted-foreground)] mt-1">
+            Solar PV Yield: <span id="kpi-pv-kwh" class="font-semibold text-emerald-500">72,150 kWh/yr</span>
+            (<span id="kpi-pv-offset">11.8%</span> offset)
+          </div>
+        </div>
+      </div>
+
+      <!-- LEED v5 MRc2 Tier Progress Gauge -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div class="text-sm font-bold">
+            LEED v5 MRc2 Embodied Carbon Sensitivity Benchmarks (10% / 20% / 30% / 40%)
+          </div>
+          <div id="gauge-status-text" class="text-xs font-semibold text-emerald-500">
+            Current Reduction: 15.3% — Exceeds 10% Benchmark
+          </div>
+        </div>
+
+        <div class="relative h-6 w-full bg-[var(--background)] border border-[var(--border)] rounded-full overflow-hidden">
+          <div id="tier-progress-fill" class="h-full bg-emerald-500 transition-all duration-200" style="width: 30.6%;"></div>
+          <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-[var(--foreground)]/40" style="left: 20%;"></div>
+          <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-[var(--foreground)]/40" style="left: 40%;"></div>
+          <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-[var(--foreground)]/40" style="left: 60%;"></div>
+          <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-[var(--foreground)]/40" style="left: 80%;"></div>
+        </div>
+
+        <div class="grid grid-cols-5 text-xs text-[var(--muted-foreground)] mt-2 font-medium">
+          <div>0% (MRp2 Only)</div>
+          <div class="text-left">10% → <span class="font-bold text-[var(--foreground)]">Tier 1</span></div>
+          <div class="text-left">20% → <span class="font-bold text-[var(--foreground)]">Tier 2</span></div>
+          <div class="text-left">30% → <span class="font-bold text-[var(--foreground)]">Tier 3</span></div>
+          <div class="text-left">40%+ → <span class="font-bold text-emerald-500">Tier 4 (Max)</span></div>
+        </div>
+      </div>
+
+      <!-- Main 2-Column Interactive Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Sliders -->
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-5">
+          <div class="border-b border-[var(--border)] pb-3">
+            <h2 class="text-base font-bold">🎛️ Early-Stage What-If Decarbonization Sliders</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              Works live on BOTH synced 3D models (Step 1) and Revit CSV schedules!
+            </p>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <span>1. Low-Carbon Concrete SCM (Slag / Fly Ash %)</span>
+              <span id="lbl-scm" class="text-emerald-500 font-bold">15% (Concrete GWP -13%)</span>
+            </div>
+            <input id="slider-scm" type="range" min="0" max="50" step="1" value="15" oninput="updateSimulation()"
+              class="w-full accent-emerald-500 cursor-pointer" />
+            <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+              <span>0% (Ordinary Portland)</span>
+              <span>50% (High-SCM Low-Carbon Mix)</span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <span>2. Recycled EAF Rebar (Reinforcing Steel Bar) %</span>
+              <span id="lbl-rebar-eaf" class="text-emerald-500 font-bold">30%</span>
+            </div>
+            <input id="slider-rebar-eaf" type="range" min="0" max="100" step="5" value="30" oninput="updateSimulation()"
+              class="w-full accent-emerald-500 cursor-pointer" />
+            <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+              <span>0% (Virgin BF 1.99 kg/kg)</span>
+              <span>100% (Green EAF 0.95 kg/kg)</span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <span>3. Mass Timber (CLT Slab / Glulam Beam) Swap %</span>
+              <span id="lbl-timber" class="text-sky-500 font-bold">0%</span>
+            </div>
+            <input id="slider-timber" type="range" min="0" max="70" step="5" value="0" oninput="updateSimulation()"
+              class="w-full accent-sky-500 cursor-pointer" />
+            <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+              <span>0% (All-RC Structure)</span>
+              <span>70% (Hybrid RC Core + CLT)</span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <span>4. LOD 200 Parametric Rebar Density Factor</span>
+              <span id="lbl-rebar-density" class="text-amber-500 font-bold">100%</span>
+            </div>
+            <input id="slider-rebar-density" type="range" min="75" max="120" step="5" value="100" oninput="updateSimulation()"
+              class="w-full accent-amber-500 cursor-pointer" />
+            <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+              <span>75% (Span-Optimized)</span>
+              <span>120% (Conservative Heavy)</span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold">
+              <span>5. Recycled Aluminum &amp; Low-E Facade Carbon Cut</span>
+              <span id="lbl-facade" class="text-sky-500 font-bold">-14%</span>
+            </div>
+            <input id="slider-facade" type="range" min="0" max="45" step="1" value="14" oninput="updateSimulation()"
+              class="w-full accent-sky-500 cursor-pointer" />
+            <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+              <span>0% (Standard Double Glazing)</span>
+              <span>45% (Recycled Frame + Triple Low-E)</span>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+            <div class="flex justify-between text-xs font-semibold">
+              <span>6. Rooftop Solar PV Coverage % (LEED v5 EAp1/EAc1)</span>
+              <span id="lbl-pv" class="text-emerald-500 font-bold">65% (390 m²)</span>
+            </div>
+            <input id="slider-pv" type="range" min="0" max="85" step="5" value="65" oninput="updateSimulation()"
+              class="w-full accent-emerald-500 cursor-pointer" />
+            <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
+              <span>0% (No On-Site PV)</span>
+              <span>85% (Maximized Rooftop PV)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Heatmap & Category Breakdown -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-base font-bold">🏢 Interactive Carbon Heatmap Summary (Röck et al., 2018)</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">
+                  Dynamically color-codes active categories into Red (Hotspot &gt;82%), Amber (Medium 62–82%), and Emerald (Low-Carbon ≤62%)
+                </p>
+              </div>
+              <div class="flex items-center gap-3 text-xs font-semibold">
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-red-500 inline-block"></span>Hotspot</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span>Medium</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span>Low-Carbon</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div class="md:col-span-5 flex justify-center bg-[var(--background)] border border-[var(--border)] rounded-lg p-3">
+                <svg viewBox="0 0 260 270" class="w-full max-w-[230px] h-auto">
+                  <polygon id="svg-roof" points="130,18 225,62 130,106 35,62" fill="#10b981" fill-opacity="0.85" stroke="#0f172a" stroke-width="1.5" />
+                  <text x="130" y="65" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">Roof + Solar PV</text>
+                  <polygon id="svg-walls" points="35,62 130,106 130,242 35,198" fill="#10b981" fill-opacity="0.35" stroke="#334155" stroke-width="1.5" />
+                  <polygon id="svg-glazing" points="130,106 225,62 225,198 130,242" fill="#f59e0b" fill-opacity="0.40" stroke="#334155" stroke-width="1.5" />
+                  <polygon id="svg-floor-1" points="45,105 130,145 215,105 130,65" fill="#ef4444" fill-opacity="0.82" stroke="#1e293b" stroke-width="1.2" />
+                  <polygon id="svg-floor-2" points="45,148 130,188 215,148 130,108" fill="#ef4444" fill-opacity="0.82" stroke="#1e293b" stroke-width="1.2" />
+                  <polygon id="svg-floor-3" points="45,191 130,231 215,191 130,151" fill="#ef4444" fill-opacity="0.82" stroke="#1e293b" stroke-width="1.2" />
+                  <line id="svg-beam-1" x1="45" y1="105" x2="130" y2="145" stroke="#ef4444" stroke-width="4" />
+                  <line id="svg-beam-2" x1="130" y1="145" x2="215" y2="105" stroke="#ef4444" stroke-width="4" />
+                  <line id="svg-beam-3" x1="45" y1="148" x2="130" y2="188" stroke="#ef4444" stroke-width="4" />
+                  <line id="svg-beam-4" x1="130" y1="188" x2="215" y2="148" stroke="#ef4444" stroke-width="4" />
+                  <line id="svg-col-1" x1="52" y1="70" x2="52" y2="205" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+                  <line id="svg-col-2" x1="130" y1="106" x2="130" y2="242" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+                  <line id="svg-col-3" x1="208" y1="70" x2="208" y2="205" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div id="heatmap-cards-container" class="md:col-span-7 grid grid-cols-2 gap-2.5"></div>
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+            <h2 id="breakdown-table-title" class="text-base font-bold mb-3">📊 Embodied Carbon Breakdown by Category</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                    <th class="py-2 pr-2">Category / Material</th>
+                    <th id="th-base-unit" class="py-2 px-2 text-right">Baseline (t)</th>
+                    <th id="th-prop-unit" class="py-2 px-2 text-right">Proposed (t)</th>
+                    <th class="py-2 px-2 text-right">Reduction (%)</th>
+                    <th class="py-2 pl-2 w-36">Relative Carbon Impact</th>
+                  </tr>
+                </thead>
+                <tbody id="category-table-body" class="divide-y divide-[var(--border)]"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SECTION 3: LEED v5 MRp2 & MRc2 COMPLIANCE AUDIT PANEL                   -->
+    <!-- ======================================================================= -->
+    <section id="section-mrp2" class="space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+            <div>
+              <h2 class="text-sm font-bold">🔥 Live Top 3 Carbon Hotspots &amp; Reduction Strategies</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Required by LEED v5 MRp2 (USGBC Feb 2026, pp. 127–128 &amp; Jul 2026, p. 378)</p>
+            </div>
+            <a href="04.pdf" target="_blank" class="px-2.5 py-1 text-[11px] font-bold rounded-md bg-sky-500/15 text-sky-400 border border-sky-500/30 hover:bg-sky-500/25 transition shrink-0">
+              Audit PDF ↗
+            </a>
+          </div>
+          <div id="top3-hotspots-list" class="space-y-2.5 text-xs"></div>
+          <div class="text-[11px] text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] leading-relaxed">
+            <strong>Assumptions &amp; Boundary Note:</strong> Strict A1–A3 upfront carbon (excludes A4 transport &amp; B–C stages). Values are <strong>preliminary design-stage estimates</strong> using generic ICE/CLF/Taiwan ABRI defaults and assumed LOD 200 rebar ratios—disable auto-rebar when actual reinforcement is modeled.
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+            <div>
+              <h2 class="text-sm font-bold">📋 All 9 LEED v5 MRp2 Material Categories Checklist</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Auto-syncs with Step 1 3D Viewer &amp; Step 2 CSV · Click unquantified badges to toggle <strong>Missing Data</strong> vs. <strong>Confirmed Absent</strong>
+              </p>
+            </div>
+            <span id="mrp2-coverage-badge" class="px-2.5 py-1 text-xs font-bold rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
+              Preliminary Screening
+            </span>
+          </div>
+          <div id="mrp2-9cat-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Official USGBC Reference Guide (July 2026) Submittal Alignment -->
+      <div class="bg-[var(--card)] border border-sky-500/30 rounded-xl p-5 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+          <div>
+            <h2 class="text-sm font-bold">📑 USGBC LEED v5 MRp2 &amp; MRc2 Official Submittal Alignment (Reference Guide, July 2026)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Direct mapping between CarboRevit Studio outputs and official USGBC MR documentation tables (MRp2 p. 378 &amp; MRc2 p. 397)
+            </p>
+          </div>
+          <a href="LEED_v5_MR_Documentation_Guide_Jul2026.pdf" target="_blank" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 hover:bg-sky-500/25 transition shrink-0">
+            📄 Open USGBC MR Guide PDF ↗
+          </a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-bold text-emerald-400">MRp2 Quantify &amp; Assess (Ref. Guide p. 378)</div>
+            <ul class="list-disc list-inside text-[var(--muted-foreground)] space-y-1 leading-relaxed">
+              <li><strong>Data Hierarchy:</strong> Manufacturer EPDs first; regional/software defaults with justification.</li>
+              <li><strong>3 Primary Contributors + Strategies:</strong> Automated live above &amp; exported in CSV.</li>
+              <li><strong>A1–A3 Deliverable:</strong> WBLCA output or Bill of Materials worksheet (CSV export).</li>
+              <li><strong>Core &amp; Shell:</strong> Communicate measurements &amp; suppliers in IPp4 Tenant Guidelines.</li>
+            </ul>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-bold text-sky-400">MRc2 Option 1 &amp; 2 (Ref. Guide p. 397)</div>
+            <ul class="list-disc list-inside text-[var(--muted-foreground)] space-y-1 leading-relaxed">
+              <li><strong>Quantity Rule:</strong> Confirm <em>as-constructed</em> quantities OR <em>as-designed</em> within <strong>≤ 10%</strong> change.</li>
+              <li><strong>Option 1 (WBLCA):</strong> Baseline &amp; Proposed LCA reports + raw output file (<strong>CSV</strong>) + assumptions/scope/process.</li>
+              <li><strong>Option 2 (EPD Analysis):</strong> Path 1 Project-Average or Path 2 Materials-Type (Type III EPDs).</li>
+            </ul>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+            <div class="font-bold text-amber-400">MRc2 Option 3 &amp; Full MR Scope (pp. 372–433)</div>
+            <ul class="list-disc list-inside text-[var(--muted-foreground)] space-y-1 leading-relaxed">
+              <li><strong>Option 3 (Construction Tracking):</strong> Monthly tracking logs, photos &amp; inbound/outbound shipment logs.</li>
+              <li><strong>Team Credits:</strong> Chu-Shian Tsau (M11513039) · Khaing Thinzar (D11513802) · Chin-Yi Yang (R14544029).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE: SUPPORTS BOTH LIVE 3D VIEWER SYNC MODE AND REVIT CSV MODE
+    // =========================================================================
+    let DATA_MODE = 'csv'; // 'csv' or '3d'
+    let LIVE_3D_PAYLOAD = null;
+
+    let BUILDING_GFA_M2 = 4800.0;
+    let ROOF_AREA_M2 = 600.0;
+    let ACTIVE_DATASET_NAME = '8-Story RC Office (Default)';
+    let LAST_COMPUTED_ROWS = [];
+
+    const BASELINE_REBAR_GWP = 1.99;
+    const EAF_REBAR_GWP = 0.95;
+    const TAIPOWER_GRID_EF = 0.494;
+    const SOLAR_PV_YIELD = 185.0;
+
+    const DEFAULT_8STORY_CATEGORIES = [
+      { id: 'floors', revitCat: 'OST_Floors', name: 'Floor Slabs (OST_Floors)', shortName: 'Floor Slabs', unit: 'm³', qty: 720.0, rebarRatio: 95.0, baseMatGwp: 320.0, timberGwp: 85.0, isConcrete: true, canTimber: true },
+      { id: 'beams', revitCat: 'OST_StructuralFraming', name: 'Structural Beams (OST_StructuralFraming)', shortName: 'Struct. Beams', unit: 'm³', qty: 480.0, rebarRatio: 130.0, baseMatGwp: 350.0, timberGwp: 95.0, isConcrete: true, canTimber: true },
+      { id: 'columns', revitCat: 'OST_StructuralColumns', name: 'Structural Columns (OST_StructuralColumns)', shortName: 'Struct. Columns', unit: 'm³', qty: 310.0, rebarRatio: 150.0, baseMatGwp: 365.0, timberGwp: 110.0, isConcrete: true, canTimber: false },
+      { id: 'glazing', revitCat: 'OST_CurtainWall', name: 'Curtain Wall & Windows (OST_CurtainWall)', shortName: 'Glazing & CW', unit: 'm²', qty: 820.0, rebarRatio: 0.0, baseMatGwp: 210.0, timberGwp: 210.0, isConcrete: false, canTimber: false },
+      { id: 'walls', revitCat: 'OST_Walls', name: 'Exterior Walls (OST_Walls)', shortName: 'Exterior Walls', unit: 'm³', qty: 295.0, rebarRatio: 85.0, baseMatGwp: 315.0, timberGwp: 120.0, isConcrete: true, canTimber: false },
+      { id: 'roofs', revitCat: 'OST_Roofs', name: 'Roof Deck Assembly (OST_Roofs)', shortName: 'Roof Deck', unit: 'm²', qty: 600.0, rebarRatio: 0.0, baseMatGwp: 115.0, timberGwp: 115.0, isConcrete: false, canTimber: false }
+    ];
+
+    let CATEGORIES = JSON.parse(JSON.stringify(DEFAULT_8STORY_CATEGORIES));
+
+    const SAMPLE_CSV_DATASETS = {
+      '8story': {
+        label: '8-Story RC Office (4,800 m² GFA)',
+        gfa: 4800.0,
+        csv: `ElementId,BuiltInCategory,CategoryName,FamilyAndType,Level,Unit,Quantity,MaterialGWP,RebarRatio_kg_m3
+104201,OST_Floors,Floor Slabs,RC_Slab_180mm_4000psi,1F-8F,m3,720.0,320.0,95.0
+104352,OST_StructuralFraming,Structural Beams,RC_Girder_500x800mm,1F-8F,m3,480.0,350.0,130.0
+104510,OST_StructuralColumns,Structural Columns,RC_Column_700x700mm,1F-8F,m3,310.0,365.0,150.0
+104890,OST_CurtainWall,Curtain Wall & Windows,Double_LowE_Unitized_CW,1F-8F,m2,820.0,210.0,0.0
+105112,OST_Walls,Exterior Walls,RC_Exterior_Wall_200mm,1F-8F,m3,295.0,315.0,85.0
+105400,OST_Roofs,Roof Deck Assembly,Flat_RC_Roof_Insulated,RF,m2,600.0,115.0,0.0`
+      },
+      '12story': {
+        label: '12-Story Commercial Tower (10,200 m² GFA)',
+        gfa: 10200.0,
+        csv: `ElementId,BuiltInCategory,CategoryName,FamilyAndType,Level,Unit,Quantity,MaterialGWP,RebarRatio_kg_m3
+201001,OST_Floors,Floor Slabs,HighTech_Voided_Slab_220mm,1F-12F,m3,1150.0,330.0,105.0
+201102,OST_StructuralFraming,Structural Beams,PostTension_Beam_600x900,1F-12F,m3,690.0,355.0,135.0
+201205,OST_StructuralColumns,Structural Columns,HighStrength_RC_Col_800x800,1F-12F,m3,460.0,380.0,160.0
+201309,OST_CurtainWall,Curtain Wall & Windows,Unitized_CurtainWall_Triple,1F-12F,m2,1420.0,225.0,0.0
+201410,OST_Walls,Exterior Walls,Precast_RC_Facade_Panel,1F-12F,m3,380.0,320.0,90.0
+201500,OST_Roofs,Roof Deck Assembly,Green_Solar_Roof_Assembly,RF,m2,850.0,120.0,0.0`
+      },
+      'invalid': {
+        label: 'Corrupted Revit Schedule (Validation Test)',
+        gfa: 4800.0,
+        csv: `ElementId,CategoryName,Level,Quantity
+999001,Floor Slabs,1F,-120.5
+999002,UnknownCategory,2F,abc`
+      }
+    };
+
+    const CATEGORY_META_BY_BUILT_IN = {
+      'OST_Floors': { id: 'floors', name: 'Floor Slabs (OST_Floors)', shortName: 'Floor Slabs', unit: 'm³', timberGwp: 85.0, isConcrete: true, canTimber: true },
+      'OST_StructuralFraming': { id: 'beams', name: 'Structural Beams (OST_StructuralFraming)', shortName: 'Struct. Beams', unit: 'm³', timberGwp: 95.0, isConcrete: true, canTimber: true },
+      'OST_StructuralColumns': { id: 'columns', name: 'Structural Columns (OST_StructuralColumns)', shortName: 'Struct. Columns', unit: 'm³', timberGwp: 110.0, isConcrete: true, canTimber: false },
+      'OST_CurtainWall': { id: 'glazing', name: 'Curtain Wall & Windows (OST_CurtainWall)', shortName: 'Glazing & CW', unit: 'm²', timberGwp: 210.0, isConcrete: false, canTimber: false },
+      'OST_Walls': { id: 'walls', name: 'Exterior Walls (OST_Walls)', shortName: 'Exterior Walls', unit: 'm³', timberGwp: 120.0, isConcrete: true, canTimber: false },
+      'OST_Roofs': { id: 'roofs', name: 'Roof Deck Assembly (OST_Roofs)', shortName: 'Roof Deck', unit: 'm²', timberGwp: 115.0, isConcrete: false, canTimber: false }
+    };
+
+    const MRP2_3D_LABELS = {
+      concrete: { name: 'Concrete (A1–A3)', shortName: 'Concrete' },
+      structural_steel: { name: 'Structural Steel & Rebar', shortName: 'Steel & Rebar' },
+      glass: { name: 'Glass & Glazing', shortName: 'Glass' },
+      aluminum_extrusions: { name: 'Aluminum Extrusions', shortName: 'Aluminum' },
+      structural_wood: { name: 'Structural Wood & CLT', shortName: 'Struct. Wood' },
+      insulation: { name: 'Envelope Insulation', shortName: 'Insulation' },
+      masonry: { name: 'Masonry (Brick / CMU)', shortName: 'Masonry' },
+      asphalt: { name: 'Asphalt Paving', shortName: 'Asphalt' },
+      cladding: { name: 'Exterior Cladding', shortName: 'Cladding' },
+      other: { name: 'Other Quantified Materials', shortName: 'Other' }
+    };
+
+    const MRP2_MANUAL_STATUS = {
+      concrete: 'missing',
+      structural_steel: 'missing',
+      glass: 'missing',
+      structural_wood: 'absent',
+      aluminum_extrusions: 'missing',
+      insulation: 'missing',
+      asphalt: 'absent',
+      masonry: 'absent',
+      cladding: 'absent'
+    };
+
+    const HOTSPOT_STRATEGIES = {
+      floors: 'Increase SCM concrete replacement (slag/fly ash) or swap slabs to hybrid CLT mass timber.',
+      beams: 'Specify EAF recycled rebar (0.95 kgCO₂e/kg), optimize span rebar density, or test glulam beams.',
+      columns: 'Use high-SCM low-carbon concrete mix (30–45% slag) with verified regional EPDs & EAF steel.',
+      glazing: 'Specify high-recycled-content aluminum mullions & separate glass/frame quantities per MRp2.',
+      walls: 'Reduce exterior RC wall thickness or substitute slag-blended precast panels.',
+      roofs: 'Combine low-carbon roof deck concrete with maximized rooftop Solar PV coverage (EAp1/EAc1).',
+      concrete: 'Increase SCM (slag/fly ash) cement replacement or evaluate hybrid CLT/glulam structural swaps.',
+      structural_steel: 'Specify EAF recycled reinforcing steel (0.95 kgCO₂e/kg) and verify actual modeled rebar vs. assumed ratios.',
+      glass: 'Specify low-carbon float/Low-E glass with manufacturer Type III EPDs and separate window frames.',
+      aluminum_extrusions: 'Specify high-recycled-content extruded aluminum mullions with verified extruder EPDs.',
+      structural_wood: 'Source FSC-certified regional timber and report A1–A3 fossil emissions transparently.',
+      insulation: 'Avoid high-GWP blowing agents (XPS/PU); consider mineral/stone wool with lower A1–A3 GWP.',
+      masonry: 'Replace fired clay brick with lower-carbon concrete masonry blocks or recycled aggregate units.',
+      asphalt: 'Use warm-mix asphalt with reclaimed asphalt pavement (RAP) for site hardscape.',
+      cladding: 'Select thin-profile recycled cladding panels backed by product-specific Type III EPDs.'
+    };
+
+    // =========================================================================
+    // 3D VIEWER <-> STUDIO BRIDGE (postMessage)
+    // =========================================================================
+    function load3DSample(url, wf) {
+      const iframe = document.getElementById('carbon-viewer-iframe');
+      if (iframe && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({ type: 'CARBOREVIT_LOAD_SAMPLE', url, wf }, '*');
+      }
+    }
+
+    window.addEventListener('message', (ev) => {
+      if (!ev.data || ev.data.type !== 'CARBOREVIT_3D_RESULTS') return;
+      const p = ev.data.payload;
+      if (!p || !p.total_kg || p.total_kg <= 0) return;
+
+      DATA_MODE = '3d';
+      LIVE_3D_PAYLOAD = p;
+      ACTIVE_DATASET_NAME = `3D Viewer: ${p.modelName}`;
+
+      const pill = document.getElementById('active-source-pill');
+      pill.textContent = `🔗 Live 3D Sync: ${p.modelName} (${p.counts.included} el.)`;
+      pill.className = 'px-2.5 py-0.5 text-xs font-bold rounded-full bg-sky-500/20 text-sky-400 border border-sky-500/40';
+
+      document.getElementById('active-model-subtitle').textContent =
+        `Synced live from Step 1 3D Viewer (${p.modelName} • ${p.counts.included} counted / ${p.counts.excluded} excluded • Baseline: ${p.total_kg.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg CO₂e). Drag sliders below to run What-If reductions on this 3D model!`;
+
+      showValidationBanner(true, `🔗 Live Synced from 3D Viewer: "${p.modelName}"`, [
+        `Quantified ${p.counts.included} elements (${p.counts.excluded} excluded) totaling ${p.total_kg.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg CO₂e (${(p.total_kg / 1000).toFixed(2)} tCO₂e).`,
+        `Auto-updated What-If Simulator, Top-3 Carbon Hotspots, and All 9 LEED v5 MRp2 Material Categories below.`
+      ]);
+
+      // Reset sliders to Baseline (0% reduction) on fresh 3D sync so user sees exact verified 3D Viewer total first!
+      applyPreset('baseline');
+    });
+
+    // =========================================================================
+    // CSV VALIDATION & DATASET LOADING
+    // =========================================================================
+    function showValidationBanner(isSuccess, title, messages) {
+      const box = document.getElementById('validation-alert-box');
+      box.classList.remove('hidden');
+      box.className = isSuccess
+        ? 'rounded-lg p-3 text-xs border border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+        : 'rounded-lg p-3 text-xs border border-red-500/40 bg-red-500/15 text-red-300';
+      box.innerHTML = `<div class="font-bold mb-1">${title}</div><ul class="list-disc list-inside space-y-0.5">${messages.map(m => `<li>${m}</li>`).join('')}</ul>`;
+    }
+
+    function parseAndValidateRevitCsv(csvText, datasetLabel, customGfa) {
+      const lines = csvText.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) {
+        showValidationBanner(false, '❌ CSV Input Validation Error — File Rejected', ['The uploaded CSV file is empty or contains no data rows.']);
+        return false;
+      }
+
+      const headers = lines[0].split(',').map(h => h.trim());
+      const requiredCols = ['BuiltInCategory', 'Unit', 'Quantity', 'MaterialGWP', 'RebarRatio_kg_m3'];
+      const missingCols = requiredCols.filter(c => !headers.includes(c));
+      if (missingCols.length > 0) {
+        showValidationBanner(false, `❌ Schema Validation Failed for "${datasetLabel}" (Safe Fallback Maintained)`, [
+          `Missing required column(s): ${missingCols.join(', ')}`,
+          `Expected columns: ${requiredCols.join(', ')}`,
+          `System kept the previous valid dataset active to prevent calculation crash.`
+        ]);
+        return false;
+      }
+
+      const colIdx = {};
+      headers.forEach((h, i) => { colIdx[h] = i; });
+      const errors = [];
+      const aggregated = {};
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(',').map(c => c.trim());
+        const rowNum = i + 1;
+        const builtInCat = cols[colIdx['BuiltInCategory']] || '';
+        const meta = CATEGORY_META_BY_BUILT_IN[builtInCat];
+        if (!meta) { errors.push(`Row ${rowNum}: Unrecognized Revit BuiltInCategory "${builtInCat}".`); continue; }
+
+        const qty = parseFloat(cols[colIdx['Quantity']]);
+        const gwp = parseFloat(cols[colIdx['MaterialGWP']]);
+        const rebar = parseFloat(cols[colIdx['RebarRatio_kg_m3']]);
+        if (isNaN(qty) || isNaN(gwp) || isNaN(rebar)) { errors.push(`Row ${rowNum} (${builtInCat}): Non-numeric value.`); continue; }
+        if (qty <= 0) { errors.push(`Row ${rowNum} (${builtInCat}): Quantity must be > 0 (received ${qty}).`); continue; }
+        if (gwp < 0 || rebar < 0) { errors.push(`Row ${rowNum} (${builtInCat}): Negative GWP or RebarRatio is invalid.`); continue; }
+
+        if (!aggregated[builtInCat]) {
+          aggregated[builtInCat] = { ...meta, revitCat: builtInCat, qty: 0.0, rebarRatio: rebar, baseMatGwp: gwp };
+        }
+        aggregated[builtInCat].qty += qty;
+      }
+
+      if (errors.length > 0) {
+        showValidationBanner(false, `❌ Data Validation Failed (${errors.length} Error(s) Detected)`, errors);
+        return false;
+      }
+
+      const orderedKeys = ['OST_Floors', 'OST_StructuralFraming', 'OST_StructuralColumns', 'OST_CurtainWall', 'OST_Walls', 'OST_Roofs'];
+      const newCategories = orderedKeys.filter(k => aggregated[k]).map(k => aggregated[k]);
+      if (newCategories.length === 0) {
+        showValidationBanner(false, '❌ Validation Failed', ['No valid LEED v5 structural or envelope categories found in CSV.']);
+        return false;
+      }
+
+      DATA_MODE = 'csv';
+      CATEGORIES = newCategories;
+      const roofCat = CATEGORIES.find(c => c.id === 'roofs');
+      if (roofCat) ROOF_AREA_M2 = roofCat.qty;
+      BUILDING_GFA_M2 = customGfa || (ROOF_AREA_M2 * 8.0);
+      ACTIVE_DATASET_NAME = datasetLabel;
+
+      const pill = document.getElementById('active-source-pill');
+      pill.textContent = `📂 CSV Mode: ${datasetLabel}`;
+      pill.className = 'px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+
+      document.getElementById('active-model-subtitle').textContent =
+        `Active CSV Dataset: ${datasetLabel} (GFA: ${BUILDING_GFA_M2.toLocaleString()} m² | Roof: ${ROOF_AREA_M2.toLocaleString()} m²) — Validated ${lines.length - 1} Revit category records.`;
+
+      showValidationBanner(true, `✅ CSV Schema & Quantity Validation Passed (${lines.length - 1} BIM Records Loaded)`, [
+        `Dataset "${datasetLabel}" mapped to 6 LEED v5 categories (GFA ${BUILDING_GFA_M2.toLocaleString()} m², Roof ${ROOF_AREA_M2.toLocaleString()} m²).`
+      ]);
+      updateSimulation();
+      return true;
+    }
+
+    function loadSampleDataset(key) {
+      const sample = SAMPLE_CSV_DATASETS[key];
+      if (!sample) return;
+      parseAndValidateRevitCsv(sample.csv, sample.label, sample.gfa);
+    }
+
+    function handleCsvFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => parseAndValidateRevitCsv(e.target.result, file.name, null);
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // MRp2 9-CATEGORY CHECKLIST & CSV EXPORT
+    // =========================================================================
+    function toggleMrp2Status(key) {
+      MRP2_MANUAL_STATUS[key] = (MRP2_MANUAL_STATUS[key] === 'missing') ? 'absent' : 'missing';
+      updateSimulation();
+    }
+
+    function getMrp2NineCategories(timberPct) {
+      if (DATA_MODE === '3d' && LIVE_3D_PAYLOAD) {
+        const bc = LIVE_3D_PAYLOAD.byCat || {};
+        const defs = [
+          ['concrete', '1. Concrete'],
+          ['structural_steel', '2. Structural Steel'],
+          ['glass', '3. Glass'],
+          ['structural_wood', '4. Structural Wood'],
+          ['aluminum_extrusions', '5. Aluminum Extrusions'],
+          ['insulation', '6. Insulation'],
+          ['asphalt', '7. Asphalt (Hardscape)'],
+          ['masonry', '8. Masonry'],
+          ['cladding', '9. Cladding']
+        ];
+        return defs.map(([k, label]) => {
+          const valKg = bc[k] || 0;
+          if (valKg > 0) {
+            return { key: k, name: label, status: 'quantified', note: `3D Model: ${valKg.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg CO₂e (A1–A3)` };
+          }
+          if (k === 'structural_wood' && timberPct > 0 && (bc.concrete || 0) > 0) {
+            return { key: k, name: label, status: 'quantified', note: `What-If CLT swap (${timberPct}%) applied` };
+          }
+          const st = MRP2_MANUAL_STATUS[k] || 'missing';
+          return {
+            key: k, name: label, status: st, toggleable: true,
+            note: st === 'missing' ? 'Missing data in 3D model (click to mark absent)' : 'Confirmed absent in project boundary'
+          };
+        });
+      }
+
+      const hasConcrete = CATEGORIES.some(c => c.isConcrete && c.qty > 0);
+      const hasRebar = CATEGORIES.some(c => c.rebarRatio > 0 && c.qty > 0);
+      const hasGlazing = CATEGORIES.some(c => c.id === 'glazing' && c.qty > 0);
+      return [
+        { key: 'concrete', name: '1. Concrete', status: hasConcrete ? 'quantified' : 'missing', note: hasConcrete ? 'Quantified (assumed grade; A1–A3)' : 'Not detected' },
+        { key: 'structural_steel', name: '2. Structural Steel', status: hasRebar ? 'quantified' : 'missing', note: hasRebar ? 'Rebar imputed (LOD 200 assumption)' : 'Not detected' },
+        { key: 'glass', name: '3. Glass', status: hasGlazing ? 'quantified' : 'missing', note: hasGlazing ? 'Curtain wall estimated (split frame/glass)' : 'Windows excluded' },
+        { key: 'structural_wood', name: '4. Structural Wood', status: timberPct > 0 ? 'quantified' : 'absent', note: timberPct > 0 ? `CLT/Glulam swap (${timberPct}%) quantified` : 'Confirmed absent (0% timber swap)' },
+        { key: 'aluminum_extrusions', name: '5. Aluminum Extrusions', status: MRP2_MANUAL_STATUS.aluminum_extrusions, toggleable: true, note: MRP2_MANUAL_STATUS.aluminum_extrusions === 'missing' ? 'Missing data: separate window frames' : 'Confirmed absent in project boundary' },
+        { key: 'insulation', name: '6. Insulation', status: MRP2_MANUAL_STATUS.insulation, toggleable: true, note: MRP2_MANUAL_STATUS.insulation === 'missing' ? 'Missing data: envelope insulation not modeled' : 'Confirmed absent / excluded' },
+        { key: 'asphalt', name: '7. Asphalt (Hardscape)', status: MRP2_MANUAL_STATUS.asphalt, toggleable: true, note: MRP2_MANUAL_STATUS.asphalt === 'missing' ? 'Missing data: verify site hardscape' : 'Confirmed absent (no asphalt paving)' },
+        { key: 'masonry', name: '8. Masonry', status: MRP2_MANUAL_STATUS.masonry, toggleable: true, note: MRP2_MANUAL_STATUS.masonry === 'missing' ? 'Missing data: verify CMU/brick partitions' : 'Confirmed absent (RC structure)' },
+        { key: 'cladding', name: '9. Cladding', status: MRP2_MANUAL_STATUS.cladding, toggleable: true, note: MRP2_MANUAL_STATUS.cladding === 'missing' ? 'Missing data: verify exterior cladding' : 'Confirmed absent (curtain wall + RC)' }
+      ];
+    }
+
+    function exportComplianceCsv() {
+      const timberPct = parseFloat(document.getElementById('slider-timber').value) || 0;
+      const mrp2Cats = getMrp2NineCategories(timberPct);
+      const top3 = [...LAST_COMPUTED_ROWS].sort((a, b) => b.propKg - a.propKg).slice(0, 3);
+      const lines = [
+        '# CarboRevit Studio — LEED v5 Preliminary Embodied Carbon Assessment Report (A1-A3 Only)',
+        '# References: USGBC LEED v5 BD+C Rating System (Feb 2026, pp. 127-136) & Reference Guide (July 2026, MRp2 p. 378 & MRc2 p. 397)',
+        '# Submittal Alignment: MRp2 Bill of Materials (A1-A3) / MRc2 Option 1 Raw WBLCA CSV & Option 2 Path 1 Summary (Verify <=10% as-built quantity change)',
+        `# Active Source: ${ACTIVE_DATASET_NAME} (Mode: ${DATA_MODE.toUpperCase()})`,
+        `# Top 3 Primary Contributors: ${top3.map((r, i) => `#${i + 1} ${r.shortName} (${r.propKg.toFixed(1)} kg CO2e)`).join(' | ')}`,
+        '',
+        'Dataset,Category_Key,Category_Name,Baseline_kgCO2e,Proposed_kgCO2e,Reduction_Pct,Heatmap_Status'
+      ];
+      LAST_COMPUTED_ROWS.forEach(r => {
+        lines.push(`"${ACTIVE_DATASET_NAME}",${r.id},"${r.name}",${r.baseKg.toFixed(2)},${r.propKg.toFixed(2)},-${r.redPct.toFixed(1)}%,"${r.heat.label}"`);
+      });
+      lines.push('');
+      lines.push('LEED_v5_MRp2_Category,Audit_Status,Notes');
+      mrp2Cats.forEach(c => lines.push(`"${c.name}","${c.status}","${c.note}"`));
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'CarboRevit_Studio_LEEDv5_Preliminary_Report.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // SIMULATION ENGINE (UNIFIED FOR BOTH 3D SYNC & CSV MODES)
+    // =========================================================================
+    function getHeatColor(ratioToBaseline) {
+      if (ratioToBaseline > 0.82) return { hex: '#ef4444', badge: 'bg-red-500/15 text-red-500 border-red-500/30', label: '🔴 Hotspot' };
+      if (ratioToBaseline > 0.62) return { hex: '#f59e0b', badge: 'bg-amber-500/15 text-amber-500 border-amber-500/30', label: '🟠 Medium' };
+      return { hex: '#10b981', badge: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30', label: '🟢 Low-Carbon' };
+    }
+
+    function updateSimulation() {
+      const scmPct = parseFloat(document.getElementById('slider-scm').value);
+      const eafPct = parseFloat(document.getElementById('slider-rebar-eaf').value);
+      const timberPct = parseFloat(document.getElementById('slider-timber').value);
+      const rebarDensityPct = parseFloat(document.getElementById('slider-rebar-density').value);
+      const facadeRedPct = parseFloat(document.getElementById('slider-facade').value);
+      const pvCovPct = parseFloat(document.getElementById('slider-pv').value);
+
+      document.getElementById('lbl-scm').textContent = `${scmPct}% (Concrete GWP -${(scmPct * 0.85).toFixed(0)}%)`;
+      document.getElementById('lbl-rebar-eaf').textContent = `${eafPct}%`;
+      document.getElementById('lbl-timber').textContent = `${timberPct}%`;
+      document.getElementById('lbl-rebar-density').textContent = `${rebarDensityPct}%`;
+      document.getElementById('lbl-facade').textContent = `-${facadeRedPct}%`;
+      document.getElementById('lbl-pv').textContent = `${pvCovPct}% (${Math.round(ROOF_AREA_M2 * pvCovPct / 100)} m²)`;
+
+      const currentRebarGwp = BASELINE_REBAR_GWP * (1 - eafPct / 100.0) + EAF_REBAR_GWP * (eafPct / 100.0);
+      const rebarEafRatio = currentRebarGwp / BASELINE_REBAR_GWP;
+      const concreteGwpFactor = 1.0 - (scmPct * 0.0085);
+
+      let totalBaselineKg = 0.0;
+      let totalProposedKg = 0.0;
+      const computedRows = [];
+
+      if (DATA_MODE === '3d' && LIVE_3D_PAYLOAD) {
+        const entries = Object.entries(LIVE_3D_PAYLOAD.byCat || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+        entries.forEach(([k, baseKg]) => {
+          let propKg = baseKg;
+          if (k === 'concrete') {
+            const timberShare = timberPct / 100.0;
+            const rcShare = 1.0 - timberShare;
+            propKg = baseKg * (rcShare * concreteGwpFactor + timberShare * 0.28);
+          } else if (k === 'structural_steel') {
+            propKg = baseKg * rebarEafRatio * (rebarDensityPct / 100.0);
+          } else if (k === 'glass' || k === 'aluminum_extrusions') {
+            propKg = baseKg * (1.0 - facadeRedPct / 100.0);
+          }
+          totalBaselineKg += baseKg;
+          totalProposedKg += propKg;
+          const redPct = baseKg > 0 ? ((baseKg - propKg) / baseKg * 100.0) : 0.0;
+          const ratio = baseKg > 0 ? (propKg / baseKg) : 1.0;
+          const meta = MRP2_3D_LABELS[k] || { name: k, shortName: k };
+          computedRows.push({ id: k, name: meta.name, shortName: meta.shortName, baseKg, propKg, baseTons: baseKg / 1000, propTons: propKg / 1000, redPct, ratio, heat: getHeatColor(ratio) });
+        });
+      } else {
+        CATEGORIES.forEach(cat => {
+          let baseKg = cat.qty * cat.baseMatGwp;
+          if (cat.rebarRatio > 0) baseKg += (cat.qty * cat.rebarRatio) * BASELINE_REBAR_GWP;
+
+          let propKg = 0.0;
+          if (cat.isConcrete) {
+            const timberShare = cat.canTimber ? (timberPct / 100.0) : 0.0;
+            const rcShare = 1.0 - timberShare;
+            const rcMatKg = (cat.qty * rcShare) * (cat.baseMatGwp * concreteGwpFactor);
+            const rcRebarKg = (cat.qty * rcShare) * (cat.rebarRatio * (rebarDensityPct / 100.0)) * currentRebarGwp;
+            const timberMatKg = (cat.qty * timberShare) * cat.timberGwp;
+            propKg = rcMatKg + rcRebarKg + timberMatKg;
+          } else if (cat.id === 'glazing') {
+            propKg = baseKg * (1.0 - facadeRedPct / 100.0);
+          } else if (cat.id === 'roofs') {
+            propKg = baseKg * (1.0 - (scmPct * 0.006 + facadeRedPct * 0.003));
+          }
+          totalBaselineKg += baseKg;
+          totalProposedKg += propKg;
+          const redPct = baseKg > 0 ? ((baseKg - propKg) / baseKg * 100.0) : 0.0;
+          const ratio = baseKg > 0 ? (propKg / baseKg) : 1.0;
+          computedRows.push({ ...cat, baseKg, propKg, baseTons: baseKg / 1000, propTons: propKg / 1000, redPct, ratio, heat: getHeatColor(ratio) });
+        });
+      }
+
+      const useKgDisplay = totalBaselineKg < 100000; // Show kg CO2e for small 3D models (<100 t), tCO2e for full buildings
+      const fmtVal = (kg) => useKgDisplay ? kg.toLocaleString(undefined, { maximumFractionDigits: 1 }) : (kg / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 });
+      const unitShort = useKgDisplay ? 'kg' : 't';
+      const unitFull = useKgDisplay ? 'kg CO₂e' : 'tCO₂e';
+
+      const totalRedPct = totalBaselineKg > 0 ? ((totalBaselineKg - totalProposedKg) / totalBaselineKg) * 100.0 : 0;
+      const savedKg = totalBaselineKg - totalProposedKg;
+
+      let mrc2Pts = 0;
+      let tierText = 'MRp2 Screening Only (<10%)';
+      let nextTierHint = `${(10.0 - Math.max(0, totalRedPct)).toFixed(1)}% more for Tier 1`;
+      if (totalRedPct >= 40.0) {
+        mrc2Pts = 4; tierText = '🏆 Tier 4 (≥40% Max Decarbonization)'; nextTierHint = 'Top Sensitivity Tier Reached!';
+      } else if (totalRedPct >= 30.0) {
+        mrc2Pts = 3; tierText = 'Tier 3 (≥30% Advanced Reduction)'; nextTierHint = `${(40.0 - totalRedPct).toFixed(1)}% more for Tier 4`;
+      } else if (totalRedPct >= 20.0) {
+        mrc2Pts = 2; tierText = 'Tier 2 (≥20% Significant Reduction)'; nextTierHint = `${(30.0 - totalRedPct).toFixed(1)}% more for Tier 3`;
+      } else if (totalRedPct >= 10.0) {
+        mrc2Pts = 1; tierText = 'Tier 1 (≥10% Base Reduction)'; nextTierHint = `${(20.0 - totalRedPct).toFixed(1)}% more for Tier 2`;
+      }
+
+      const baseDemandKwh = BUILDING_GFA_M2 * 135.0;
+      const annualDemandKwh = baseDemandKwh * (1.0 - (facadeRedPct * 0.0025));
+      const pvYieldKwh = ROOF_AREA_M2 * (pvCovPct / 100.0) * SOLAR_PV_YIELD;
+      const pvOffsetPct = (pvYieldKwh / annualDemandKwh) * 100.0;
+      const netOpCarbonTons = Math.max(0, annualDemandKwh - pvYieldKwh) * TAIPOWER_GRID_EF / 1000.0;
+      const eac1Pts = pvOffsetPct >= 15.0 ? 2 : (pvOffsetPct >= 7.5 ? 1 : 0);
+
+      LAST_COMPUTED_ROWS = computedRows;
+
+      document.getElementById('kpi-proposed-ec').textContent = fmtVal(totalProposedKg);
+      document.getElementById('kpi-proposed-unit').textContent = unitFull;
+      document.getElementById('kpi-baseline-ec').textContent = `${fmtVal(totalBaselineKg)} ${unitFull}`;
+      if (DATA_MODE === '3d' && LIVE_3D_PAYLOAD) {
+        document.getElementById('kpi-sub-metric-label').textContent = '3D Element Coverage:';
+        document.getElementById('kpi-ec-intensity').textContent = `${LIVE_3D_PAYLOAD.counts.included} counted / ${LIVE_3D_PAYLOAD.counts.excluded} excl.`;
+      } else {
+        document.getElementById('kpi-sub-metric-label').textContent = 'Carbon Intensity:';
+        document.getElementById('kpi-ec-intensity').textContent = `${(totalProposedKg / BUILDING_GFA_M2).toFixed(1)} kgCO₂e/m²`;
+      }
+
+      document.getElementById('kpi-reduction-pct').textContent = `${totalRedPct >= 0 ? '-' : '+'}${Math.abs(totalRedPct).toFixed(1)}%`;
+      document.getElementById('kpi-saved-tons').textContent = `(${fmtVal(Math.abs(savedKg))} ${unitShort} ${savedKg >= 0 ? 'saved' : 'added'})`;
+      document.getElementById('kpi-next-tier-hint').textContent = nextTierHint;
+      document.getElementById('kpi-mrc2-points').textContent = mrc2Pts;
+      document.getElementById('kpi-mrc2-tier-badge').textContent = tierText;
+
+      document.getElementById('kpi-op-carbon').textContent = netOpCarbonTons.toFixed(1);
+      document.getElementById('kpi-pv-kwh').textContent = `${Math.round(pvYieldKwh).toLocaleString()} kWh/yr`;
+      document.getElementById('kpi-pv-offset').textContent = `${pvOffsetPct.toFixed(1)}%`;
+      document.getElementById('kpi-eac1-pts').textContent = `Green Energy +${eac1Pts} pt`;
+
+      const gaugeWidth = Math.min(100, Math.max(2, (totalRedPct / 50.0) * 100.0));
+      document.getElementById('tier-progress-fill').style.width = `${gaugeWidth}%`;
+      document.getElementById('gauge-status-text').textContent =
+        `Current Reduction: ${totalRedPct.toFixed(1)}% — Screening Tier: ${mrc2Pts} / 4`;
+
+      // Update SVG Heatmap colors safely in both CSV and 3D modes
+      const mapById = {};
+      computedRows.forEach(r => { mapById[r.id] = r; });
+      const fallbackColor = getHeatColor(totalBaselineKg > 0 ? totalProposedKg / totalBaselineKg : 1).hex;
+      const cFloor = (mapById.floors || mapById.concrete)?.heat.hex || fallbackColor;
+      const cBeam = (mapById.beams || mapById.structural_steel || mapById.concrete)?.heat.hex || fallbackColor;
+      const cCol = (mapById.columns || mapById.structural_steel || mapById.concrete)?.heat.hex || fallbackColor;
+      const cGlaze = (mapById.glazing || mapById.glass || mapById.aluminum_extrusions)?.heat.hex || fallbackColor;
+      const cWall = (mapById.walls || mapById.masonry || mapById.concrete)?.heat.hex || fallbackColor;
+      const cRoof = (mapById.roofs || mapById.insulation)?.heat.hex || '#10b981';
+
+      ['svg-floor-1', 'svg-floor-2', 'svg-floor-3'].forEach(id => document.getElementById(id).setAttribute('fill', cFloor));
+      ['svg-beam-1', 'svg-beam-2', 'svg-beam-3', 'svg-beam-4'].forEach(id => document.getElementById(id).setAttribute('stroke', cBeam));
+      ['svg-col-1', 'svg-col-2', 'svg-col-3'].forEach(id => document.getElementById(id).setAttribute('stroke', cCol));
+      document.getElementById('svg-glazing').setAttribute('fill', cGlaze);
+      document.getElementById('svg-walls').setAttribute('fill', cWall);
+      document.getElementById('svg-roof').setAttribute('fill', cRoof);
+
+      document.getElementById('heatmap-cards-container').innerHTML = computedRows.map(r => `
+        <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-xs font-bold truncate">${r.shortName}</span>
+            <span class="px-1.5 py-0.5 text-[10px] font-semibold rounded border ${r.heat.badge}">${r.heat.label}</span>
+          </div>
+          <div class="flex items-baseline justify-between mt-1.5">
+            <span class="text-sm font-extrabold">${fmtVal(r.propKg)} <span class="text-xs font-normal text-[var(--muted-foreground)]">${unitShort}</span></span>
+            <span class="text-xs font-semibold text-emerald-500">-${r.redPct.toFixed(1)}%</span>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('th-base-unit').textContent = `Baseline (${unitShort})`;
+      document.getElementById('th-prop-unit').textContent = `Proposed (${unitShort})`;
+      document.getElementById('breakdown-table-title').textContent =
+        DATA_MODE === '3d' ? `📊 Live 3D Model Embodied Carbon Breakdown (${LIVE_3D_PAYLOAD.modelName})` : '📊 BIM Category Embodied Carbon Breakdown (CSV Schedule)';
+
+      const maxPropKg = Math.max(1, ...computedRows.map(r => r.propKg));
+      document.getElementById('category-table-body').innerHTML = computedRows.map(r => {
+        const barPct = Math.min(100, Math.round((r.propKg / maxPropKg) * 100));
+        return `
+          <tr>
+            <td class="py-2.5 pr-2 font-semibold">${r.name}</td>
+            <td class="py-2.5 px-2 text-right text-[var(--muted-foreground)]">${fmtVal(r.baseKg)}</td>
+            <td class="py-2.5 px-2 text-right font-bold">${fmtVal(r.propKg)}</td>
+            <td class="py-2.5 px-2 text-right font-bold text-emerald-500">-${r.redPct.toFixed(1)}%</td>
+            <td class="py-2.5 pl-2">
+              <div class="w-full h-2.5 bg-[var(--background)] rounded-full overflow-hidden border border-[var(--border)]">
+                <div class="h-full rounded-full transition-all duration-200" style="width: ${barPct}%; background-color: ${r.heat.hex};"></div>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Live Top 3 Carbon Hotspots
+      const sortedTop3 = [...computedRows].sort((a, b) => b.propKg - a.propKg).slice(0, 3);
+      document.getElementById('top3-hotspots-list').innerHTML = sortedTop3.map((r, idx) => {
+        const sharePct = totalProposedKg > 0 ? (r.propKg / totalProposedKg * 100.0) : 0;
+        const strat = HOTSPOT_STRATEGIES[r.id] || 'Verify regional EPDs and evaluate low-carbon material substitutes.';
+        return `
+          <div class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[var(--foreground)]">#${idx + 1} ${r.shortName}</span>
+              <span class="font-extrabold text-amber-400">${fmtVal(r.propKg)} ${unitFull} (${sharePct.toFixed(1)}%)</span>
+            </div>
+            <div class="text-[11px] text-[var(--muted-foreground)]">
+              <strong class="text-emerald-400">Strategy:</strong> ${strat}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // All 9 LEED v5 MRp2 Material Categories Checklist
+      const mrp2Cats = getMrp2NineCategories(timberPct);
+      const quantifiedCount = mrp2Cats.filter(c => c.status === 'quantified').length;
+      const missingCount = mrp2Cats.filter(c => c.status === 'missing').length;
+      const covBadge = document.getElementById('mrp2-coverage-badge');
+      covBadge.textContent = `${quantifiedCount}/9 Quantified • ${missingCount} Missing Data`;
+      covBadge.className = missingCount > 0
+        ? 'px-2.5 py-1 text-xs font-bold rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0'
+        : 'px-2.5 py-1 text-xs font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shrink-0';
+
+      document.getElementById('mrp2-9cat-grid').innerHTML = mrp2Cats.map(c => {
+        const badgeStyle = c.status === 'quantified'
+          ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+          : (c.status === 'missing'
+            ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+            : 'bg-slate-500/15 text-slate-300 border-slate-500/30');
+        const statusLabel = c.status === 'quantified'
+          ? '✅ Quantified'
+          : (c.status === 'missing' ? '⚠️ Missing Data' : '➖ Confirmed Absent');
+        const clickAttr = c.toggleable ? `onclick="toggleMrp2Status('${c.key}')" title="Click to toggle Missing Data vs. Confirmed Absent"` : '';
+        const cursorClass = c.toggleable ? 'cursor-pointer hover:border-sky-500/50 transition' : '';
+        return `
+          <div ${clickAttr} class="p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] ${cursorClass} flex flex-col justify-between gap-1.5">
+            <span class="font-bold text-[var(--foreground)] truncate">${c.name}</span>
+            <span class="inline-block w-fit px-1.5 py-0.5 text-[10px] font-bold rounded border ${badgeStyle}">${statusLabel}</span>
+            <div class="text-[11px] text-[var(--muted-foreground)] leading-snug">${c.note}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyPreset(mode) {
+      const presets = {
+        baseline: [0, 0, 0, 100, 0, 0],
+        tier1: [15, 30, 0, 100, 14, 65],
+        tier2: [30, 60, 10, 95, 25, 70],
+        tier4: [42, 95, 35, 85, 38, 80]
+      };
+      const [scm, eaf, timber, rebar, facade, pv] = presets[mode];
+      document.getElementById('slider-scm').value = scm;
+      document.getElementById('slider-rebar-eaf').value = eaf;
+      document.getElementById('slider-timber').value = timber;
+      document.getElementById('slider-rebar-density').value = rebar;
+      document.getElementById('slider-facade').value = facade;
+      document.getElementById('slider-pv').value = pv;
+      updateSimulation();
+    }
+
+    updateSimulation();
+  </script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 # CarboRevit: Automated LEED v5 Embodied Carbon (MRp2/MRc2) & Green Energy (EAp1/EAc1) Simulator
 
-**Live Deployment URL:** https://marc60809-creator.github.io/CarboRevit  
+**Live Deployment URLs:**
+- **Unified Studio App (Page 1 + Page 5 Combined with Live 3D Sync):** https://marc60809-creator.github.io/CarboRevit/studio.html
+- **Full Research Portal (Pages 1–5):** https://marc60809-creator.github.io/CarboRevit  
 **Repository:** https://github.com/marc60809-creator/CarboRevit  
 **Project Team:** Chu-Shian Tsau (M11513039), Khaing Thinzar (D11513802), Chin-Yi Yang (R14544029)
 

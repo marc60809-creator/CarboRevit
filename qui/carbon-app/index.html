@@ -2490,6 +2490,36 @@ function renderPanel() {
   $("cats").innerHTML = cats.map(([k, v]) => `
     <div class="row"><span>${CAT_LABEL[k] || k}</span><span>${fmt(v)} kg · ${fmt((v / R.total) * 100, 1)}%</span></div>
     <div class="bar"><i style="width:${(v / max) * 100}%"></i></div>`).join("") || `<span class="muted">Nothing counted.</span>`;
+
+  // Broadcast live 3D results to unified CarboRevit Studio parent page (no-op when standalone)
+  if (window.parent && window.parent !== window) {
+    try {
+      const byIfcClass = {};
+      for (const r of inc) {
+        const cls = r.ifcClass || "MESH";
+        if (!byIfcClass[cls]) byIfcClass[cls] = { count: 0, vol_m3: 0, matGwp_kg: 0, rebar_kg: 0, rebarGwp_kg: 0, totalGwp_kg: 0 };
+        byIfcClass[cls].count += 1;
+        byIfcClass[cls].vol_m3 += (r.materialVolume_m3 || r.volumeModel_m3 || 0);
+        byIfcClass[cls].matGwp_kg += (r.gwpMaterial || 0);
+        byIfcClass[cls].rebar_kg += (r.rebar_kg || 0);
+        byIfcClass[cls].rebarGwp_kg += (r.gwpRebar || 0);
+        byIfcClass[cls].totalGwp_kg += (r.gwp || 0);
+      }
+      window.parent.postMessage({
+        type: "CARBOREVIT_3D_RESULTS",
+        payload: {
+          modelName: R.modelName,
+          workflow: w.key,
+          total_kg: R.total,
+          totalRebar_kg: R.totalRebar || 0,
+          counts: R.counts,
+          byCat: R.byCat,
+          byIfcClass,
+          issues: (R.issues || []).map((i) => ({ text: i.text, n: i.n })),
+        }
+      }, "*");
+    } catch (e) {}
+  }
 }
 
 function escapeHtml(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
@@ -2730,6 +2760,14 @@ hideStatus();
   const localServer = await fetch("/convert/capabilities").then((r) => r.ok).catch(() => false);
   if (localServer && !busy) runWorkflow("ifc", (token, progress) => fetchModel(DEFAULT_IFC, token, progress));
 })();
+
+// Allow unified parent studio to trigger built-in sample model imports cleanly
+window.addEventListener("message", (ev) => {
+  if (!ev.data || ev.data.type !== "CARBOREVIT_LOAD_SAMPLE" || busy) return;
+  const { url, wf } = ev.data;
+  if (!url || !wf) return;
+  runWorkflow(wf, (token, progress) => fetchModel(url, token, progress));
+});
 </script>
 <script type="text/plain" id="lc-factors">id,name,category,gwp_per_kg,density_kg_m3,source,notes
 concrete_210,Ready-mix concrete 210 kgf/cm2 (~21 MPa),concrete,0.117,2400,Typical industry average (placeholder),~280 kgCO2e/m3. Replace with supplier EPD.
