@@ -2890,9 +2890,16 @@ hideStatus();
   if (localServer && !busy) runWorkflow("ifc", (token, progress) => fetchModel(DEFAULT_IFC, token, progress));
 })();
 
-// Allow unified parent studio to trigger sample imports, dynamic 3D heatmap coloring & snapshot refresh
+// Allow unified parent studio to trigger sample imports, direct file imports, dynamic 3D heatmap coloring & snapshot refresh
 window.addEventListener("message", (ev) => {
   if (!ev.data) return;
+  if (ev.data.type === "CARBOREVIT_IMPORT_FILE" && !busy) {
+    const { name, buffer, wf } = ev.data;
+    if (name && buffer && wf) {
+      runWorkflow(wf, async () => ({ buffer, name }));
+    }
+    return;
+  }
   if (ev.data.type === "CARBOREVIT_LOAD_SAMPLE" && !busy) {
     const { url, wf } = ev.data;
     if (url && wf) runWorkflow(wf, (token, progress) => fetchModel(url, token, progress));

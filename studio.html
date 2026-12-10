@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CarboRevit Studio — Unified 3D Embodied Carbon Viewer &amp; LEED v5 Simulator</title>
+  <title>CarboRevit Studio — Live 3D .IFC Carbon Heatmap &amp; LEED v5 Simulator</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -20,7 +20,7 @@
   <div class="max-w-7xl mx-auto space-y-5">
 
     <!-- ======================================================================= -->
-    <!-- UNIFIED STUDIO TOP NAVIGATION & QUICK JUMP BAR                          -->
+    <!-- UNIFIED STUDIO TOP HEADER                                               -->
     <!-- ======================================================================= -->
     <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div class="space-y-1">
@@ -35,143 +35,158 @@
           </span>
         </div>
         <h1 class="text-lg md:text-xl font-bold">
-          Unified 3D Embodied Carbon Viewer &amp; LEED v5 Decarbonization Simulator
+          Unified 3D .IFC Carbon Heatmap Analysis &amp; LEED v5 Decarbonization Simulator
         </h1>
         <p class="text-xs text-[var(--muted-foreground)]">
-          Step 1: Inspect &amp; quantify your 3D BIM/CAD model below (auto-syncs live!) → Step 2: Run early-stage What-If decarbonization swaps, Top-3 Hotspots &amp; 9-Category MRp2 audit.
+          Import any <strong>.IFC</strong> (or <code>.obj .3dm .dxf .glb .stl .dwg</code>) directly into the <strong>Interactive 3D Carbon Heatmap</strong> below—then drag What-If sliders side-by-side to watch your 3D building re-color live &amp; recalculate LEED v5 MRp2/MRc2 scores.
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <a href="#section-3d-viewer" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 hover:bg-sky-500/25 transition">
-          🧊 1. 3D Viewer
-        </a>
-        <a href="#section-whatif" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 transition">
-          🎛️ 2. What-If Simulator
-        </a>
-        <a href="#section-mrp2" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 hover:bg-amber-500/25 transition">
-          📋 3. MRp2 / MRc2 Audit
-        </a>
-        <a href="index.html" class="px-3 py-1.5 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition">
+        <label class="px-3.5 py-2 text-xs font-bold rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition cursor-pointer shadow-sm">
+          📂 Import .IFC Model
+          <input id="direct-ifc-input" type="file" accept=".ifc" class="hidden" onchange="handleDirect3DFileUpload(event, 'ifc')" />
+        </label>
+        <label class="px-3 py-2 text-xs font-bold rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/40 hover:bg-sky-500/25 transition cursor-pointer">
+          🧊 Import 3D (.obj/.3dm/.dxf)
+          <input id="direct-mesh-input" type="file" accept=".dwg,.dxf,.3dm,.glb,.gltf,.obj,.stl,.ifc" class="hidden" onchange="handleDirect3DFileUpload(event, 'test')" />
+        </label>
+        <a href="index.html" class="px-3 py-2 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-80 transition">
           ← Research Portal
         </a>
       </div>
     </div>
 
     <!-- ======================================================================= -->
-    <!-- SECTION 1: EMBEDDED 3D EMBODIED CARBON VIEWER (FORMERLY PAGE 5)         -->
+    <!-- QUICK SAMPLES, CSV VALIDATOR & PRESET BAR                               -->
     <!-- ======================================================================= -->
-    <section id="section-3d-viewer" class="space-y-3">
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm space-y-3">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">🧊 Step 1 • Client-Side 3D Embodied Carbon Viewer (LEED v5 MRp2, A1–A3)</span>
-              <span class="px-2 py-0.5 text-[11px] font-semibold rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                Auto-Syncs to Simulator Below
-              </span>
-            </div>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-              Click a <strong>1-Click Sample</strong> below to load directly into the 3D viewer, or import your own <strong class="text-emerald-400">.ifc (Recommended)</strong> / <code>.dwg .dxf .3dm .obj .glb .stl</code> file locally (zero cloud uploads).
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="load3DSample('samples/archicad3D.ifc', 'ifc')"
-              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition">
-              🏗️ Load Sample .IFC (Archicad)
-            </button>
-            <button onclick="load3DSample('samples/test_model.obj', 'test')"
-              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/40 hover:bg-sky-500/25 transition">
-              🧊 Load .OBJ (19,090.4 kg)
-            </button>
-            <button onclick="load3DSample('samples/test_model.3dm', 'test')"
-              class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
-              🦏 Load .3DM
-            </button>
-            <button onclick="load3DSample('samples/test_model.dxf', 'test')"
-              class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
-              📐 Load .DXF
-            </button>
-            <a href="qui/carbon-app/index.html" target="_blank"
-              class="px-3 py-1.5 text-xs font-bold rounded-lg border border-sky-500/40 text-sky-400 hover:bg-sky-500/10 transition">
-              Fullscreen ↗
-            </a>
-          </div>
-        </div>
-
-        <!-- Compact 3-Column .IFC Recommended Callout -->
-        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-3 grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div>
-            <strong class="text-emerald-400">⭐ Why .IFC is Recommended:</strong>
-            <span class="text-[var(--muted-foreground)]"> Runs 100% locally in browser with <strong>zero <code>.cmd</code></strong> across Revit (<code>File &gt; Export &gt; IFC</code>), SketchUp, Archicad &amp; Rhino.</span>
-          </div>
-          <div>
-            <strong class="text-sky-400">🎯 BIM-Class Rebar Accuracy:</strong>
-            <span class="text-[var(--muted-foreground)]"> Preserves <code>IfcColumn 200</code>, <code>IfcBeam 160</code>, <code>IfcSlab 90</code>, <code>IfcWall 80 kg/m³</code> &amp; auto-excludes furniture/MEP.</span>
-          </div>
-          <div>
-            <strong class="text-amber-400">🔗 Live Sync + Downloads:</strong>
-            <span class="text-[var(--muted-foreground)]"> Importing any model auto-updates Step 2 &amp; Step 3 below. Download: </span>
-            <a href="qui/carbon-app/samples/archicad3D.ifc" download class="underline text-emerald-400 font-semibold">.ifc</a> ·
-            <a href="qui/carbon-app/samples/test_model.obj" download class="underline text-sky-400 font-semibold">.obj</a> ·
-            <a href="qui/carbon-app/samples/test_model.3dm" download class="underline text-sky-400 font-semibold">.3dm</a> ·
-            <a href="qui/carbon-app/samples/test_model.dxf" download class="underline text-sky-400 font-semibold">.dxf</a>
-          </div>
-        </div>
-
-        <!-- Live 3D Viewer Iframe -->
-        <div class="w-full h-[70vh] min-h-[600px] rounded-lg overflow-hidden border border-[var(--border)] bg-[#eceae5]">
-          <iframe id="carbon-viewer-iframe" src="qui/carbon-app/index.html" class="w-full h-full border-0" title="CarboRevit Embodied Carbon 3D Viewer"></iframe>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================= -->
-    <!-- LIVE SYNC & CSV DATA SOURCE BAR (BRIDGING 3D VIEWER <-> SIMULATOR)      -->
-    <!-- ======================================================================= -->
-    <section id="section-whatif" class="space-y-5">
-      <div class="bg-[var(--card)] border border-emerald-500/35 rounded-xl p-4 shadow-sm space-y-3">
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-          <div>
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">🔗 Step 2 • Active Data Source &amp; CSV Schema Validator</span>
-              <span id="active-source-pill" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                CSV Mode: 8-Story RC Office (Default)
-              </span>
-            </div>
-            <p id="active-model-subtitle" class="text-xs text-[var(--muted-foreground)] mt-1">
-              Import any 3D model above to auto-sync live quantities, OR load/upload a Revit schedule CSV below to simulate early-stage What-If material swaps.
-            </p>
-          </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <label class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500 text-white hover:bg-sky-600 transition cursor-pointer">
-              📤 Upload Revit CSV
-              <input id="csv-file-input" type="file" accept=".csv" class="hidden" onchange="handleCsvFileUpload(event)" />
-            </label>
-            <button onclick="loadSampleDataset('8story')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
-              🏢 8-Story RC Sample
-            </button>
-            <button onclick="loadSampleDataset('12story')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition">
-              🏙️ 12-Story Tower CSV
-            </button>
-            <button onclick="loadSampleDataset('invalid')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-red-500/40 bg-red-500/10 text-red-400 hover:bg-red-500/20 transition">
-              ⚠️ Test Invalid CSV
-            </button>
-            <button onclick="exportComplianceCsv()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition">
-              ⬇️ Export Preliminary Report (.CSV)
-            </button>
-          </div>
-        </div>
-        <!-- Dynamic Sync / Validation Banner -->
-        <div id="validation-alert-box" class="hidden rounded-lg p-3 text-xs border"></div>
-      </div>
-
-      <!-- Preset Quick-Apply Header -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+    <div class="bg-[var(--card)] border border-emerald-500/35 rounded-xl p-4 shadow-sm space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
-          <h2 class="text-base font-bold">🎛️ LEED v5 What-If Decarbonization &amp; Green Energy Simulator</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">
-            Apply quick benchmark presets or drag sliders below to test low-carbon concrete, recycled EAF steel, mass timber &amp; rooftop solar PV.
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">🔗 Active Model Source</span>
+            <span id="active-source-pill" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              CSV Mode: 8-Story RC Office (Default)
+            </span>
+          </div>
+          <p id="active-model-subtitle" class="text-xs text-[var(--muted-foreground)] mt-1">
+            Click <strong>Load Sample .IFC</strong> or <strong>Import .IFC Model</strong> to render directly on the 3D Heatmap Analysis below, or test Revit CSV schedules.
           </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="load3DSample('samples/archicad3D.ifc', 'ifc')"
+            class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition">
+            🏗️ Load Sample .IFC (Archicad)
+          </button>
+          <button onclick="load3DSample('samples/test_model.obj', 'test')"
+            class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/40 hover:bg-sky-500/25 transition">
+            🧊 Sample .OBJ (19,090.4 kg)
+          </button>
+          <button onclick="load3DSample('samples/test_model.3dm', 'test')"
+            class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+            🦏 .3DM
+          </button>
+          <button onclick="load3DSample('samples/test_model.dxf', 'test')"
+            class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+            📐 .DXF
+          </button>
+          <span class="text-[var(--border)] hidden sm:inline">|</span>
+          <label class="px-2.5 py-1.5 text-xs font-bold rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-400 hover:bg-sky-500/20 transition cursor-pointer">
+            📤 Revit CSV
+            <input id="csv-file-input" type="file" accept=".csv" class="hidden" onchange="handleCsvFileUpload(event)" />
+          </label>
+          <button onclick="loadSampleDataset('8story')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+            🏢 8-Story RC
+          </button>
+          <button onclick="loadSampleDataset('12story')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+            🏙️ 12-Story
+          </button>
+          <button onclick="loadSampleDataset('invalid')" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg border border-red-500/40 bg-red-500/10 text-red-400 hover:bg-red-500/20 transition">
+            ⚠️ Invalid CSV
+          </button>
+          <button onclick="exportComplianceCsv()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition">
+            ⬇️ Export Report (.CSV)
+          </button>
+        </div>
+      </div>
+      <!-- Dynamic Sync / Validation Banner -->
+      <div id="validation-alert-box" class="hidden rounded-lg p-3 text-xs border"></div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- TOP KPI SCORECARD ROW & MRc2 PROGRESS GAUGE                             -->
+    <!-- ======================================================================= -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">Preliminary Embodied Carbon (A1–A3)</span>
+          <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">Preliminary</span>
+        </div>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="kpi-proposed-ec" class="text-2xl font-bold">1,057.1</span>
+          <span id="kpi-proposed-unit" class="text-xs font-semibold text-[var(--muted-foreground)]">tCO₂e</span>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">
+          Baseline Reference: <span id="kpi-baseline-ec" class="font-semibold">1,248.4 tCO₂e</span>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)]">
+          <span id="kpi-sub-metric-label">Carbon Intensity:</span> <span id="kpi-ec-intensity" class="font-semibold text-[var(--foreground)]">220.2 kgCO₂e/m²</span>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
+        <div class="text-xs font-medium text-[var(--muted-foreground)]">Sensitivity Carbon Reduction (MRc2)</div>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="kpi-reduction-pct" class="text-2xl font-bold text-emerald-500">-15.3%</span>
+          <span id="kpi-saved-tons" class="text-xs font-semibold text-emerald-500">(191.3 t saved)</span>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-2">
+          Next Tier Benchmark: <span id="kpi-next-tier-hint" class="font-semibold text-[var(--foreground)]">4.7% more for Tier 2</span>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">LEED v5 MRc2 Screening</span>
+          <span class="px-2 py-0.5 text-xs font-bold rounded bg-sky-500/15 text-sky-400">MRp2 Audit</span>
+        </div>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="kpi-mrc2-points" class="text-3xl font-extrabold text-emerald-500">1</span>
+          <span class="text-sm font-semibold text-[var(--muted-foreground)]">/ 4 Tiers*</span>
+        </div>
+        <div id="kpi-mrc2-tier-badge" class="text-xs font-semibold mt-1 text-sky-500">
+          Tier 1 (≥10% Reduction)
+        </div>
+        <div class="text-[10px] text-[var(--muted-foreground)] mt-0.5">
+          *USGBC Feb 2026 MRc2: up to 6 pts NC / 8 pts C&amp;S
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-[var(--muted-foreground)]">Operational Carbon &amp; Solar PV (EAp1)</span>
+          <span id="kpi-eac1-pts" class="px-2 py-0.5 text-xs font-bold rounded bg-amber-500/15 text-amber-500">Green Energy +1 pt</span>
+        </div>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="kpi-op-carbon" class="text-2xl font-bold">265.7</span>
+          <span class="text-xs font-semibold text-[var(--muted-foreground)]">tCO₂e/yr</span>
+        </div>
+        <div class="text-xs text-[var(--muted-foreground)] mt-1">
+          Solar PV Yield: <span id="kpi-pv-kwh" class="font-semibold text-emerald-500">72,150 kWh/yr</span>
+          (<span id="kpi-pv-offset">11.8%</span> offset)
+        </div>
+      </div>
+    </div>
+
+    <!-- LEED v5 MRc2 Tier Progress Gauge + Presets -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+        <div>
+          <div class="text-sm font-bold">
+            LEED v5 MRc2 Embodied Carbon Sensitivity Benchmarks (10% / 20% / 30% / 40%)
+          </div>
+          <div id="gauge-status-text" class="text-xs font-semibold text-emerald-500">
+            Current Reduction: 15.3% — Screening Tier: 1 / 4
+          </div>
         </div>
         <div class="flex flex-wrap gap-2">
           <button onclick="applyPreset('baseline')" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
@@ -189,345 +204,305 @@
         </div>
       </div>
 
-      <!-- Top KPI Scorecard Row -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-xs font-medium text-[var(--muted-foreground)]">Preliminary Embodied Carbon (A1–A3)</span>
-            <span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">Preliminary</span>
-          </div>
-          <div class="flex items-baseline gap-2 mt-1">
-            <span id="kpi-proposed-ec" class="text-2xl font-bold">1,057.1</span>
-            <span id="kpi-proposed-unit" class="text-xs font-semibold text-[var(--muted-foreground)]">tCO₂e</span>
-          </div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-1">
-            Baseline Reference: <span id="kpi-baseline-ec" class="font-semibold">1,248.4 tCO₂e</span>
-          </div>
-          <div class="text-xs text-[var(--muted-foreground)]">
-            <span id="kpi-sub-metric-label">Carbon Intensity:</span> <span id="kpi-ec-intensity" class="font-semibold text-[var(--foreground)]">220.2 kgCO₂e/m²</span>
-          </div>
-        </div>
-
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
-          <div class="text-xs font-medium text-[var(--muted-foreground)]">Sensitivity Carbon Reduction (MRc2)</div>
-          <div class="flex items-baseline gap-2 mt-1">
-            <span id="kpi-reduction-pct" class="text-2xl font-bold text-emerald-500">-15.3%</span>
-            <span id="kpi-saved-tons" class="text-xs font-semibold text-emerald-500">(191.3 t saved)</span>
-          </div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-2">
-            Next Tier Benchmark: <span id="kpi-next-tier-hint" class="font-semibold text-[var(--foreground)]">4.7% more for 2 tiers</span>
-          </div>
-        </div>
-
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-[var(--muted-foreground)]">LEED v5 MRc2 Screening</span>
-            <span class="px-2 py-0.5 text-xs font-bold rounded bg-sky-500/15 text-sky-400">MRp2 Audit</span>
-          </div>
-          <div class="flex items-baseline gap-2 mt-1">
-            <span id="kpi-mrc2-points" class="text-3xl font-extrabold text-emerald-500">1</span>
-            <span class="text-sm font-semibold text-[var(--muted-foreground)]">/ 4 Tiers*</span>
-          </div>
-          <div id="kpi-mrc2-tier-badge" class="text-xs font-semibold mt-1 text-sky-500">
-            Tier 1 (≥10% Reduction)
-          </div>
-          <div class="text-[10px] text-[var(--muted-foreground)] mt-0.5">
-            *USGBC Feb 2026 MRc2: up to 6 pts NC / 8 pts C&amp;S
-          </div>
-        </div>
-
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-medium text-[var(--muted-foreground)]">Operational Carbon &amp; Solar PV (EAp1)</span>
-            <span id="kpi-eac1-pts" class="px-2 py-0.5 text-xs font-bold rounded bg-amber-500/15 text-amber-500">Green Energy +1 pt</span>
-          </div>
-          <div class="flex items-baseline gap-2 mt-1">
-            <span id="kpi-op-carbon" class="text-2xl font-bold">265.7</span>
-            <span class="text-xs font-semibold text-[var(--muted-foreground)]">tCO₂e/yr</span>
-          </div>
-          <div class="text-xs text-[var(--muted-foreground)] mt-1">
-            Solar PV Yield: <span id="kpi-pv-kwh" class="font-semibold text-emerald-500">72,150 kWh/yr</span>
-            (<span id="kpi-pv-offset">11.8%</span> offset)
-          </div>
-        </div>
+      <div class="relative h-5 w-full bg-[var(--background)] border border-[var(--border)] rounded-full overflow-hidden">
+        <div id="tier-progress-fill" class="h-full bg-emerald-500 transition-all duration-200" style="width: 30.6%;"></div>
+        <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-[var(--foreground)]/40" style="left: 20%;"></div>
+        <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-[var(--foreground)]/40" style="left: 40%;"></div>
+        <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-[var(--foreground)]/40" style="left: 60%;"></div>
+        <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-[var(--foreground)]/40" style="left: 80%;"></div>
       </div>
 
-      <!-- LEED v5 MRc2 Tier Progress Gauge -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-          <div class="text-sm font-bold">
-            LEED v5 MRc2 Embodied Carbon Sensitivity Benchmarks (10% / 20% / 30% / 40%)
-          </div>
-          <div id="gauge-status-text" class="text-xs font-semibold text-emerald-500">
-            Current Reduction: 15.3% — Exceeds 10% Benchmark
-          </div>
-        </div>
-
-        <div class="relative h-6 w-full bg-[var(--background)] border border-[var(--border)] rounded-full overflow-hidden">
-          <div id="tier-progress-fill" class="h-full bg-emerald-500 transition-all duration-200" style="width: 30.6%;"></div>
-          <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-[var(--foreground)]/40" style="left: 20%;"></div>
-          <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-[var(--foreground)]/40" style="left: 40%;"></div>
-          <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-[var(--foreground)]/40" style="left: 60%;"></div>
-          <div class="absolute top-0 bottom-0 border-l-2 border-dashed border-[var(--foreground)]/40" style="left: 80%;"></div>
-        </div>
-
-        <div class="grid grid-cols-5 text-xs text-[var(--muted-foreground)] mt-2 font-medium">
-          <div>0% (MRp2 Only)</div>
-          <div class="text-left">10% → <span class="font-bold text-[var(--foreground)]">Tier 1</span></div>
-          <div class="text-left">20% → <span class="font-bold text-[var(--foreground)]">Tier 2</span></div>
-          <div class="text-left">30% → <span class="font-bold text-[var(--foreground)]">Tier 3</span></div>
-          <div class="text-left">40%+ → <span class="font-bold text-emerald-500">Tier 4 (Max)</span></div>
-        </div>
+      <div class="grid grid-cols-5 text-xs text-[var(--muted-foreground)] font-medium">
+        <div>0% (MRp2 Only)</div>
+        <div class="text-left">10% → <span class="font-bold text-[var(--foreground)]">Tier 1</span></div>
+        <div class="text-left">20% → <span class="font-bold text-[var(--foreground)]">Tier 2</span></div>
+        <div class="text-left">30% → <span class="font-bold text-[var(--foreground)]">Tier 3</span></div>
+        <div class="text-left">40%+ → <span class="font-bold text-emerald-500">Tier 4 (Max)</span></div>
       </div>
-
-      <!-- Main 2-Column Interactive Workspace -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <!-- Sliders -->
-        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-5">
-          <div class="border-b border-[var(--border)] pb-3">
-            <h2 class="text-base font-bold">🎛️ Early-Stage What-If Decarbonization Sliders</h2>
-            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
-              Works live on BOTH synced 3D models (Step 1) and Revit CSV schedules!
-            </p>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-xs font-semibold">
-              <span>1. Low-Carbon Concrete SCM (Slag / Fly Ash %)</span>
-              <span id="lbl-scm" class="text-emerald-500 font-bold">15% (Concrete GWP -13%)</span>
-            </div>
-            <input id="slider-scm" type="range" min="0" max="50" step="1" value="15" oninput="updateSimulation()"
-              class="w-full accent-emerald-500 cursor-pointer" />
-            <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
-              <span>0% (Ordinary Portland)</span>
-              <span>50% (High-SCM Low-Carbon Mix)</span>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-xs font-semibold">
-              <span>2. Recycled EAF Rebar (Reinforcing Steel Bar) %</span>
-              <span id="lbl-rebar-eaf" class="text-emerald-500 font-bold">30%</span>
-            </div>
-            <input id="slider-rebar-eaf" type="range" min="0" max="100" step="5" value="30" oninput="updateSimulation()"
-              class="w-full accent-emerald-500 cursor-pointer" />
-            <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
-              <span>0% (Virgin BF 1.99 kg/kg)</span>
-              <span>100% (Green EAF 0.95 kg/kg)</span>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-xs font-semibold">
-              <span>3. Mass Timber (CLT Slab / Glulam Beam) Swap %</span>
-              <span id="lbl-timber" class="text-sky-500 font-bold">0%</span>
-            </div>
-            <input id="slider-timber" type="range" min="0" max="70" step="5" value="0" oninput="updateSimulation()"
-              class="w-full accent-sky-500 cursor-pointer" />
-            <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
-              <span>0% (All-RC Structure)</span>
-              <span>70% (Hybrid RC Core + CLT)</span>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-xs font-semibold">
-              <span>4. LOD 200 Parametric Rebar Density Factor</span>
-              <span id="lbl-rebar-density" class="text-amber-500 font-bold">100%</span>
-            </div>
-            <input id="slider-rebar-density" type="range" min="75" max="120" step="5" value="100" oninput="updateSimulation()"
-              class="w-full accent-amber-500 cursor-pointer" />
-            <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
-              <span>75% (Span-Optimized)</span>
-              <span>120% (Conservative Heavy)</span>
-            </div>
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-xs font-semibold">
-              <span>5. Recycled Aluminum &amp; Low-E Facade Carbon Cut</span>
-              <span id="lbl-facade" class="text-sky-500 font-bold">-14%</span>
-            </div>
-            <input id="slider-facade" type="range" min="0" max="45" step="1" value="14" oninput="updateSimulation()"
-              class="w-full accent-sky-500 cursor-pointer" />
-            <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
-              <span>0% (Standard Double Glazing)</span>
-              <span>45% (Recycled Frame + Triple Low-E)</span>
-            </div>
-          </div>
-
-          <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
-            <div class="flex justify-between text-xs font-semibold">
-              <span>6. Rooftop Solar PV Coverage % (LEED v5 EAp1/EAc1)</span>
-              <span id="lbl-pv" class="text-emerald-500 font-bold">65% (390 m²)</span>
-            </div>
-            <input id="slider-pv" type="range" min="0" max="85" step="5" value="65" oninput="updateSimulation()"
-              class="w-full accent-emerald-500 cursor-pointer" />
-            <div class="flex justify-between text-xs text-[var(--muted-foreground)]">
-              <span>0% (No On-Site PV)</span>
-              <span>85% (Maximized Rooftop PV)</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Heatmap & Category Breakdown -->
-        <div class="lg:col-span-7 space-y-5">
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-              <div>
-                <h2 class="text-base font-bold">🏢 Interactive Carbon Heatmap Summary (Röck et al., 2018)</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">
-                  Dynamically color-codes active categories into Red (Hotspot &gt;82%), Amber (Medium 62–82%), and Emerald (Low-Carbon ≤62%)
-                </p>
-              </div>
-              <div class="flex items-center gap-3 text-xs font-semibold">
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-red-500 inline-block"></span>Hotspot</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span>Medium</span>
-                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span>Low-Carbon</span>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-              <div id="heatmap-preview-box" class="md:col-span-5 flex flex-col items-center justify-center bg-[var(--background)] border border-[var(--border)] rounded-lg p-3 relative min-h-[250px]">
-                <!-- Live Rendered Imported 3D Model View (shown automatically in 3D Mode) -->
-                <div id="live-3d-preview-wrap" class="hidden w-full flex flex-col items-center gap-2">
-                  <img id="live-3d-preview-img" src="" alt="Rendered Imported 3D Model Carbon Heatmap"
-                    class="w-full h-[215px] object-contain rounded-md border border-[var(--border)] bg-[#eceae5]" />
-                  <div class="w-full flex items-center justify-between gap-2 text-[11px]">
-                    <span id="live-3d-preview-caption" class="text-sky-400 font-semibold truncate">Live 3D Model</span>
-                    <button onclick="request3DSnapshot()"
-                      class="px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-80 transition shrink-0">
-                      📷 Sync Angle
-                    </button>
-                  </div>
-                </div>
-                <!-- Schematic SVG Fallback (shown only in CSV Mode when no 3D file is imported) -->
-                <svg id="svg-heatmap-fallback" viewBox="0 0 260 270" class="w-full max-w-[230px] h-auto">
-                  <polygon id="svg-roof" points="130,18 225,62 130,106 35,62" fill="#10b981" fill-opacity="0.85" stroke="#0f172a" stroke-width="1.5" />
-                  <text x="130" y="65" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">Roof + Solar PV</text>
-                  <polygon id="svg-walls" points="35,62 130,106 130,242 35,198" fill="#10b981" fill-opacity="0.35" stroke="#334155" stroke-width="1.5" />
-                  <polygon id="svg-glazing" points="130,106 225,62 225,198 130,242" fill="#f59e0b" fill-opacity="0.40" stroke="#334155" stroke-width="1.5" />
-                  <polygon id="svg-floor-1" points="45,105 130,145 215,105 130,65" fill="#ef4444" fill-opacity="0.82" stroke="#1e293b" stroke-width="1.2" />
-                  <polygon id="svg-floor-2" points="45,148 130,188 215,148 130,108" fill="#ef4444" fill-opacity="0.82" stroke="#1e293b" stroke-width="1.2" />
-                  <polygon id="svg-floor-3" points="45,191 130,231 215,191 130,151" fill="#ef4444" fill-opacity="0.82" stroke="#1e293b" stroke-width="1.2" />
-                  <line id="svg-beam-1" x1="45" y1="105" x2="130" y2="145" stroke="#ef4444" stroke-width="4" />
-                  <line id="svg-beam-2" x1="130" y1="145" x2="215" y2="105" stroke="#ef4444" stroke-width="4" />
-                  <line id="svg-beam-3" x1="45" y1="148" x2="130" y2="188" stroke="#ef4444" stroke-width="4" />
-                  <line id="svg-beam-4" x1="130" y1="188" x2="215" y2="148" stroke="#ef4444" stroke-width="4" />
-                  <line id="svg-col-1" x1="52" y1="70" x2="52" y2="205" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
-                  <line id="svg-col-2" x1="130" y1="106" x2="130" y2="242" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
-                  <line id="svg-col-3" x1="208" y1="70" x2="208" y2="205" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
-                </svg>
-              </div>
-              <div id="heatmap-cards-container" class="md:col-span-7 grid grid-cols-2 gap-2.5"></div>
-            </div>
-          </div>
-
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
-            <h2 id="breakdown-table-title" class="text-base font-bold mb-3">📊 Embodied Carbon Breakdown by Category</h2>
-            <div class="overflow-x-auto">
-              <table class="w-full text-xs text-left border-collapse">
-                <thead>
-                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                    <th class="py-2 pr-2">Category / Material</th>
-                    <th id="th-base-unit" class="py-2 px-2 text-right">Baseline (t)</th>
-                    <th id="th-prop-unit" class="py-2 px-2 text-right">Proposed (t)</th>
-                    <th class="py-2 px-2 text-right">Reduction (%)</th>
-                    <th class="py-2 pl-2 w-36">Relative Carbon Impact</th>
-                  </tr>
-                </thead>
-                <tbody id="category-table-body" class="divide-y divide-[var(--border)]"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    </div>
 
     <!-- ======================================================================= -->
-    <!-- SECTION 3: LEED v5 MRp2 & MRc2 COMPLIANCE AUDIT PANEL                   -->
+    <!-- MAIN UNIFIED 2-COLUMN WORKSPACE:                                        -->
+    <!-- LEFT: 6 WHAT-IF SLIDERS | RIGHT: LIVE 3D .IFC HEATMAP ANALYSIS DIRECTLY -->
     <!-- ======================================================================= -->
-    <section id="section-mrp2" class="space-y-5">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
-          <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
-            <div>
-              <h2 class="text-sm font-bold">🔥 Live Top 3 Carbon Hotspots &amp; Reduction Strategies</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">Required by LEED v5 MRp2 (USGBC Feb 2026, pp. 127–128 &amp; Jul 2026, p. 378)</p>
-            </div>
-            <a href="04.pdf" target="_blank" class="px-2.5 py-1 text-[11px] font-bold rounded-md bg-sky-500/15 text-sky-400 border border-sky-500/30 hover:bg-sky-500/25 transition shrink-0">
-              Audit PDF ↗
-            </a>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left Column: What-If Sliders -->
+      <div class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-5">
+        <div class="border-b border-[var(--border)] pb-3">
+          <h2 class="text-base font-bold">🎛️ What-If Decarbonization Sliders</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            Drag sliders to re-color your imported <strong>.IFC / 3D model</strong> live on the right!
+          </p>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold">
+            <span>1. Low-Carbon Concrete SCM (%)</span>
+            <span id="lbl-scm" class="text-emerald-500 font-bold">15% (GWP -13%)</span>
           </div>
-          <div id="top3-hotspots-list" class="space-y-2.5 text-xs"></div>
-          <div class="text-[11px] text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] leading-relaxed">
-            <strong>Assumptions &amp; Boundary Note:</strong> Strict A1–A3 upfront carbon (excludes A4 transport &amp; B–C stages). Values are <strong>preliminary design-stage estimates</strong> using generic ICE/CLF/Taiwan ABRI defaults and assumed LOD 200 rebar ratios—disable auto-rebar when actual reinforcement is modeled.
+          <input id="slider-scm" type="range" min="0" max="50" step="1" value="15" oninput="updateSimulation()"
+            class="w-full accent-emerald-500 cursor-pointer" />
+          <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
+            <span>0% (Ordinary Portland)</span>
+            <span>50% (High-SCM Mix)</span>
           </div>
         </div>
 
-        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold">
+            <span>2. Recycled EAF Rebar (Steel Bar) %</span>
+            <span id="lbl-rebar-eaf" class="text-emerald-500 font-bold">30%</span>
+          </div>
+          <input id="slider-rebar-eaf" type="range" min="0" max="100" step="5" value="30" oninput="updateSimulation()"
+            class="w-full accent-emerald-500 cursor-pointer" />
+          <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
+            <span>0% (Virgin 1.99 kg/kg)</span>
+            <span>100% (EAF 0.95 kg/kg)</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold">
+            <span>3. Mass Timber (CLT / Glulam) Swap %</span>
+            <span id="lbl-timber" class="text-sky-500 font-bold">0%</span>
+          </div>
+          <input id="slider-timber" type="range" min="0" max="70" step="5" value="0" oninput="updateSimulation()"
+            class="w-full accent-sky-500 cursor-pointer" />
+          <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
+            <span>0% (All-RC)</span>
+            <span>70% (Hybrid CLT)</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold">
+            <span>4. LOD 200 Rebar Density Factor</span>
+            <span id="lbl-rebar-density" class="text-amber-500 font-bold">100%</span>
+          </div>
+          <input id="slider-rebar-density" type="range" min="75" max="120" step="5" value="100" oninput="updateSimulation()"
+            class="w-full accent-amber-500 cursor-pointer" />
+          <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
+            <span>75% (Optimized)</span>
+            <span>120% (Heavy)</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold">
+            <span>5. Recycled Al &amp; Low-E Facade Cut</span>
+            <span id="lbl-facade" class="text-sky-500 font-bold">-14%</span>
+          </div>
+          <input id="slider-facade" type="range" min="0" max="45" step="1" value="14" oninput="updateSimulation()"
+            class="w-full accent-sky-500 cursor-pointer" />
+          <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
+            <span>0% (Standard)</span>
+            <span>45% (Recycled + Triple Low-E)</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-2 border-t border-[var(--border)]">
+          <div class="flex justify-between text-xs font-semibold">
+            <span>6. Rooftop Solar PV Coverage % (EAp1)</span>
+            <span id="lbl-pv" class="text-emerald-500 font-bold">65% (390 m²)</span>
+          </div>
+          <input id="slider-pv" type="range" min="0" max="85" step="5" value="65" oninput="updateSimulation()"
+            class="w-full accent-emerald-500 cursor-pointer" />
+          <div class="flex justify-between text-[11px] text-[var(--muted-foreground)]">
+            <span>0% (No PV)</span>
+            <span>85% (Max Roof PV)</span>
+          </div>
+        </div>
+
+        <!-- Compact .IFC Note inside sidebar -->
+        <div class="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] text-[var(--muted-foreground)] space-y-1">
+          <div class="font-bold text-emerald-400">⭐ Why .IFC is Recommended (Zero .cmd)</div>
+          <p>Runs 100% in your browser (no uploads). Preserves BIM classes (<code>IfcColumn 200</code>, <code>IfcBeam 160</code>, <code>IfcSlab 90</code>, <code>IfcWall 80 kg/m³</code> rebar) and auto-excludes furniture &amp; MEP.</p>
+          <div class="pt-1">
+            Download samples:
+            <a href="qui/carbon-app/samples/archicad3D.ifc" download class="underline text-emerald-400 font-semibold">.ifc</a> ·
+            <a href="qui/carbon-app/samples/test_model.obj" download class="underline text-sky-400 font-semibold">.obj</a> ·
+            <a href="qui/carbon-app/samples/test_model.3dm" download class="underline text-sky-400 font-semibold">.3dm</a> ·
+            <a href="qui/carbon-app/samples/test_model.dxf" download class="underline text-sky-400 font-semibold">.dxf</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: LIVE 3D .IFC CARBON HEATMAP ANALYSIS (DIRECTLY INTEGRATED) -->
+      <div class="lg:col-span-8 space-y-5">
+        <div class="bg-[var(--card)] border border-sky-500/35 rounded-xl p-5 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 class="text-sm font-bold">📋 All 9 LEED v5 MRp2 Material Categories Checklist</h2>
+              <h2 class="text-base font-bold">🔥 Live Interactive 3D Carbon Heatmap Analysis (Röck et al., 2018)</h2>
               <p class="text-xs text-[var(--muted-foreground)]">
-                Auto-syncs with Step 1 3D Viewer &amp; Step 2 CSV · Click unquantified badges to toggle <strong>Missing Data</strong> vs. <strong>Confirmed Absent</strong>
+                Imported <strong>.IFC / 3D models render directly here</strong> (orbit, zoom, click any element) and re-color live with Red (Hotspot &gt;82%), Amber (62–82%) &amp; Emerald (≤62%) as you drag sliders!
               </p>
             </div>
-            <span id="mrp2-coverage-badge" class="px-2.5 py-1 text-xs font-bold rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
-              Preliminary Screening
-            </span>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 text-[11px] font-bold">
+                <button id="view-tab-3d" onclick="setHeatmapDisplayMode('3d')"
+                  class="px-2.5 py-1 rounded-md bg-sky-500 text-white transition">
+                  🧊 Live 3D (.IFC)
+                </button>
+                <button id="view-tab-svg" onclick="setHeatmapDisplayMode('svg')"
+                  class="px-2.5 py-1 rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
+                  🏢 CSV Schematic
+                </button>
+              </div>
+              <a href="qui/carbon-app/index.html" target="_blank"
+                class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg border border-sky-500/40 text-sky-400 hover:bg-sky-500/10 transition">
+                Fullscreen ↗
+              </a>
+            </div>
           </div>
-          <div id="mrp2-9cat-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+
+          <!-- Heatmap Legend + Color Mode Toggle (when in 3D mode) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs px-3 py-2 rounded-lg bg-[var(--background)] border border-[var(--border)]">
+            <div class="flex items-center gap-3 font-semibold">
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-red-500 inline-block"></span>Hotspot (&gt;82%)</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span>Medium (62–82%)</span>
+              <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span>Low-Carbon (≤62%)</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-semibold text-sky-400">
+                <input id="toggle-live-recolor" type="checkbox" checked onchange="updateSimulation()" class="accent-emerald-500" />
+                Apply What-If Heatmap Colors to 3D Model
+              </label>
+            </div>
+          </div>
+
+          <!-- LIVE INTERACTIVE 3D VIEWER DIRECTLY INSIDE HEATMAP ANALYSIS -->
+          <div id="live-3d-heatmap-stage" class="w-full h-[540px] rounded-lg overflow-hidden border border-[var(--border)] bg-[#eceae5]">
+            <iframe id="carbon-viewer-iframe" src="qui/carbon-app/index.html" class="w-full h-full border-0" title="Live 3D IFC Carbon Heatmap Viewer"></iframe>
+          </div>
+
+          <!-- SCHEMATIC SVG FALLBACK (for CSV Mode when no 3D file is loaded) -->
+          <div id="csv-svg-heatmap-stage" class="hidden flex justify-center bg-[var(--background)] border border-[var(--border)] rounded-lg p-4">
+            <svg viewBox="0 0 260 270" class="w-full max-w-[260px] h-auto">
+              <polygon id="svg-roof" points="130,18 225,62 130,106 35,62" fill="#10b981" fill-opacity="0.85" stroke="#0f172a" stroke-width="1.5" />
+              <text x="130" y="65" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="bold">Roof + Solar PV</text>
+              <polygon id="svg-walls" points="35,62 130,106 130,242 35,198" fill="#10b981" fill-opacity="0.35" stroke="#334155" stroke-width="1.5" />
+              <polygon id="svg-glazing" points="130,106 225,62 225,198 130,242" fill="#f59e0b" fill-opacity="0.40" stroke="#334155" stroke-width="1.5" />
+              <polygon id="svg-floor-1" points="45,105 130,145 215,105 130,65" fill="#ef4444" fill-opacity="0.82" stroke="#1e293b" stroke-width="1.2" />
+              <polygon id="svg-floor-2" points="45,148 130,188 215,148 130,108" fill="#ef4444" fill-opacity="0.82" stroke="#1e293b" stroke-width="1.2" />
+              <polygon id="svg-floor-3" points="45,191 130,231 215,191 130,151" fill="#ef4444" fill-opacity="0.82" stroke="#1e293b" stroke-width="1.2" />
+              <line id="svg-beam-1" x1="45" y1="105" x2="130" y2="145" stroke="#ef4444" stroke-width="4" />
+              <line id="svg-beam-2" x1="130" y1="145" x2="215" y2="105" stroke="#ef4444" stroke-width="4" />
+              <line id="svg-beam-3" x1="45" y1="148" x2="130" y2="188" stroke="#ef4444" stroke-width="4" />
+              <line id="svg-beam-4" x1="130" y1="188" x2="215" y2="148" stroke="#ef4444" stroke-width="4" />
+              <line id="svg-col-1" x1="52" y1="70" x2="52" y2="205" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+              <line id="svg-col-2" x1="130" y1="106" x2="130" y2="242" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+              <line id="svg-col-3" x1="208" y1="70" x2="208" y2="205" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <!-- Category Heatmap Cards directly beneath the 3D viewer -->
+          <div id="heatmap-cards-container" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <!-- Category Breakdown Table -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm">
+          <h2 id="breakdown-table-title" class="text-base font-bold mb-3">📊 Embodied Carbon Breakdown by Category</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                  <th class="py-2 pr-2">Category / Material</th>
+                  <th id="th-base-unit" class="py-2 px-2 text-right">Baseline (t)</th>
+                  <th id="th-prop-unit" class="py-2 px-2 text-right">Proposed (t)</th>
+                  <th class="py-2 px-2 text-right">Reduction (%)</th>
+                  <th class="py-2 pl-2 w-36">Relative Carbon Impact</th>
+                </tr>
+              </thead>
+              <tbody id="category-table-body" class="divide-y divide-[var(--border)]"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- LEED v5 MRp2 & MRc2 COMPLIANCE AUDIT PANEL                              -->
+    <!-- ======================================================================= -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+          <div>
+            <h2 class="text-sm font-bold">🔥 Live Top 3 Carbon Hotspots &amp; Reduction Strategies</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Required by LEED v5 MRp2 (USGBC Feb 2026, pp. 127–128 &amp; Jul 2026, p. 378)</p>
+          </div>
+          <a href="04.pdf" target="_blank" class="px-2.5 py-1 text-[11px] font-bold rounded-md bg-sky-500/15 text-sky-400 border border-sky-500/30 hover:bg-sky-500/25 transition shrink-0">
+            Audit PDF ↗
+          </a>
+        </div>
+        <div id="top3-hotspots-list" class="space-y-2.5 text-xs"></div>
+        <div class="text-[11px] text-[var(--muted-foreground)] pt-2 border-t border-[var(--border)] leading-relaxed">
+          <strong>Assumptions &amp; Boundary Note:</strong> Strict A1–A3 upfront carbon (excludes A4 transport &amp; B–C stages). Values are <strong>preliminary design-stage estimates</strong> using generic ICE/CLF/Taiwan ABRI defaults and assumed LOD 200 rebar ratios—disable auto-rebar when actual reinforcement is modeled.
         </div>
       </div>
 
-      <!-- Official USGBC Reference Guide (July 2026) Submittal Alignment -->
-      <div class="bg-[var(--card)] border border-sky-500/30 rounded-xl p-5 shadow-sm space-y-3">
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
           <div>
-            <h2 class="text-sm font-bold">📑 USGBC LEED v5 MRp2 &amp; MRc2 Official Submittal Alignment (Reference Guide, July 2026)</h2>
+            <h2 class="text-sm font-bold">📋 All 9 LEED v5 MRp2 Material Categories Checklist</h2>
             <p class="text-xs text-[var(--muted-foreground)]">
-              Direct mapping between CarboRevit Studio outputs and official USGBC MR documentation tables (MRp2 p. 378 &amp; MRc2 p. 397)
+              Auto-syncs with imported .IFC / 3D models &amp; CSV · Click unquantified badges to toggle <strong>Missing Data</strong> vs. <strong>Confirmed Absent</strong>
             </p>
           </div>
-          <a href="LEED_v5_MR_Documentation_Guide_Jul2026.pdf" target="_blank" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 hover:bg-sky-500/25 transition shrink-0">
-            📄 Open USGBC MR Guide PDF ↗
-          </a>
+          <span id="mrp2-coverage-badge" class="px-2.5 py-1 text-xs font-bold rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
+            Preliminary Screening
+          </span>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-            <div class="font-bold text-emerald-400">MRp2 Quantify &amp; Assess (Ref. Guide p. 378)</div>
-            <ul class="list-disc list-inside text-[var(--muted-foreground)] space-y-1 leading-relaxed">
-              <li><strong>Data Hierarchy:</strong> Manufacturer EPDs first; regional/software defaults with justification.</li>
-              <li><strong>3 Primary Contributors + Strategies:</strong> Automated live above &amp; exported in CSV.</li>
-              <li><strong>A1–A3 Deliverable:</strong> WBLCA output or Bill of Materials worksheet (CSV export).</li>
-              <li><strong>Core &amp; Shell:</strong> Communicate measurements &amp; suppliers in IPp4 Tenant Guidelines.</li>
-            </ul>
-          </div>
-          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-            <div class="font-bold text-sky-400">MRc2 Option 1 &amp; 2 (Ref. Guide p. 397)</div>
-            <ul class="list-disc list-inside text-[var(--muted-foreground)] space-y-1 leading-relaxed">
-              <li><strong>Quantity Rule:</strong> Confirm <em>as-constructed</em> quantities OR <em>as-designed</em> within <strong>≤ 10%</strong> change.</li>
-              <li><strong>Option 1 (WBLCA):</strong> Baseline &amp; Proposed LCA reports + raw output file (<strong>CSV</strong>) + assumptions/scope/process.</li>
-              <li><strong>Option 2 (EPD Analysis):</strong> Path 1 Project-Average or Path 2 Materials-Type (Type III EPDs).</li>
-            </ul>
-          </div>
-          <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
-            <div class="font-bold text-amber-400">MRc2 Option 3 &amp; Full MR Scope (pp. 372–433)</div>
-            <ul class="list-disc list-inside text-[var(--muted-foreground)] space-y-1 leading-relaxed">
-              <li><strong>Option 3 (Construction Tracking):</strong> Monthly tracking logs, photos &amp; inbound/outbound shipment logs.</li>
-              <li><strong>Team Credits:</strong> Chu-Shian Tsau (M11513039) · Khaing Thinzar (D11513802) · Chin-Yi Yang (R14544029).</li>
-            </ul>
-          </div>
+        <div id="mrp2-9cat-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+      </div>
+    </div>
+
+    <!-- Official USGBC Reference Guide (July 2026) Submittal Alignment -->
+    <div class="bg-[var(--card)] border border-sky-500/30 rounded-xl p-5 shadow-sm space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
+        <div>
+          <h2 class="text-sm font-bold">📑 USGBC LEED v5 MRp2 &amp; MRc2 Official Submittal Alignment (Reference Guide, July 2026)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            Direct mapping between CarboRevit Studio outputs and official USGBC MR documentation tables (MRp2 p. 378 &amp; MRc2 p. 397)
+          </p>
+        </div>
+        <a href="LEED_v5_MR_Documentation_Guide_Jul2026.pdf" target="_blank" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 hover:bg-sky-500/25 transition shrink-0">
+          📄 Open USGBC MR Guide PDF ↗
+        </a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+          <div class="font-bold text-emerald-400">MRp2 Quantify &amp; Assess (Ref. Guide p. 378)</div>
+          <ul class="list-disc list-inside text-[var(--muted-foreground)] space-y-1 leading-relaxed">
+            <li><strong>Data Hierarchy:</strong> Manufacturer EPDs first; regional/software defaults with justification.</li>
+            <li><strong>3 Primary Contributors + Strategies:</strong> Automated live above &amp; exported in CSV.</li>
+            <li><strong>A1–A3 Deliverable:</strong> WBLCA output or Bill of Materials worksheet (CSV export).</li>
+            <li><strong>Core &amp; Shell:</strong> Communicate measurements &amp; suppliers in IPp4 Tenant Guidelines.</li>
+          </ul>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+          <div class="font-bold text-sky-400">MRc2 Option 1 &amp; 2 (Ref. Guide p. 397)</div>
+          <ul class="list-disc list-inside text-[var(--muted-foreground)] space-y-1 leading-relaxed">
+            <li><strong>Quantity Rule:</strong> Confirm <em>as-constructed</em> quantities OR <em>as-designed</em> within <strong>≤ 10%</strong> change.</li>
+            <li><strong>Option 1 (WBLCA):</strong> Baseline &amp; Proposed LCA reports + raw output file (<strong>CSV</strong>) + assumptions/scope/process.</li>
+            <li><strong>Option 2 (EPD Analysis):</strong> Path 1 Project-Average or Path 2 Materials-Type (Type III EPDs).</li>
+          </ul>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--background)] border border-[var(--border)] space-y-1.5">
+          <div class="font-bold text-amber-400">MRc2 Option 3 &amp; Team Credits</div>
+          <ul class="list-disc list-inside text-[var(--muted-foreground)] space-y-1 leading-relaxed">
+            <li><strong>Option 3 (Construction Tracking):</strong> Monthly tracking logs, photos &amp; inbound/outbound shipment logs.</li>
+            <li><strong>Project Team:</strong> Chu-Shian Tsau (M11513039) · Khaing Thinzar (D11513802) · Chin-Yi Yang (R14544029).</li>
+          </ul>
         </div>
       </div>
-    </section>
+    </div>
 
   </div>
 
   <script>
     // =========================================================================
-    // STATE: SUPPORTS BOTH LIVE 3D VIEWER SYNC MODE AND REVIT CSV MODE
+    // STATE: SUPPORTS BOTH LIVE 3D .IFC MODE AND REVIT CSV MODE
     // =========================================================================
     let DATA_MODE = 'csv'; // 'csv' or '3d'
     let LIVE_3D_PAYLOAD = null;
@@ -638,72 +613,82 @@
     };
 
     // =========================================================================
-    // 3D VIEWER <-> STUDIO BRIDGE (postMessage)
+    // HEATMAP VIEW SWITCHER & DIRECT 3D .IFC FILE IMPORT BRIDGE
     // =========================================================================
+    function setHeatmapDisplayMode(mode) {
+      const stage3d = document.getElementById('live-3d-heatmap-stage');
+      const stageSvg = document.getElementById('csv-svg-heatmap-stage');
+      const tab3d = document.getElementById('view-tab-3d');
+      const tabSvg = document.getElementById('view-tab-svg');
+      const is3D = (mode === '3d');
+
+      stage3d.classList.toggle('hidden', !is3D);
+      stageSvg.classList.toggle('hidden', is3D);
+
+      tab3d.className = is3D
+        ? 'px-2.5 py-1 rounded-md bg-sky-500 text-white transition'
+        : 'px-2.5 py-1 rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition';
+      tabSvg.className = !is3D
+        ? 'px-2.5 py-1 rounded-md bg-emerald-500 text-white transition'
+        : 'px-2.5 py-1 rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition';
+
+      if (is3D) {
+        const iframe = document.getElementById('carbon-viewer-iframe');
+        if (iframe && iframe.contentWindow) {
+          setTimeout(() => {
+            try { iframe.contentWindow.dispatchEvent(new Event('resize')); } catch (e) {}
+          }, 60);
+        }
+      }
+    }
+
     function load3DSample(url, wf) {
+      setHeatmapDisplayMode('3d');
       const iframe = document.getElementById('carbon-viewer-iframe');
       if (iframe && iframe.contentWindow) {
         iframe.contentWindow.postMessage({ type: 'CARBOREVIT_LOAD_SAMPLE', url, wf }, '*');
       }
     }
 
-    function request3DSnapshot() {
+    async function handleDirect3DFileUpload(event, wf) {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+      setHeatmapDisplayMode('3d');
+      const buffer = await file.arrayBuffer();
       const iframe = document.getElementById('carbon-viewer-iframe');
       if (iframe && iframe.contentWindow) {
-        iframe.contentWindow.postMessage({ type: 'CARBOREVIT_CAPTURE_SNAPSHOT' }, '*');
-      }
-    }
-
-    function setHeatmapPreviewVisual(is3D, snapshotUrl, captionText) {
-      const wrap = document.getElementById('live-3d-preview-wrap');
-      const img = document.getElementById('live-3d-preview-img');
-      const cap = document.getElementById('live-3d-preview-caption');
-      const svg = document.getElementById('svg-heatmap-fallback');
-      if (is3D && snapshotUrl) {
-        img.src = snapshotUrl;
-        if (captionText) cap.textContent = captionText;
-        wrap.classList.remove('hidden');
-        svg.classList.add('hidden');
-      } else {
-        wrap.classList.add('hidden');
-        svg.classList.remove('hidden');
+        iframe.contentWindow.postMessage({ type: 'CARBOREVIT_IMPORT_FILE', name: file.name, buffer, wf }, '*', [buffer]);
       }
     }
 
     window.addEventListener('message', (ev) => {
-      if (!ev.data) return;
-      if (ev.data.type === 'CARBOREVIT_3D_SNAPSHOT' && ev.data.snapshot && DATA_MODE === '3d') {
-        const img = document.getElementById('live-3d-preview-img');
-        if (img) img.src = ev.data.snapshot;
-        return;
-      }
-      if (ev.data.type !== 'CARBOREVIT_3D_RESULTS') return;
+      if (!ev.data || ev.data.type !== 'CARBOREVIT_3D_RESULTS') return;
       const p = ev.data.payload;
       if (!p || !p.total_kg || p.total_kg <= 0) return;
 
       DATA_MODE = '3d';
       LIVE_3D_PAYLOAD = p;
-      ACTIVE_DATASET_NAME = `3D Viewer: ${p.modelName}`;
+      ACTIVE_DATASET_NAME = `3D Heatmap: ${p.modelName}`;
       if (p.estGfa > 0) BUILDING_GFA_M2 = p.estGfa;
       if (p.estRoofArea > 0) ROOF_AREA_M2 = p.estRoofArea;
 
-      setHeatmapPreviewVisual(true, p.snapshot, `Live 3D: ${p.modelName}`);
-      // Capture a second crisp snapshot after Three.js finishes fitting the camera
-      setTimeout(() => request3DSnapshot(), 250);
+      // Immediately show the live 3D model directly inside the Heatmap Analysis panel!
+      setHeatmapDisplayMode('3d');
 
       const pill = document.getElementById('active-source-pill');
-      pill.textContent = `🔗 Live 3D Sync: ${p.modelName} (${p.counts.included} el.)`;
+      pill.textContent = `🔗 Live 3D Heatmap: ${p.modelName} (${p.counts.included} el.)`;
       pill.className = 'px-2.5 py-0.5 text-xs font-bold rounded-full bg-sky-500/20 text-sky-400 border border-sky-500/40';
 
       document.getElementById('active-model-subtitle').textContent =
-        `Synced live from Step 1 3D Viewer (${p.modelName} • ${p.counts.included} counted / ${p.counts.excluded} excluded • Baseline: ${p.total_kg.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg CO₂e). Drag sliders below to re-color the 3D model & run What-If reductions!`;
+        `Showing "${p.modelName}" live inside the Interactive 3D Carbon Heatmap (${p.counts.included} counted / ${p.counts.excluded} excluded • Baseline: ${p.total_kg.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg CO₂e). Drag sliders on the left to re-color the 3D building in real time!`;
 
-      showValidationBanner(true, `🔗 Live Synced from 3D Viewer: "${p.modelName}"`, [
+      showValidationBanner(true, `🔥 Live 3D Model Rendered on Heatmap Analysis: "${p.modelName}"`, [
         `Quantified ${p.counts.included} elements (${p.counts.excluded} excluded) totaling ${p.total_kg.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg CO₂e (${(p.total_kg / 1000).toFixed(2)} tCO₂e).`,
-        `Rendered imported 3D model inside the Carbon Heatmap Summary and synced Top-3 Hotspots & All 9 LEED v5 MRp2 Categories.`
+        `Drag any What-If slider on the left (or click a Preset) to dynamically re-color the 3D building & update Top-3 Hotspots and All 9 LEED v5 MRp2 Categories.`
       ]);
 
-      // Reset sliders to Baseline (0% reduction) on fresh 3D sync so user sees exact verified 3D Viewer total first!
+      // Reset sliders to Baseline on fresh import so user sees exact verified baseline first
       applyPreset('baseline');
     });
 
@@ -776,7 +761,7 @@
       }
 
       DATA_MODE = 'csv';
-      setHeatmapPreviewVisual(false);
+      setHeatmapDisplayMode('svg');
       CATEGORIES = newCategories;
       const roofCat = CATEGORIES.find(c => c.id === 'roofs');
       if (roofCat) ROOF_AREA_M2 = roofCat.qty;
@@ -897,7 +882,7 @@
     }
 
     // =========================================================================
-    // SIMULATION ENGINE (UNIFIED FOR BOTH 3D SYNC & CSV MODES)
+    // SIMULATION ENGINE (LIVE 3D RECOLORING + CSV MODE)
     // =========================================================================
     function getHeatColor(ratioToBaseline) {
       if (ratioToBaseline > 0.82) return { hex: '#ef4444', badge: 'bg-red-500/15 text-red-500 border-red-500/30', label: '🔴 Hotspot' };
@@ -913,7 +898,7 @@
       const facadeRedPct = parseFloat(document.getElementById('slider-facade').value);
       const pvCovPct = parseFloat(document.getElementById('slider-pv').value);
 
-      document.getElementById('lbl-scm').textContent = `${scmPct}% (Concrete GWP -${(scmPct * 0.85).toFixed(0)}%)`;
+      document.getElementById('lbl-scm').textContent = `${scmPct}% (GWP -${(scmPct * 0.85).toFixed(0)}%)`;
       document.getElementById('lbl-rebar-eaf').textContent = `${eafPct}%`;
       document.getElementById('lbl-timber').textContent = `${timberPct}%`;
       document.getElementById('lbl-rebar-density').textContent = `${rebarDensityPct}%`;
@@ -974,7 +959,7 @@
         });
       }
 
-      const useKgDisplay = totalBaselineKg < 100000; // Show kg CO2e for small 3D models (<100 t), tCO2e for full buildings
+      const useKgDisplay = totalBaselineKg < 100000;
       const fmtVal = (kg) => useKgDisplay ? kg.toLocaleString(undefined, { maximumFractionDigits: 1 }) : (kg / 1000).toLocaleString(undefined, { maximumFractionDigits: 1 });
       const unitShort = useKgDisplay ? 'kg' : 't';
       const unitFull = useKgDisplay ? 'kg CO₂e' : 'tCO₂e';
@@ -1031,9 +1016,10 @@
       document.getElementById('gauge-status-text').textContent =
         `Current Reduction: ${totalRedPct.toFixed(1)}% — Screening Tier: ${mrc2Pts} / 4`;
 
-      // Push live What-If Red/Amber/Emerald colors into the actual 3D WebGL model when in 3D Mode!
+      // Push live Red/Amber/Emerald heatmap colors directly into the interactive 3D WebGL building!
       if (DATA_MODE === '3d' && LIVE_3D_PAYLOAD) {
-        const isBaseline = (scmPct === 0 && eafPct === 0 && timberPct === 0 && rebarDensityPct === 100 && facadeRedPct === 0);
+        const recolorEnabled = document.getElementById('toggle-live-recolor')?.checked;
+        const isBaseline = !recolorEnabled || (scmPct === 0 && eafPct === 0 && timberPct === 0 && rebarDensityPct === 100 && facadeRedPct === 0);
         const catColors = {};
         computedRows.forEach(r => { catColors[r.id] = r.heat.hex; });
         const iframe = document.getElementById('carbon-viewer-iframe');
@@ -1042,7 +1028,7 @@
         }
       }
 
-      // Update SVG Heatmap colors safely in CSV Mode
+      // Update Schematic SVG colors (CSV mode)
       const mapById = {};
       computedRows.forEach(r => { mapById[r.id] = r; });
       const fallbackColor = getHeatColor(totalBaselineKg > 0 ? totalProposedKg / totalBaselineKg : 1).hex;
