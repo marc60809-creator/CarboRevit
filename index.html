@@ -663,6 +663,29 @@
         </div>
       </div>
 
+      <!-- Visual System Architecture & Actual File Structure Diagrams -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-[var(--card)] border border-sky-500/35 rounded-xl p-4 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-sky-400">CarbonEnergySuite — System Architecture</span>
+            <a href="assets/carbon_energy_suite_architecture.jpg" target="_blank" class="text-xs font-semibold text-sky-400 hover:underline">Open Full Size ↗</a>
+          </div>
+          <a href="assets/carbon_energy_suite_architecture.jpg" target="_blank" class="block overflow-hidden rounded-lg border border-[var(--border)] bg-[#08101e]">
+            <img src="assets/carbon_energy_suite_architecture.jpg" alt="CarbonEnergySuite System Architecture" class="w-full h-auto object-contain hover:opacity-95 transition" />
+          </a>
+        </div>
+
+        <div class="bg-[var(--card)] border border-emerald-500/35 rounded-xl p-4 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">CarbonEnergySuite — Actual File Structure</span>
+            <a href="assets/carbon_energy_suite_file_structure.jpg" target="_blank" class="text-xs font-semibold text-emerald-400 hover:underline">Open Full Size ↗</a>
+          </div>
+          <a href="assets/carbon_energy_suite_file_structure.jpg" target="_blank" class="block overflow-hidden rounded-lg border border-[var(--border)] bg-[#08101e]">
+            <img src="assets/carbon_energy_suite_file_structure.jpg" alt="CarbonEnergySuite Actual File Structure" class="w-full h-auto object-contain hover:opacity-95 transition" />
+          </a>
+        </div>
+      </div>
+
       <!-- 1. Finalized Task & 7. Technology Stack -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 shadow-sm space-y-3">
@@ -1576,7 +1599,11 @@ sequenceDiagram
             ["Designers in Rhino / Grasshopper (or Archicad .pln)", "Rhino 8 (or Archicad IFC Export)", "Grasshopper components (already built, later Rhino package) / built-in IFC export steps"]
           ]
         },
-        note: "【白話講稿】這是我們完整的「三層跨平台交付策略（Who Needs What）」：一般使用者只要有瀏覽器就能免安裝開啟七種 3D 格式與減碳模擬器；Revit 2024 與 SketchUp 2024 使用者解壓縮 carbon-app.zip 執行 .cmd 即可直接轉檔 .rvt/.skp（若 Revit 跳出未簽署訊息選 Always Load，或出現 ACTION NEEDED 提示按 OK 即可）；Rhino 8 已有 Grasshopper 元件，Archicad 也有內建三步驟 IFC 匯出教學。<br/>(English: Here is our complete 'Who Needs What' matrix: browser users get zero-install access to 7 CAD/BIM formats and our live simulator; Windows Revit/SketchUp 2024 users get the carbon-app.zip Desktop Kit (.cmd scripts); and Rhino 8 designers get built Grasshopper components while Archicad users follow our built-in IFC export guide.)"
+        image: {
+          src: "assets/carbon_energy_suite_file_structure.jpg",
+          caption: "CarbonEnergySuite — Actual File Structure (carbon-app, carbon-source, energy-studio, skills & docs)"
+        },
+        note: "【白話講稿】這是我們完整的「三層跨平台交付策略（Who Needs What）」與實際專案資料夾結構：一般使用者只要有瀏覽器就能免安裝開啟七種 3D 格式與減碳模擬器；Revit 2024 與 SketchUp 2024 使用者解壓縮 carbon-app.zip 執行 .cmd 即可直接轉檔 .rvt/.skp（若 Revit 跳出未簽署訊息選 Always Load，或出現 ACTION NEEDED 提示按 OK 即可）；Rhino 8 已有 Grasshopper 元件，Archicad 也有內建三步驟 IFC 匯出教學。<br/>(English: Here is our complete 'Who Needs What' delivery matrix and actual CarbonEnergySuite file structure: browser users get zero-install access to 7 CAD/BIM formats; Windows Revit/SketchUp 2024 users get the carbon-app.zip Desktop Kit; and Rhino 8 designers get built Grasshopper components while Archicad users follow our built-in IFC export guide.)"
       },
       {
         part: "PART C • BEFORE VS. AFTER WORKFLOW",
@@ -1620,7 +1647,11 @@ sequenceDiagram
           { tag: "2. Strict A1–A3 & Rebar Rules", title: "No A4 Mixing + Manual Overrides", desc: "Keep strict A1–A3 boundary (no A4 transport), cite Taiwan/EPD factor metadata, and disable assumed rebar ratios (80–200 kg/m³) when actual rebar is modeled." },
           { tag: "3. Hotspots & Report Export", title: "Top-3 Hotspots + Preliminary Label", desc: "Highlight top 3 carbon sources, clearly label partial element counts as 'preliminary' (not total building carbon), and export report with assumptions & exclusions." }
         ],
-        note: "【白話講稿】整合 Khaing Thinzar 的技術審查建議，我們確立了五步驟標準流程：BIM 匯入 → 材料資料庫與優先序對應 → 數量與嚴格 A1–A3 碳排計算（不混入 A4 運輸，若有實繪鋼筋則自動關閉推估）→ 前三大碳熱點與情境分析 → 匯出含假設與排除項的 LEED 檢核報告，且未達 100% 覆蓋率時一律明確標示為『初步估算（Preliminary）』。<br/>(English: Incorporating Khaing Thinzar's technical review, our 5-step workflow enforces a strict material mapping hierarchy, pure A1–A3 boundaries without A4 transport, manual overrides that disable rebar assumptions when real steel exists, top-3 hotspot analysis, and preliminary labeling on partial inventories.)"
+        image: {
+          src: "assets/carbon_energy_suite_architecture.jpg",
+          caption: "CarbonEnergySuite — System Architecture (User Interface → Embodied Carbon Viewer & BIM Energy Studio ← Taiwan MOENV Factors & Weather Data → 3D Heatmap & EUI Reports)"
+        },
+        note: "【白話講稿】整合 Khaing Thinzar 的技術審查與整體系統架構圖（CarbonEnergySuite）：前端瀏覽器接收 IFC/CAD/BIM 模型後，進入中間的隱含碳檢視器（LEED v5 MRp2）與能源模擬引擎（EnergyPlus），結合右側台灣環境部（MOENV）碳排係數、氣象檔與基地座標，最後輸出 3D 碳排熱區圖與 EUI 能源報告，並嚴格遵守 A1–A3 邊界與初步估算標示。<br/>(English: Combining Khaing Thinzar's technical review with our CarbonEnergySuite System Architecture: browser-based IFC/CAD/BIM inputs feed the Embodied Carbon Viewer (LEED v5 MRp2) and BIM Energy Studio (EnergyPlus), backed by Taiwan MOENV factors, weather files, and site coordinates—outputting 3D carbon heatmaps and EUI performance reports.)"
       },
       {
         part: "PART C • VERIFICATION & AUDIT RESULTS (ALL 3 TEAMMATES)",
@@ -1735,6 +1766,18 @@ sequenceDiagram
         </div>
       ` : '';
 
+      const imageHtml = s.image ? `
+        <div class="mb-5 rounded-xl border border-[var(--border)] bg-[#08101e] p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-sky-400">🖼️ ${s.image.caption}</span>
+            <a href="${s.image.src}" target="_blank" class="text-emerald-400 font-semibold hover:underline shrink-0">Open Full Size ↗</a>
+          </div>
+          <a href="${s.image.src}" target="_blank" class="block">
+            <img src="${s.image.src}" alt="${s.image.caption}" class="w-full max-h-[460px] object-contain mx-auto rounded-lg" />
+          </a>
+        </div>
+      ` : '';
+
       document.getElementById('slide-stage').innerHTML = `
         <div>
           <div class="text-xs font-extrabold tracking-wider text-emerald-400 uppercase">${s.part}</div>
@@ -1744,6 +1787,7 @@ sequenceDiagram
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-5">
           ${cardsHtml}
         </div>
+        ${imageHtml}
         ${tableHtml}
         <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)] pt-3 border-t border-[var(--border)]">
           <span>CarboRevit: LEED v5 Multi-Platform Decarbonization Tool</span>
