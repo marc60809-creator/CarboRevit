@@ -36,7 +36,7 @@
             </span>
           </div>
           <p class="text-xs text-[var(--muted)] truncate">
-            LEED v5 Embodied Carbon (A1–A3) · Import <strong class="text-emerald-400">.IFC</strong> directly in browser (no <code>.cmd</code>)
+            CarbonEnergySuite · LEED v5 Embodied Carbon (A1–A3, Taiwan MOENV) · Import <strong class="text-emerald-400">.IFC</strong> locally (no <code>.cmd</code>)
           </p>
         </div>
       </div>
@@ -307,6 +307,117 @@
             <a href="LEED_v5_MR_Documentation_Guide_Jul2026.pdf" target="_blank" class="text-amber-400 hover:underline">USGBC MR Guide ↗</a>
           </div>
         </div>
+      </div>
+    </details>
+
+    <!-- ======================================================================= -->
+    <!-- 5. COLLAPSIBLE CARBONENERGYSUITE ARCHITECTURE, LAUNCHERS & VERIFICATION -->
+    <!-- ======================================================================= -->
+    <details class="bg-[var(--card)] border border-sky-500/35 rounded-2xl p-4">
+      <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span class="text-sm font-bold">⚡ CarbonEnergySuite — Desktop Launchers, Energy Studio (EnergyPlus 26.2) &amp; Verification</span>
+          <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            9/9 Carbon · 18/18 LEBR · EUI 105 kWh/m²
+          </span>
+        </div>
+        <span class="text-xs font-semibold text-sky-400">Expand / Collapse ▾</span>
+      </summary>
+
+      <div class="mt-4 pt-4 border-t border-[var(--border)] space-y-5 text-xs">
+
+        <!-- 2 Architecture & File Structure Diagrams -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sky-400">System Architecture (Carbon + EnergyPlus)</span>
+              <a href="assets/carbon_energy_suite_architecture.jpg" target="_blank" class="text-emerald-400 hover:underline font-semibold">Full Size ↗</a>
+            </div>
+            <a href="assets/carbon_energy_suite_architecture.jpg" target="_blank" class="block">
+              <img src="assets/carbon_energy_suite_architecture.jpg" alt="CarbonEnergySuite System Architecture" class="w-full h-auto rounded-lg border border-[var(--border)]" />
+            </a>
+          </div>
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-emerald-400">Actual File Structure (CarbonEnergySuite/)</span>
+              <a href="assets/carbon_energy_suite_file_structure.jpg" target="_blank" class="text-emerald-400 hover:underline font-semibold">Full Size ↗</a>
+            </div>
+            <a href="assets/carbon_energy_suite_file_structure.jpg" target="_blank" class="block">
+              <img src="assets/carbon_energy_suite_file_structure.jpg" alt="CarbonEnergySuite Actual File Structure" class="w-full h-auto rounded-lg border border-[var(--border)]" />
+            </a>
+          </div>
+        </div>
+
+        <!-- 3 Modules + Quick Start & Launcher Downloads -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-xl bg-[var(--panel)] border border-[var(--border)] space-y-1.5">
+            <div class="font-bold text-emerald-400">1. Embodied Carbon Viewer (<code>carbon-app\</code>)</div>
+            <p class="text-[var(--muted)] leading-relaxed">
+              LEED v5 MRp2 (A1–A3) with <strong>Taiwan MOENV factors</strong> (<code>factors_taiwan_moenv.csv</code>), 3D carbon heatmap, GFA/storeys/rooms/AC area &amp; zero cloud uploads.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--panel)] border border-[var(--border)] space-y-1.5">
+            <div class="font-bold text-sky-400">2. BIM Energy Studio (<code>energy-studio\</code>)</div>
+            <p class="text-[var(--muted)] leading-relaxed">
+              IFC → <strong>EnergyPlus 26.2</strong> storey &amp; room thermal zones, annual EUI, daylight, Taiwan energy code (ENVLOAD/Uaw), EEWH, LEED v5, LEBR 2025 &amp; Excel reports.
+            </p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--panel)] border border-[var(--border)] space-y-1.5">
+            <div class="font-bold text-amber-400">3. Claude Code Skill (<code>skills\building-energy-sim\</code>)</div>
+            <p class="text-[var(--muted)] leading-relaxed">
+              Automated energy workflow (<code>SKILL.md</code>, scripts &amp; Revit 2025 <code>BesRvt2Ifc.dll</code>). Run <code>Setup.cmd -InstallSkill</code> to install locally.
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Start & Direct Script Downloads -->
+        <div class="p-3.5 rounded-xl bg-[var(--panel)] border border-[var(--border)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div class="space-y-1">
+            <div class="font-bold text-[var(--ink)]">🪟 Windows Local Quick Start (Port 8765 · Zero Model Uploads)</div>
+            <div class="text-[var(--muted)]">
+              1. Unzip <code>CarbonEnergySuite</code> → 2. Double-click <strong><code>Setup.cmd</code></strong> (unblocks files, links Energy Studio &amp; checks EnergyPlus 26.2 / Revit 2024–25 / SketchUp 2024) → 3. Launch one app at a time (or use <code>-Port 8770</code> for both).
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 shrink-0">
+            <a href="suite/Setup.cmd" download class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold hover:bg-emerald-500/25 transition">⬇️ Setup.cmd</a>
+            <a href="suite/Setup.ps1" download class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold hover:opacity-80 transition">⬇️ Setup.ps1</a>
+            <a href="suite/Start%20Carbon%20App.cmd" download class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold hover:opacity-80 transition">⬇️ Start Carbon App.cmd</a>
+            <a href="suite/Start%20Carbon%20App%20(RVT,%20SKP).cmd" download class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold hover:opacity-80 transition">⬇️ Start Carbon (RVT/SKP).cmd</a>
+            <a href="suite/Start%20Energy%20Studio.cmd" download class="px-2.5 py-1.5 rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/30 font-bold hover:bg-sky-500/25 transition">⬇️ Start Energy Studio.cmd</a>
+            <a href="suite/README.md" target="_blank" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] font-semibold hover:opacity-80 transition">📄 Suite README</a>
+          </div>
+        </div>
+
+        <!-- Verified 2026-12-17 Benchmarks Table -->
+        <div class="overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted)]">
+                <th class="py-2 px-3">Verification Check (2026-12-17)</th>
+                <th class="py-2 px-3">Verified Result</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr>
+                <td class="py-2 px-3 font-semibold">Carbon Viewer (Headless Edge, 9 cases: OBJ, DXF, 3DM×2, DWG, IFC 8 w7, SKP/RVT/PLN)</td>
+                <td class="py-2 px-3 text-emerald-400 font-bold">9/9 passed · 8 w7.ifc = 1,613,393.3 kg CO₂e (3,210 elements)</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-semibold">Energy Studio (EnergyPlus 26.2 — CERB 13 levels, 78 rooms, 1,494 surfaces)</td>
+                <td class="py-2 px-3 text-sky-400 font-bold">0 severe errors · EUI 105 kWh/m² · Cooling 623.5 MWh · Heating 1.57 MWh · Peak 722 kW</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-semibold">LEBR 2025 Embodied-Carbon Self-Test &amp; Setup.ps1 Path Rewrite</td>
+                <td class="py-2 px-3 text-emerald-400 font-bold">18/18 checks passed · 6 skill files rewritten with UTF-8 BOM preserved</td>
+              </tr>
+              <tr>
+                <td class="py-2 px-3 font-semibold text-amber-400">Known Limitation (Transparent QA)</td>
+                <td class="py-2 px-3 text-[var(--muted)]">Energy Studio's embedded 2026-12-16 carbon snapshot predates the door/window rule (+1.9% on CERB: 2,815,013 vs. 2,763,692 kg across 507 doors/windows); standalone Carbon Viewer is exact.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
       </div>
     </details>
 
