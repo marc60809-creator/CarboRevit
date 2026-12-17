@@ -650,15 +650,24 @@
             Complete architectural specification covering all 10 Stage 2 Technical Design Review items and Stage 3 Final Project requirements.
           </p>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <a href="data/sample_revit_schedule_8story_rc.csv" download class="px-3.5 py-2 text-xs font-bold rounded-lg bg-sky-500 text-white hover:bg-sky-600 transition">
-            ⬇️ Sample Revit CSV (8-Story)
-          </a>
-          <a href="data/leed_v5_carbon_factors.csv" download class="px-3.5 py-2 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
-            ⬇️ Carbon Factors DB (.CSV)
-          </a>
-          <a href="revit_plugin/carborevit_leed_v5_cli.py" download class="px-3.5 py-2 text-xs font-bold rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition">
-            🐍 pyRevit / CLI Script (.PY)
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex flex-wrap gap-2">
+            <a href="data/sample_revit_schedule_8story_rc.csv" download class="px-3.5 py-2 text-xs font-bold rounded-lg bg-sky-500 text-white hover:bg-sky-600 transition">
+              ⬇️ Sample Revit CSV (8-Story)
+            </a>
+            <a href="data/leed_v5_carbon_factors.csv" download class="px-3.5 py-2 text-xs font-bold rounded-lg border border-[var(--border)] bg-[var(--background)] hover:opacity-80 transition">
+              ⬇️ Carbon Factors DB (.CSV)
+            </a>
+            <a href="revit_plugin/carborevit_leed_v5_cli.py" download class="px-3.5 py-2 text-xs font-bold rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition">
+              🐍 pyRevit / CLI Script (.PY)
+            </a>
+          </div>
+          <a href="assets/carborevit_qr.png" target="_blank" title="Scan QR Code — Open Live Web App" class="flex items-center gap-2 p-1.5 pr-3 rounded-xl bg-white text-slate-900 border border-slate-200 shadow-sm hover:scale-105 transition shrink-0">
+            <img src="assets/carborevit_qr.png" alt="CarboRevit Live App QR Code" class="w-16 h-16 object-contain rounded" />
+            <div class="text-[10px] leading-tight font-bold">
+              <div class="text-emerald-600 uppercase tracking-wide">Scan QR</div>
+              <div>Try Live App</div>
+            </div>
           </a>
         </div>
       </div>
@@ -1515,6 +1524,7 @@ sequenceDiagram
         part: "AEC COMPUTATIONAL TOOL • WHO NEEDS WHAT (3-TIER DELIVERY)",
         title: "CarboRevit: LEED v5 Multi-Platform Decarbonization Tool",
         subtitle: "One Unified LEED v5 Carbon Engine — Delivered to Match What Each User Already Has",
+        qr: true,
         cards: [
           { tag: "Tier 1 • Browser (⭐ .IFC)", title: "A Web Link (Nothing to Install)", desc: "For teachers, classmates & clients—open the live web link with zero .cmd setup for .ifc (recommended) + 6 3D formats, What-If swaps & MRp2 checklist." },
           { tag: "Tier 2 • Revit / SketchUp 2024", title: "Unzip & Double-Click Desktop Kit", desc: "For Windows users with Revit 2024 or SketchUp 2024 who want to import raw .rvt / .skp files directly—unzip carbon-app.zip and run .cmd." },
@@ -1718,6 +1728,7 @@ sequenceDiagram
         part: "STAGE 2 TECHNICAL DESIGN REVIEW & MVP",
         title: "Thank You — Questions & Discussion",
         subtitle: "Chu-Shian Tsau (M11513039) • Khaing Thinzar (D11513802) • Chin-Yi Yang (R14544029)",
+        qr: true,
         cards: [
           { tag: "Page 1 & Page 2", title: "🎛️ Simulator + 📋 Tech Review PDF", desc: "Live What-If swaps, Top-3 Hotspots & 9 MRp2 categories (Page 1) + Khaing's full PDF review (Page 2)." },
           { tag: "Page 5 (Recommended .ifc)", title: "🧊 Chin-Yi 3D Carbon Viewer", desc: "Zero-.cmd browser 3D viewer for .ifc, .3dm, .obj, .dxf, .dwg, .glb & .stl with verified sample models." },
@@ -1789,11 +1800,21 @@ sequenceDiagram
         </div>
       ` : '';
 
+      const qrHtml = s.qr ? `
+        <a href="assets/carborevit_qr.png" target="_blank" title="Open Full-Size QR Code" class="shrink-0 flex flex-col items-center gap-1 p-2 rounded-xl bg-white text-slate-900 border border-slate-200 shadow-md hover:scale-105 transition">
+          <img src="assets/carborevit_qr.png" alt="CarboRevit Live QR Code" class="w-28 h-28 object-contain" />
+          <span class="text-[10px] font-extrabold tracking-wide text-emerald-700 uppercase">Scan for Live Demo</span>
+        </a>
+      ` : '';
+
       document.getElementById('slide-stage').innerHTML = `
-        <div>
-          <div class="text-xs font-extrabold tracking-wider text-emerald-400 uppercase">${s.part}</div>
-          <h2 class="text-2xl md:text-3xl font-extrabold mt-2">${s.title}</h2>
-          <p class="text-sm md:text-base text-[var(--muted-foreground)] mt-1">${s.subtitle}</p>
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div>
+            <div class="text-xs font-extrabold tracking-wider text-emerald-400 uppercase">${s.part}</div>
+            <h2 class="text-2xl md:text-3xl font-extrabold mt-2">${s.title}</h2>
+            <p class="text-sm md:text-base text-[var(--muted-foreground)] mt-1">${s.subtitle}</p>
+          </div>
+          ${qrHtml}
         </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 my-5">
           ${cardsHtml}
