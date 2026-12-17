@@ -72,6 +72,11 @@
         <button onclick="exportComplianceCsv()" class="px-3 py-2 text-xs font-bold rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20 transition">
           ⬇️ Export CSV
         </button>
+
+        <a href="#suite-section" onclick="document.getElementById('suite-section').open = true;"
+          class="px-3 py-2 text-xs font-bold rounded-lg bg-sky-500/15 text-sky-400 border border-sky-500/40 hover:bg-sky-500/25 transition">
+          ⚡ CarbonEnergySuite ↓
+        </a>
       </div>
     </header>
 
@@ -311,9 +316,9 @@
     </details>
 
     <!-- ======================================================================= -->
-    <!-- 5. COLLAPSIBLE CARBONENERGYSUITE ARCHITECTURE, LAUNCHERS & VERIFICATION -->
+    <!-- 5. CARBONENERGYSUITE ARCHITECTURE, LAUNCHERS & VERIFICATION (OPEN)      -->
     <!-- ======================================================================= -->
-    <details class="bg-[var(--card)] border border-sky-500/35 rounded-2xl p-4">
+    <details id="suite-section" open class="bg-[var(--card)] border border-sky-500/35 rounded-2xl p-4">
       <summary class="cursor-pointer flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2.5">
           <span class="text-sm font-bold">⚡ CarbonEnergySuite — Desktop Launchers, Energy Studio (EnergyPlus 26.2) &amp; Verification</span>
