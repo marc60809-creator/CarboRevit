@@ -259,121 +259,65 @@
                 <input id="toggle-live-recolor" type="checkbox" checked onchange="updateSimulation()" class="accent-emerald-400" />
                 Recolor 3D
               </label>
-              <a href="qui/carbon-app/index.html" target="_blank" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-[var(--border)] text-[var(--muted)] hover:text-[var(--ink)] transition">
+              <a id="ws-fullscreen-link" href="qui/carbon-app/index.html" target="_blank" class="px-2.5 py-1 text-[11px] font-semibold rounded-lg border border-[var(--border)] text-[var(--muted)] hover:text-[var(--ink)] transition">
                 Fullscreen ↗
               </a>
             </div>
           </div>
 
-          <!-- TAB 1: Live Rotatable 3D Carbon Viewer -->
-          <div id="live-3d-heatmap-stage" class="w-full h-[500px] rounded-xl overflow-hidden border border-[var(--border)] bg-[#eceae5]">
+          <!-- TAB 1: Live Rotatable 3D Carbon Viewer (New Dec 17 Taiwan MOENV + LEED v5 MRp2) -->
+          <div id="live-3d-heatmap-stage" class="w-full h-[540px] rounded-xl overflow-hidden border border-[var(--border)] bg-[#eceae5]">
             <iframe id="carbon-viewer-iframe" src="qui/carbon-app/index.html" class="w-full h-full border-0" title="Live 3D IFC Carbon Heatmap"></iframe>
           </div>
 
-          <!-- TAB 2: CarbonEnergySuite Live Energy Studio (Driven by Imported .IFC Model + Optional Local EnergyPlus 26.2) -->
-          <div id="energy-suite-stage" class="hidden w-full min-h-[500px] rounded-xl border border-sky-500/35 bg-[var(--panel)] p-4 flex flex-col justify-between gap-4">
-            <!-- Synced Model Header & Local EnergyPlus Bridge -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--border)]">
-              <div>
+          <!-- TAB 2: REAL CarbonEnergySuite BIM Energy Studio (Auto-Synced to Imported .IFC + Optional Local EnergyPlus 26.2) -->
+          <div id="energy-suite-stage" class="hidden w-full space-y-2.5">
+            <!-- Compact Synced Model Strip + Local EnergyPlus 26.2 Bridge -->
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--panel)] border border-sky-500/35 text-xs">
+              <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2">
-                  <span class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-sky-500/20 text-sky-400 border border-sky-500/35">
-                    CarbonEnergySuite • BIM Energy Studio
-                  </span>
-                  <span id="es-synced-badge" class="text-xs font-bold text-emerald-400">
-                    Driven by: 8-Story RC Office (Default)
+                  <span id="es-synced-badge" class="font-bold text-emerald-400">Driven by: 8-Story RC Office (Default)</span>
+                  <span id="es-iframe-sync-pill" class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">
+                    Import any .IFC to auto-run in BIM Energy Studio
                   </span>
                 </div>
-                <p id="es-building-dims" class="text-[11px] text-[var(--muted)] mt-1">
-                  Building Info: GFA 4,800 m² · Roof 600 m² · Est. 8 Storeys · Weather: Taipei TMYx (Taiwan MOENV / Taipower 0.494 kg/kWh)
-                </p>
+                <div id="es-building-dims" class="text-[11px] text-[var(--muted)] truncate mt-0.5">
+                  GFA 4,800 m² · Roof 600 m² · Est. 8 Storeys · Taipei TMYx (Taipower 0.494 kg/kWh)
+                </div>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 shrink-0">
                 <input id="es-port-input" type="number" value="8765" min="1024" max="65535"
-                  class="w-16 px-2 py-1 text-xs rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--ink)] text-center" title="Local Energy Studio Port" />
+                  class="w-16 px-2 py-1 text-[11px] rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--ink)] text-center" title="Local EnergyPlus Server Port" />
                 <button id="es-connect-btn" onclick="toggleLocalEnergyPlus()"
-                  class="px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-sky-500 text-white hover:bg-sky-600 transition">
+                  class="px-2.5 py-1 text-[11px] font-bold rounded-lg bg-sky-500 text-white hover:bg-sky-600 transition">
                   🔌 Connect Local EnergyPlus
                 </button>
               </div>
             </div>
 
-            <!-- Browser Live EnergyPlus-Calibrated Analysis (Dependent on Imported .IFC & Sliders) -->
-            <div id="es-browser-dashboard" class="space-y-4">
-              <!-- 4 Live Energy KPIs -->
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
-                  <div class="text-[11px] text-[var(--muted)] font-semibold">Annual EUI</div>
-                  <div class="text-xl font-extrabold text-sky-400 mt-1"><span id="es-eui">105.0</span> <span class="text-[11px] font-normal text-[var(--muted)]">kWh/m²</span></div>
-                  <div id="es-eui-delta" class="text-[10px] text-emerald-400 font-semibold mt-0.5">vs. Taipei Baseline</div>
-                </div>
-                <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
-                  <div class="text-[11px] text-[var(--muted)] font-semibold">Annual Cooling</div>
-                  <div class="text-xl font-extrabold text-amber-400 mt-1"><span id="es-cooling">355.2</span> <span class="text-[11px] font-normal text-[var(--muted)]">MWh</span></div>
-                  <div id="es-peak-kw" class="text-[10px] text-[var(--muted)] mt-0.5">Peak Load: 412 kW</div>
-                </div>
-                <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
-                  <div class="text-[11px] text-[var(--muted)] font-semibold">ENVLOAD / EEWH</div>
-                  <div id="es-code-status" class="text-xl font-extrabold text-emerald-400 mt-1">PASS</div>
-                  <div id="es-uaw-note" class="text-[10px] text-[var(--muted)] mt-0.5">Envelope Cut: -14%</div>
-                </div>
-                <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
-                  <div class="text-[11px] text-[var(--muted)] font-semibold">50-Yr Whole-Life</div>
-                  <div class="text-xl font-extrabold text-[var(--ink)] mt-1"><span id="es-wlc-total">14,342</span> <span class="text-[11px] font-normal text-[var(--muted)]">tCO₂e</span></div>
-                  <div id="es-wlc-split" class="text-[10px] text-sky-400 font-semibold mt-0.5">7% Embodied · 93% Op.</div>
-                </div>
+            <!-- Slim 4-Metric Live Estimate Strip (updates with sliders + imported .IFC) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="px-3 py-2 rounded-xl bg-[var(--panel)] border border-[var(--border)]">
+                <div class="text-[10px] text-[var(--muted)] font-semibold">Est. Annual EUI</div>
+                <div class="text-sm font-extrabold text-sky-400"><span id="es-eui">105.0</span> <span class="text-[10px] font-normal text-[var(--muted)]">kWh/m²</span></div>
               </div>
-
-              <!-- End-Use Breakdown & Whole-Life Carbon Visual Bars -->
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
-                  <div class="font-bold text-[var(--ink)]">⚡ Annual Energy Breakdown (Synced to Model GFA)</div>
-                  <div class="space-y-2">
-                    <div>
-                      <div class="flex justify-between text-[11px] mb-1"><span>HVAC Cooling (Taipei TMYx)</span><strong id="es-bar-cool-lbl" class="text-amber-400">58%</strong></div>
-                      <div class="w-full h-2 bg-[var(--panel)] rounded-full overflow-hidden"><div id="es-bar-cool" class="h-full bg-amber-400 rounded-full" style="width:58%"></div></div>
-                    </div>
-                    <div>
-                      <div class="flex justify-between text-[11px] mb-1"><span>Lighting &amp; Plug Equipment</span><strong id="es-bar-light-lbl" class="text-sky-400">39%</strong></div>
-                      <div class="w-full h-2 bg-[var(--panel)] rounded-full overflow-hidden"><div id="es-bar-light" class="h-full bg-sky-400 rounded-full" style="width:39%"></div></div>
-                    </div>
-                    <div>
-                      <div class="flex justify-between text-[11px] mb-1"><span>Heating &amp; Auxiliary</span><strong id="es-bar-heat-lbl" class="text-indigo-400">3%</strong></div>
-                      <div class="w-full h-2 bg-[var(--panel)] rounded-full overflow-hidden"><div id="es-bar-heat" class="h-full bg-indigo-400 rounded-full" style="width:3%"></div></div>
-                    </div>
-                    <div>
-                      <div class="flex justify-between text-[11px] mb-1"><span>Rooftop Solar PV Offset (Slider #4)</span><strong id="es-bar-pv-lbl" class="text-emerald-400">11.8%</strong></div>
-                      <div class="w-full h-2 bg-[var(--panel)] rounded-full overflow-hidden"><div id="es-bar-pv" class="h-full bg-emerald-400 rounded-full" style="width:12%"></div></div>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="p-3.5 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-2.5">
-                  <div class="font-bold text-[var(--ink)]">🌍 Whole-Life Carbon (A1–A3 Embodied + 50-Yr Operational)</div>
-                  <p class="text-[11px] text-[var(--muted)] leading-relaxed">
-                    Combines your imported <strong>.IFC</strong> upfront carbon (Embodied Carbon Viewer) with 50-year net operational carbon (BIM Energy Studio + Solar PV):
-                  </p>
-                  <div class="w-full h-5 rounded-lg overflow-hidden flex border border-[var(--border)] bg-[var(--panel)]">
-                    <div id="es-wlc-bar-emb" class="h-full bg-emerald-500 transition-all duration-200" style="width:15%" title="Upfront Embodied Carbon (A1-A3)"></div>
-                    <div id="es-wlc-bar-op" class="h-full bg-sky-500 transition-all duration-200" style="width:85%" title="50-Yr Net Operational Carbon"></div>
-                  </div>
-                  <div class="flex items-center justify-between text-[11px]">
-                    <span class="text-emerald-400 font-bold">■ Embodied (A1–A3): <span id="es-wlc-emb-val">1,057 t</span></span>
-                    <span class="text-sky-400 font-bold">■ 50-Yr Op.: <span id="es-wlc-op-val">13,285 t</span></span>
-                  </div>
-                  <div class="pt-1 border-t border-[var(--border)] text-[11px] text-[var(--muted)]">
-                    Need full zone-by-zone <strong>EnergyPlus 26.2</strong> simulation? Run <a href="suite/Start%20Energy%20Studio.cmd" download class="underline text-sky-400 font-semibold">Start Energy Studio.cmd</a> locally and click <strong>Connect Local EnergyPlus</strong> above.
-                  </div>
-                </div>
+              <div class="px-3 py-2 rounded-xl bg-[var(--panel)] border border-[var(--border)]">
+                <div class="text-[10px] text-[var(--muted)] font-semibold">Cooling / Peak</div>
+                <div class="text-sm font-extrabold text-amber-400"><span id="es-cooling">355.2</span> <span class="text-[10px] font-normal text-[var(--muted)]">MWh</span> <span id="es-peak-kw" class="text-[10px] font-normal text-[var(--muted)]">· 412 kW</span></div>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-[var(--panel)] border border-[var(--border)]">
+                <div class="text-[10px] text-[var(--muted)] font-semibold">ENVLOAD / EEWH</div>
+                <div id="es-code-status" class="text-sm font-extrabold text-emerald-400">PASS (EEWH)</div>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-[var(--panel)] border border-[var(--border)]">
+                <div class="text-[10px] text-[var(--muted)] font-semibold">50-Yr Whole-Life</div>
+                <div class="text-sm font-extrabold text-[var(--ink)]"><span id="es-wlc-total">14,342</span> <span class="text-[10px] font-normal text-[var(--muted)]">tCO₂e</span> <span id="es-wlc-split" class="text-[10px] font-semibold text-sky-400">(7% Emb.)</span></div>
               </div>
             </div>
 
-            <!-- Live Localhost EnergyPlus Iframe (hidden until user clicks Connect Local EnergyPlus) -->
-            <div id="es-local-iframe-wrap" class="hidden flex-1 flex flex-col gap-2">
-              <div class="text-[11px] text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-1.5 flex items-center justify-between">
-                <span id="es-local-status">Connecting to local BIM Energy Studio (Start Energy Studio.cmd on Windows)…</span>
-                <a id="es-local-open-tab" href="http://localhost:8765/" target="_blank" class="underline font-bold text-sky-400">Open Tab ↗</a>
-              </div>
-              <iframe id="energy-studio-iframe" src="" class="w-full h-[390px] rounded-lg border border-[var(--border)] bg-white" title="Local BIM Energy Studio (EnergyPlus 26.2)"></iframe>
+            <!-- REAL Interactive CarbonEnergySuite BIM Energy Studio App -->
+            <div class="w-full h-[520px] rounded-xl overflow-hidden border border-sky-500/40 bg-white">
+              <iframe id="energy-studio-iframe" src="suite/energy-studio/index.html" class="w-full h-full border-0" title="CarbonEnergySuite — BIM Energy Studio"></iframe>
             </div>
           </div>
         </div>
@@ -655,6 +599,24 @@
     // WORKSPACE TAB SWITCHER (CARBON 3D VIEWER <-> CARBONENERGYSUITE)
     // =========================================================================
     let LOCAL_EP_CONNECTED = false;
+    let ENERGY_STUDIO_READY = false;
+    let LAST_IFC_FILE = null; // { name, buffer }
+
+    function pushIfcToEnergyStudio(name, buffer) {
+      if (!name || !buffer) return;
+      LAST_IFC_FILE = { name, buffer: buffer.slice(0) };
+      if (LOCAL_EP_CONNECTED) return;
+      const esFrame = document.getElementById('energy-studio-iframe');
+      const pill = document.getElementById('es-iframe-sync-pill');
+      if (pill) {
+        pill.textContent = `⏳ Loading ${name} into BIM Energy Studio…`;
+        pill.className = 'px-2 py-0.5 text-[10px] font-semibold rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+      }
+      if (ENERGY_STUDIO_READY && esFrame && esFrame.contentWindow) {
+        const copy = LAST_IFC_FILE.buffer.slice(0);
+        esFrame.contentWindow.postMessage({ type: 'CARBOREVIT_LOAD_IFC_BUFFER', name, buffer: copy }, '*', [copy]);
+      }
+    }
 
     function switchWorkspaceTab(tab) {
       const isCarbon = (tab === 'carbon');
@@ -662,8 +624,11 @@
       document.getElementById('energy-suite-stage').classList.toggle('hidden', isCarbon);
       document.getElementById('recolor-toggle-wrap').classList.toggle('hidden', !isCarbon);
       const legend = document.getElementById('carbon-legend-strip');
-      if (legend) {
-        legend.classList.toggle('xl:flex', isCarbon);
+      if (legend) legend.classList.toggle('xl:flex', isCarbon);
+      const fsLink = document.getElementById('ws-fullscreen-link');
+      if (fsLink) {
+        const port = parseInt(document.getElementById('es-port-input')?.value, 10) || 8765;
+        fsLink.href = isCarbon ? 'qui/carbon-app/index.html' : (LOCAL_EP_CONNECTED ? `http://localhost:${port}/` : 'suite/energy-studio/index.html');
       }
 
       document.getElementById('ws-tab-carbon').className = isCarbon
@@ -678,6 +643,11 @@
         if (iframe && iframe.contentWindow) {
           setTimeout(() => { try { iframe.contentWindow.dispatchEvent(new Event('resize')); } catch (e) {} }, 60);
         }
+      } else {
+        const esFrame = document.getElementById('energy-studio-iframe');
+        if (esFrame && esFrame.contentWindow) {
+          setTimeout(() => { try { esFrame.contentWindow.postMessage({ type: 'CARBOREVIT_RESIZE' }, '*'); } catch (e) {} }, 80);
+        }
       }
     }
 
@@ -686,24 +656,29 @@
       const port = parseInt(document.getElementById('es-port-input').value, 10) || 8765;
       const url = `http://localhost:${port}/`;
       const btn = document.getElementById('es-connect-btn');
-      const dash = document.getElementById('es-browser-dashboard');
-      const wrap = document.getElementById('es-local-iframe-wrap');
       const iframe = document.getElementById('energy-studio-iframe');
+      const pill = document.getElementById('es-iframe-sync-pill');
+      const fsLink = document.getElementById('ws-fullscreen-link');
 
       if (LOCAL_EP_CONNECTED) {
-        btn.textContent = '📊 Back to Browser Summary';
-        btn.className = 'px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition';
-        dash.classList.add('hidden');
-        wrap.classList.remove('hidden');
-        document.getElementById('es-local-open-tab').href = url;
-        document.getElementById('es-local-status').textContent = `Embedded local BIM Energy Studio at ${url} (run Start Energy Studio.cmd on Windows)`;
+        btn.textContent = '🌐 Back to Web Energy Studio';
+        btn.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg bg-emerald-500 text-white hover:bg-emerald-600 transition';
+        if (pill) {
+          pill.textContent = `🔌 Connected to Local EnergyPlus (${url})`;
+          pill.className = 'px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        }
+        if (fsLink) fsLink.href = url;
         iframe.src = url;
       } else {
+        ENERGY_STUDIO_READY = false;
         btn.textContent = '🔌 Connect Local EnergyPlus';
-        btn.className = 'px-2.5 py-1.5 text-[11px] font-bold rounded-lg bg-sky-500 text-white hover:bg-sky-600 transition';
-        wrap.classList.add('hidden');
-        dash.classList.remove('hidden');
-        iframe.src = '';
+        btn.className = 'px-2.5 py-1 text-[11px] font-bold rounded-lg bg-sky-500 text-white hover:bg-sky-600 transition';
+        if (pill) {
+          pill.textContent = 'Web BIM Energy Studio (Embedded)';
+          pill.className = 'px-2 py-0.5 text-[10px] font-semibold rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30';
+        }
+        if (fsLink) fsLink.href = 'suite/energy-studio/index.html';
+        iframe.src = 'suite/energy-studio/index.html';
       }
     }
 
@@ -727,7 +702,35 @@
     }
 
     window.addEventListener('message', (ev) => {
-      if (!ev.data || ev.data.type !== 'CARBOREVIT_3D_RESULTS') return;
+      if (!ev.data || typeof ev.data !== 'object') return;
+
+      // 1. BIM Energy Studio ready -> push latest imported .IFC buffer if one exists
+      if (ev.data.type === 'ENERGY_STUDIO_READY') {
+        ENERGY_STUDIO_READY = true;
+        if (LAST_IFC_FILE && !LOCAL_EP_CONNECTED) {
+          pushIfcToEnergyStudio(LAST_IFC_FILE.name, LAST_IFC_FILE.buffer);
+        }
+        return;
+      }
+
+      // 2. BIM Energy Studio finished loading & generating thermal zones for the synced .IFC
+      if (ev.data.type === 'ENERGY_STUDIO_MODEL_LOADED') {
+        const pill = document.getElementById('es-iframe-sync-pill');
+        if (pill) {
+          pill.textContent = `✅ Synced: ${ev.data.name} (${ev.data.zones} thermal zone${ev.data.zones === 1 ? '' : 's'} · ${ev.data.area} m²)`;
+          pill.className = 'px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        }
+        return;
+      }
+
+      // 3. Carbon Viewer loaded an .IFC file -> auto-forward exact .IFC bytes to BIM Energy Studio!
+      if (ev.data.type === 'CARBOREVIT_IFC_BUFFER' && ev.data.name && ev.data.buffer) {
+        pushIfcToEnergyStudio(ev.data.name, ev.data.buffer);
+        return;
+      }
+
+      // 4. Carbon Viewer finished A1-A3 carbon calculation -> sync KPIs & What-If Sliders
+      if (ev.data.type !== 'CARBOREVIT_3D_RESULTS') return;
       const p = ev.data.payload;
       if (!p || !p.total_kg || p.total_kg <= 0) return;
 
@@ -741,7 +744,7 @@
       pill.textContent = `🔗 ${p.modelName} (${p.counts.included} el.)`;
       pill.className = 'px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-sky-500/20 text-sky-400 border border-sky-500/40 truncate max-w-[260px]';
 
-      showToast(true, `Synced 3D model "${p.modelName}" — ${p.counts.included} counted (${p.counts.excluded} excluded) · ${p.total_kg.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg CO₂e.`);
+      showToast(true, `Synced "${p.modelName}" to 3D Carbon Heatmap & BIM Energy Studio — ${p.counts.included} counted (${p.counts.excluded} excluded) · ${p.total_kg.toLocaleString(undefined, { maximumFractionDigits: 1 })} kg CO₂e.`);
       applyPreset('baseline');
     });
 
@@ -1014,22 +1017,14 @@
 
       document.getElementById('es-synced-badge').textContent = `Driven by: ${ACTIVE_DATASET_NAME}`;
       document.getElementById('es-building-dims').textContent =
-        `Building Info: GFA ${Math.round(BUILDING_GFA_M2).toLocaleString()} m² · Roof ${Math.round(ROOF_AREA_M2).toLocaleString()} m² · Est. ${esStoreys} Storeys · Taipei TMYx (Taipower 0.494 kg/kWh)`;
+        `GFA ${Math.round(BUILDING_GFA_M2).toLocaleString()} m² · Roof ${Math.round(ROOF_AREA_M2).toLocaleString()} m² · Est. ${esStoreys} Storeys · Taipei TMYx (Taipower 0.494 kg/kWh)`;
       document.getElementById('es-eui').textContent = esEui.toFixed(1);
-      document.getElementById('es-eui-delta').textContent = esEui <= 105 ? 'Meets CERB 105 kWh/m²' : `${(esEui - 105).toFixed(1)} above CERB 105`;
       document.getElementById('es-cooling').textContent = esCoolingMwh >= 10 ? esCoolingMwh.toFixed(1) : esCoolingMwh.toFixed(2);
-      document.getElementById('es-peak-kw').textContent = `Peak Load: ${esPeakKw.toLocaleString()} kW`;
+      document.getElementById('es-peak-kw').textContent = `· ${esPeakKw.toLocaleString()} kW`;
       document.getElementById('es-code-status').textContent = facadeRedPct >= 10 ? 'PASS (EEWH)' : 'BASELINE';
-      document.getElementById('es-code-status').className = facadeRedPct >= 10 ? 'text-xl font-extrabold text-emerald-400 mt-1' : 'text-xl font-extrabold text-amber-400 mt-1';
-      document.getElementById('es-uaw-note').textContent = `Envelope Cut: -${facadeRedPct}%`;
+      document.getElementById('es-code-status').className = facadeRedPct >= 10 ? 'text-sm font-extrabold text-emerald-400' : 'text-sm font-extrabold text-amber-400';
       document.getElementById('es-wlc-total').textContent = wlcTons >= 10 ? Math.round(wlcTons).toLocaleString() : wlcTons.toFixed(1);
-      document.getElementById('es-wlc-split').textContent = `${embShare.toFixed(0)}% Embodied · ${(100 - embShare).toFixed(0)}% Op.`;
-      document.getElementById('es-bar-pv-lbl').textContent = `${pvOffsetPct.toFixed(1)}%`;
-      document.getElementById('es-bar-pv').style.width = `${Math.min(100, pvOffsetPct)}%`;
-      document.getElementById('es-wlc-bar-emb').style.width = `${embShare}%`;
-      document.getElementById('es-wlc-bar-op').style.width = `${100 - embShare}%`;
-      document.getElementById('es-wlc-emb-val').textContent = embTons >= 10 ? `${embTons.toFixed(1)} t` : `${totalProposedKg.toFixed(0)} kg`;
-      document.getElementById('es-wlc-op-val').textContent = `${op50Tons.toFixed(1)} t`;
+      document.getElementById('es-wlc-split').textContent = `(${embShare.toFixed(0)}% Emb.)`;
 
       // Live 3D WebGL recoloring
       if (DATA_MODE === '3d' && LIVE_3D_PAYLOAD) {

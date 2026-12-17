@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BIM Energy Studio</title>
+<!-- all libraries are local (app/lib) so the app starts without internet; CDN was the cause of "nothing in the 3D view" when offline -->
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
+<script src="lib/leaflet/leaflet.js"></script>
+<script>/* which project folder this server belongs to (sets window.__BES_SERVER; see js/project.js) */
+  if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') document.write('<script src="/api/project.js"><\/script>');</script>
+<script defer src="lib/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./lib/three.module.js",
+  "three/addons/controls/OrbitControls.js": "./lib/OrbitControls.js",
+  "web-ifc": "./lib/web-ifc-api.js"
+} }
+</script>
+</head>
+<body>
+<!-- ================= Menu bar ================= -->
+<header class="menubar">
+  <div class="brand"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 9l9-6 9 6v11H3z" fill="#e8a23a"/><path d="M8 20v-6h8v6" fill="#fff"/></svg> BIM Energy Studio</div>
+  <nav class="menus">
+    <div class="menu"><button>File</button><div class="dropdown">
+      <button data-cmd="workspace">Workspace folder…</button>
+      <button data-cmd="open-workspace-explorer">Open workspace in Explorer</button>
+      <hr>
+      <button data-cmd="open-ifc">Open IFC…<kbd>Ctrl+O</kbd></button>
+      <button data-cmd="reload-model">Reload project model</button>
+      <hr>
+      <button data-cmd="export-idf">Export EnergyPlus IDF to workspace</button>
+      <button data-cmd="export-json">Save energy model (.json) to workspace</button>
+      <button data-cmd="import-json">Open energy model (.json)…</button>
+    </div></div>
+    <div class="menu"><button>Edit</button><div class="dropdown">
+      <button data-cmd="undo">Undo<kbd>Ctrl+Z</kbd></button>
+      <button data-cmd="redo">Redo<kbd>Ctrl+Y</kbd></button>
+      <hr>
+      <button data-cmd="unhide-all">Unhide all elements</button>
+      <button data-cmd="select-none">Select none<kbd>Esc</kbd></button>
+    </div></div>
+    <div class="menu"><button>View</button><div class="dropdown">
+      <button data-cmd="style-shaded-edges">Shaded with edges</button>
+      <button data-cmd="style-shaded">Shaded</button>
+      <button data-cmd="style-xray">X-ray<kbd>X</kbd></button>
+      <button data-cmd="style-wire">Wireframe</button>
+      <button data-cmd="style-mono">Monochrome</button>
+      <hr>
+      <button data-cmd="toggle-axes">Axes</button>
+      <button data-cmd="toggle-ground">Ground</button>
+      <button data-cmd="toggle-shadows">Shadows</button>
+    </div></div>
+    <div class="menu"><button>Camera</button><div class="dropdown">
+      <button data-cmd="view-iso">Iso</button><button data-cmd="view-top">Top</button><button data-cmd="view-front">Front</button>
+      <button data-cmd="view-right">Right</button><button data-cmd="view-back">Back</button><button data-cmd="view-left">Left</button>
+      <hr>
+      <button data-cmd="toggle-parallel">Parallel projection</button>
+      <button data-cmd="zoom-extents">Zoom extents<kbd>Shift+Z</kbd></button>
+    </div></div>
+    <div class="menu"><button>Tools</button><div class="dropdown">
+      <button data-cmd="tool-select">Select<kbd>Space</kbd></button>
+      <button data-cmd="tool-orbit">Orbit<kbd>O</kbd></button>
+      <button data-cmd="tool-pan">Pan<kbd>H</kbd></button>
+      <button data-cmd="tool-tape">Tape measure<kbd>T</kbd></button>
+      <button data-cmd="tool-push">Push/Pull<kbd>P</kbd></button>
+      <button data-cmd="tool-hide">Hide (eraser)<kbd>E</kbd></button>
+      <button data-cmd="tool-line">Line / Pen (neighbour footprint)<kbd>L</kbd></button>
+      <button data-cmd="tool-rect">Rectangle (neighbour footprint)<kbd>R</kbd></button>
+      <button data-cmd="tool-move">Move neighbour<kbd>M</kbd></button>
+      <button data-cmd="toggle-section">Section cut<kbd>S</kbd></button>
+    </div></div>
+    <div class="menu"><button>Energy</button><div class="dropdown">
+      <button data-cmd="generate">Generate thermal zones from IFC</button>
+      <button data-cmd="materials">Materials &amp; constructions…</button>
+      <button data-cmd="zones">Thermal zone analysis (rooms)…</button>
+      <button data-cmd="compliance">Energy code, EEWH &amp; LEED…</button>
+      <button data-cmd="export-xlsx">Export code &amp; rating to Excel…</button>
+      <button data-cmd="weather">Weather data (worldwide)…</button>
+      <button data-cmd="api-settings">Weather API settings…</button>
+      <button data-cmd="run">Run EnergyPlus simulation<kbd>F5</kbd></button>
+      <button data-cmd="export-idf">Export IDF…</button>
+    </div></div>
+    <div class="menu"><button>Help</button><div class="dropdown">
+      <button data-cmd="help">Shortcuts &amp; workflow</button>
+    </div></div>
+  </nav>
+  <div class="project" id="projectName"></div>
+  <div class="seg langsw" data-noi18n title="Language / 語言"><button data-lang="both">雙語</button><button data-lang="zh">中文</button><button data-lang="en">EN</button></div>
+</header>
+
+<!-- ================= Toolbar ================= -->
+<div class="toolbar" id="toolbar">
+  <div class="tgroup">
+    <button class="tool" data-tool="select" title="Select (Space)"><svg viewBox="0 0 24 24"><path d="M5 3l13 8-6 1.5 3.5 6.5-2.5 1.3-3.5-6.6L5 18z"/></svg></button>
+    <button class="tool" data-tool="orbit" title="Orbit (O)"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4.5" class="s"/><path d="M12 3v18" class="s"/><path d="M18 6l3 1.5-1 3" class="s"/></svg></button>
+    <button class="tool" data-tool="pan" title="Pan (H)"><svg viewBox="0 0 24 24"><path d="M8 12V6a1.5 1.5 0 013 0v5V4.5a1.5 1.5 0 013 0V11V6a1.5 1.5 0 013 0v8c0 4-2.5 7-6 7-2.6 0-4-1.3-5.5-3.6L4 14a1.5 1.5 0 012.5-1.6z" class="s"/></svg></button>
+    <button class="tool" data-cmd="zoom-extents" title="Zoom Extents (Shift+Z)"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" class="s"/><path d="M14.5 14.5L21 21" class="s"/><path d="M3 7V3h4M21 7V3h-4M3 17v4h4" class="s"/></svg></button>
+  </div>
+  <div class="tgroup">
+    <button class="tool" data-tool="line" title="Line / Pen — draw a neighbouring building footprint (L)"><svg viewBox="0 0 24 24"><path d="M15.5 3.5l5 5L9 20H4v-5z" class="s"/><path d="M13 6l5 5" class="s"/><path d="M4 20l3.5-1.2L5.2 16.5z"/></svg></button>
+    <button class="tool" data-tool="rect" title="Rectangle footprint (R)"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" class="s"/><circle cx="4" cy="6" r="1.6"/><circle cx="20" cy="18" r="1.6"/></svg></button>
+    <button class="tool" data-tool="move" title="Move neighbouring building (M)"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18" class="s"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3" class="s"/></svg></button>
+  </div>
+  <div class="tgroup">
+    <button class="tool" data-tool="tape" title="Tape Measure (T)"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="11" rx="2" class="s"/><circle cx="9.5" cy="12.5" r="2.5" class="s"/><path d="M16 15h5v3h-5" class="s"/></svg></button>
+    <button class="tool" data-tool="push" title="Push/Pull energy zones (P) — Shift: apply to all floors"><svg viewBox="0 0 24 24"><path d="M4 14l6-3 10 3-6 3z" class="s"/><path d="M4 14v4l10 3v-4M20 14v4l-6 3" class="s"/><path d="M12 3v8M9 6l3-3 3 3" class="s"/></svg></button>
+    <button class="tool" data-tool="hide" title="Hide element (E)"><svg viewBox="0 0 24 24"><path d="M5 15l7-9 7 6-5 7H8z" class="s"/><path d="M8.5 11.5l6 5" class="s"/><path d="M3 21h18" class="s"/></svg></button>
+    <button class="tool" data-cmd="toggle-section" id="btnSection" title="Section cut (S)"><svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z" class="s"/><path d="M3 15l9 5 9-5" class="s dash"/><path d="M12 14v6" class="s dash"/></svg></button>
+  </div>
+  <div class="tgroup views">
+    <button class="tool" data-cmd="view-iso" title="Iso view"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" class="s"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9" class="s"/></svg></button>
+    <button class="tool" data-cmd="view-top" title="Top view"><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" class="s fillTop"/></svg></button>
+    <button class="tool" data-cmd="view-front" title="Front view"><svg viewBox="0 0 24 24"><path d="M5 9l4-4h10v10l-4 4" class="s"/><rect x="5" y="9" width="10" height="10" class="s fillTop"/></svg></button>
+    <button class="tool" data-cmd="view-right" title="Right view"><svg viewBox="0 0 24 24"><path d="M5 9l4-4h10v10l-4 4" class="s"/><path d="M15 19V9l4-4v10z" class="s fillTop"/><rect x="5" y="9" width="10" height="10" class="s"/></svg></button>
+    <button class="tool" data-cmd="view-back" title="Back view"><svg viewBox="0 0 24 24"><rect x="9" y="5" width="10" height="10" class="s fillTop"/><path d="M5 9l4-4M5 19l4-4M15 19l4-4M5 9v10h10" class="s"/></svg></button>
+    <button class="tool" data-cmd="view-left" title="Left view"><svg viewBox="0 0 24 24"><path d="M5 9l4-4v10l-4 4z" class="s fillTop"/><path d="M9 5h10v10l-4 4H5" class="s"/></svg></button>
+  </div>
+  <div class="tgroup styles">
+    <button class="tool" data-cmd="style-xray" data-style="xray" title="X-ray"><svg viewBox="0 0 24 24"><rect x="4" y="8" width="12" height="12" class="s" opacity=".5"/><rect x="8" y="4" width="12" height="12" class="s"/></svg></button>
+    <button class="tool" data-cmd="style-wire" data-style="wire" title="Wireframe"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" class="s thin"/></svg></button>
+    <button class="tool" data-cmd="style-shaded-edges" data-style="shaded-edges" title="Shaded with edges"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" class="s" fill="#d6c38a"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9" class="s"/></svg></button>
+    <button class="tool" data-cmd="style-mono" data-style="mono" title="Monochrome"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" class="s" fill="#eee"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9" class="s"/></svg></button>
+    <button class="tool" data-cmd="toggle-shadows" id="btnShadows" title="Shadows"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="3" class="s"/><path d="M11 20l4-8h6l-4 8z" fill="currentColor" opacity=".35"/><rect x="13" y="7" width="5" height="6" class="s"/></svg></button>
+  </div>
+  <div class="tgroup models">
+    <label class="chip"><input type="checkbox" id="showBim" checked> BIM model</label>
+    <label class="chip"><input type="checkbox" id="showEnergy" checked> Energy model</label>
+    <label class="chip" title="Side-by-side embodied-carbon comparison: LEBR 2025 manual (left) vs the existing calculation system (right)"><input type="checkbox" id="showLebr"> Embodied carbon LEBR</label>
+  </div>
+  <div class="spacer"></div>
+  <div class="tgroup">
+    <button class="primary" data-cmd="generate" title="Derive thermal zones from the IFC model">Generate zones</button>
+    <button class="primary run" data-cmd="run" id="btnRun" title="Run EnergyPlus (F5)">
+      <svg viewBox="0 0 24 24" width="14" height="14"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg> Run EnergyPlus</button>
+  </div>
+</div>
+
+<!-- ================= Main ================= -->
+<main>
+  <!-- left section of the dual layout: manual-based embodied-carbon assessment (LEBR 2025); hidden unless toggled -->
+  <section id="lebrPane" aria-label="LEBR manual-based assessment"><div id="lebrBody"></div></section>
+  <div id="lebrSplit" title="Drag to resize"></div>
+  <div id="viewport">
+    <svg id="overlaySvg"></svg>
+    <div id="compass" title="North"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="rgba(255,255,255,.7)" stroke="#555"/><path d="M20 6l5 15h-10z" fill="#c33"/><path d="M20 34l5-13h-10z" fill="#777"/><text x="20" y="5" text-anchor="middle" font-size="7" fill="#333">N</text></svg></div>
+    <div id="loading"><div class="spinner"></div><div id="loadingText">Loading…</div></div>
+    <div id="dropHint">Drop an .ifc file to open it</div>
+    <div id="legendHeat" hidden></div>
+    <div id="legendRooms" hidden></div>
+    <div id="legendAc" hidden></div>
+  </div>
+  <div id="splitter"></div>
+  <aside id="tray">
+    <section class="panel" id="pWorkspace"><h3>Workspace <span class="ws-head" data-noi18n>· <span id="wsHeadName"></span></span></h3><div class="body">
+      <div class="sub" style="margin-top:0">Connected folder</div>
+      <code id="wsPath" class="ws-path"></code>
+      <div id="wsCounts" class="muted small"></div>
+      <div class="row"><button class="btn small" id="wsChange">Change folder…</button><button class="btn small" id="wsOpen">Open in Explorer</button><button class="btn small" id="wsReset" hidden>Use project folder</button></div>
+      <div id="wsBrowser" hidden>
+        <div class="row nowrap"><button class="btn small" id="wsUp" title="Parent folder">↑</button><input type="text" id="wsPathInput" placeholder="Type or paste a folder path, e.g. D:\Projects\CERB"><button class="btn small" id="wsGo">Go</button></div>
+        <div id="wsPlaces" class="places"></div>
+        <div id="wsDirs" class="dirlist"></div>
+        <div id="wsHere" class="muted small"></div>
+        <label class="small row"><input type="checkbox" id="wsCreate"> Create the folder if it does not exist</label>
+        <div class="row"><button class="btn primary" id="wsUse">Use this folder</button><button class="btn" id="wsCancel">Cancel</button></div>
+      </div>
+      <div id="wsMsg"></div>
+      <div class="sub">IFC models in this folder</div>
+      <div id="wsModels"></div>
+      <div class="sub">Saved simulation results</div>
+      <div id="wsResults"></div>
+      <p class="muted small i18n long"><span class="zh">工作資料夾內的 .ifc 檔（含子資料夾）會列在上方；氣象檔存於 <code>weather\</code>，每次模擬的報告、CSV 與 IDF 會自動複製到 <code>results\</code>，匯出的 IDF／能源模型存於 <code>exports\</code>。</span><span class="en">IFC files anywhere in the folder (including subfolders) are listed above. Weather files go to <code>weather\</code>, every simulation's report, CSV and IDF are copied to <code>results\</code>, and exported IDF / energy-model files go to <code>exports\</code>.</span></p>
+    </div></section>
+
+    <section class="panel open" id="pEntity"><h3>Entity Info</h3><div class="body" id="entity"><p class="muted">Nothing selected. Use the Select tool (Space) and click on an element or energy surface.</p></div></section>
+
+    <section class="panel" id="pTags"><h3>Tags</h3><div class="body">
+      <div class="sub">IFC categories</div><div id="tagTypes" class="taglist"></div>
+      <div class="sub">Storeys</div><div id="tagStoreys" class="taglist"></div>
+      <div class="sub">Section cut</div>
+      <div class="row"><label><input type="checkbox" id="secOn"> Enabled</label><input type="range" id="secH" min="0" max="40" step="0.1" value="10"><span id="secVal" class="num">10.0 m</span></div>
+    </div></section>
+
+    <section class="panel" id="pShadows"><h3>Shadows &amp; Sun</h3><div class="body">
+      <div class="row"><label><input type="checkbox" id="shadowOn"> Show shadows</label><span id="sunInfo" class="muted num"></span></div>
+      <div class="row"><span class="lbl">Time</span><input type="range" id="sunHour" min="5" max="19.5" step="0.25" value="14"><span id="sunHourVal" class="num">14:00</span></div>
+      <div class="row"><span class="lbl">Date</span><input type="range" id="sunDay" min="1" max="365" step="1" value="172"><span id="sunDayVal" class="num">Jun 21</span></div>
+    </div></section>
+
+    <section class="panel open" id="pEnergy"><h3>Energy Model</h3><div class="body">
+      <p class="muted small">Thermal zones are derived per storey from horizontal section cuts through walls, curtain walls, windows and columns. Glazing is projected from IFC windows / glazed panels onto each facade.</p>
+      <table class="levels"><thead><tr><th></th><th>Level</th><th>Elev (m)</th><th>Height (m)</th></tr></thead><tbody id="levelRows"></tbody></table>
+      <details class="opts"><summary>Detection options</summary>
+        <div class="grid2">
+          <label>Gap closing (m)<input type="number" step="0.25" min="0.25" id="optClose" value="1.0"></label>
+          <label>Simplify tol. (m)<input type="number" step="0.05" min="0.05" id="optTol" value="0.4"></label>
+          <label><input type="checkbox" id="optOrtho" checked> Orthogonalise</label>
+          <label><input type="checkbox" id="optUnify" checked> Align stacked floors</label>
+          <label>Align tolerance (m)<input type="number" step="0.1" id="optUnifyTol" value="1.0"></label>
+          <label><input type="checkbox" id="optShading" checked data-bind="shading" data-type="bool"> Sun shading devices</label>
+        </div>
+      </details>
+      <label class="small row"><input type="checkbox" data-bind="partitions" data-type="bool"> Include interior partition walls as internal thermal mass</label>
+      <label class="small row"><input type="checkbox" data-bind="columns" data-type="bool"> Include concrete columns (thermal mass, facade thermal bridges, outdoor shading)</label>
+      <div class="legend part-legend"><span><i style="background:#c9bfe8"></i>Light partition (gypsum)</span><span><i style="background:#b07a5a"></i>Brick</span><span><i style="background:#8c8c99"></i>RC / concrete</span></div>
+      <div class="row"><button class="btn" data-cmd="generate">Generate thermal zones</button><span id="genLog" class="muted small"></span></div>
+      <div id="zoneList"></div>
+      <div class="sub">Neighbouring buildings (site context)</div>
+      <div id="ctxList"></div>
+      <div class="grid2">
+        <label><input type="checkbox" data-bind="contextShading" data-type="bool"> Include neighbours as shading</label>
+        <label><input type="checkbox" data-bind="contextReflect" data-type="bool"> Solar reflections from neighbours</label>
+      </div>
+      <div class="row"><button class="btn" data-cmd="impact-study" id="btnImpact">Neighbour impact study</button></div>
+      <p class="muted small">Runs EnergyPlus twice (without and with the enabled neighbours) and compares solar gains, loads and energy in Results.</p>
+    </div></section>
+
+    <section class="panel" id="pZones"><h3>Thermal Zone Analysis</h3><div class="body" id="zonesBody"></div></section>
+
+    <section class="panel" id="pAc"><h3>Air Conditioning (AC) Settings</h3><div class="body" id="acBody"></div></section>
+
+    <section class="panel" id="pMaterials"><h3>Materials &amp; Constructions</h3><div class="body">
+      <div class="seg wide" id="matTabs"><button data-t="assign" class="on">Assign</button><button data-t="cons">Constructions</button><button data-t="lib">Library</button><button data-t="eval">Evaluate loads</button></div>
+      <div id="matBody"></div>
+    </div></section>
+
+    <section class="panel" id="pCompliance"><h3>Code &amp; Green Building</h3><div class="body">
+      <div class="row nowrap"><div class="seg wide" id="cmpTabs" style="margin:0"><button data-t="code" class="on">Energy code</button><button data-t="eewh">EEWH</button><button data-t="leed">LEED v5</button></div>
+        <button class="btn small" id="btnXlsx" title="Export the calculation to Excel (.xlsx)">Excel</button></div>
+      <div id="cmpBody"></div>
+    </div></section>
+
+    <section class="panel" id="pWeather"><h3>Weather Data</h3><div class="body">
+      <div class="seg wide" id="wxTabs">
+        <button data-t="stations" class="on">Station library</button><button data-t="generate">Any location (API)</button>
+        <button data-t="files">My files</button><button data-t="url">Import</button>
+      </div>
+      <div id="wxLocBlock">
+        <div class="row nowrap"><input type="text" id="wxQuery" placeholder="City, airport or place — e.g. Taipei, Tokyo, London"><button class="btn small" id="wxSearch">Search</button><button class="btn small" id="wxProject" title="Use the project location from Simulation Settings">Project</button></div>
+        <div id="wxGeo"></div>
+        <div id="wxMap"></div>
+        <div class="muted small" id="wxPoint"></div>
+      </div>
+      <div class="wx-tab" data-t="stations">
+        <div class="row nowrap"><select id="wxCatalog"></select><button class="btn small" id="wxRefresh" title="Re-download this catalog">⟳</button></div>
+        <div class="row nowrap"><input type="text" id="wxFilter" placeholder="Filter stations by name or WMO number"></div>
+        <div id="wxCatStatus" class="muted small"></div>
+        <div id="wxStations"></div>
+        <p class="muted small i18n long"><span class="zh">TMYx＝依近年 ISD/ERA5 紀錄編製的典型氣象年（climate.onebuilding.org）。點選地圖或藍色測站即可搜尋該點周邊；「下載」會將 EPW＋DDY＋STAT 存入 <code>weather/</code>。</span><span class="en">TMYx = typical meteorological year from recent ISD/ERA5 records (climate.onebuilding.org). Click the map or a blue station to search around a point. “Get” downloads the EPW + DDY + STAT into <code>weather/</code>.</span></p>
+      </div>
+      <div class="wx-tab" data-t="generate" hidden>
+        <p class="muted small i18n long"><span class="zh">以 Open-Meteo 逐時歷史再分析資料（ERA5 等，1940 年至去年）為<b>任意座標</b>產生 EPW。此為<b>實際年份</b>而非典型年，適用於校正或特定年份研究。</span><span class="en">Builds an EPW for <b>any coordinates</b> from Open-Meteo’s hourly historical reanalysis (ERA5 &amp; others, 1940–last year). This is an <b>actual year</b>, not a typical year — use it for calibration or specific-year studies.</span></p>
+        <div class="grid3">
+          <label>Latitude<input type="number" step="0.0001" id="gLat"></label>
+          <label>Longitude<input type="number" step="0.0001" id="gLon"></label>
+          <label>Std. time zone<input type="number" step="0.5" id="gTz"></label>
+          <label>Year<select id="gYear"></select></label>
+          <label class="span2">Model<select id="gModel"></select></label>
+          <label class="span2">Site name<input type="text" id="gName"></label>
+          <label>Country<input type="text" id="gCountry" maxlength="3"></label>
+        </div>
+        <div class="row"><button class="btn primary run" id="gGo">Generate EPW</button></div>
+        <div id="gMsg" class="small"></div>
+      </div>
+      <div class="wx-tab" data-t="files" hidden><div id="wxFiles"></div></div>
+      <div class="wx-tab" data-t="url" hidden>
+        <p class="muted small i18n long"><span class="zh">貼上 <code>.epw</code> 檔案或內含 EPW 的 <code>.zip</code> 直接連結（例如 climate.onebuilding.org、energyplus.net、Ladybug EPW 地圖）。</span><span class="en">Paste a direct link to an <code>.epw</code> file or a <code>.zip</code> containing one (e.g. from climate.onebuilding.org, energyplus.net, Ladybug EPW map).</span></p>
+        <div class="row nowrap"><input type="text" id="wxUrl" placeholder="https://…/WEATHER.zip"><button class="btn small" id="wxUrlGo">Import</button></div>
+        <div id="wxUrlMsg" class="small"></div>
+        <div class="row"><button class="btn small" id="wxUpload">Upload .epw from this computer…</button></div>
+      </div>
+      <label class="small row"><input type="checkbox" id="wxApplyLoc" checked> When a file is chosen, also set the project location (lat/lon/time zone) and, for TMYx stations, the 99% / 1% design temperatures</label>
+    </div></section>
+
+    <section class="panel" id="pApi"><h3>Weather API Settings</h3><div class="body">
+      <div class="sub" style="margin-top:0">Station catalogs</div>
+      <label class="field">OneBuilding.org sources folder (TMYx KML catalogs)<input type="text" name="onebuildingBase"></label>
+      <label class="field">EnergyPlus.net weather catalog (GeoJSON)<input type="text" name="energyplusCatalog"></label>
+      <div class="sub">Open-Meteo</div>
+      <label class="field">Geocoding endpoint<input type="text" name="geocodingUrl"></label>
+      <label class="field">Historical weather endpoint<input type="text" name="openMeteoUrl"></label>
+      <div class="grid2">
+        <label>API key (optional)<input type="password" name="openMeteoKey" autocomplete="off"></label>
+        <label>Default model<select name="openMeteoModel"></select></label>
+      </div>
+      <div class="row"><button class="btn small" id="apiKeyClear" hidden>Remove saved key</button></div>
+      <p class="muted small i18n long"><span class="zh">免費 API 不需金鑰（限非商業用途）。使用商業金鑰時，請一併將端點改為 <code>https://customer-archive-api.open-meteo.com/v1/archive</code>。金鑰僅儲存於本機，由本地伺服器附加到請求中，不會回傳至瀏覽器。</span><span class="en">The free API needs no key (non-commercial use). With a commercial key, also switch the endpoint to <code>https://customer-archive-api.open-meteo.com/v1/archive</code>. The key is stored only on this computer and is added to requests by the local server; it is never sent back to the browser.</span></p>
+      <div class="sub">Connection</div>
+      <div class="grid3">
+        <label>Timeout (s)<input type="number" min="5" name="timeoutSec"></label>
+        <label>Catalog cache (days)<input type="number" min="1" name="cacheDays"></label>
+        <label>User-Agent<input type="text" name="userAgent"></label>
+      </div>
+      <div class="row"><button class="btn primary" id="apiSave">Save</button><button class="btn" id="apiTest">Test connections</button><button class="btn" id="apiClearCache">Clear cache</button><button class="btn" id="apiReset">Defaults</button></div>
+      <div id="apiMsg" class="small"></div>
+      <div id="apiTestRes" class="small"></div>
+      <p class="muted small" id="apiPaths"></p>
+    </div></section>
+
+    <section class="panel" id="pSim"><h3>Simulation Settings</h3><div class="body">
+      <div id="epStatus" class="muted small"></div>
+      <div class="sub">Weather &amp; run</div>
+      <div class="grid2">
+        <label>Mode<select data-bind="mode"><option value="annual">Annual (weather file)</option><option value="designday">Design days (no EPW)</option></select></label>
+        <label>Weather file<select id="weatherSel" data-bind="weather"></select></label>
+      </div>
+      <div class="row"><button class="btn small" data-cmd="weather">Find weather data worldwide…</button><button class="btn small" id="btnUploadEpw">Upload .epw…</button></div>
+      <div class="grid3">
+        <label>Begin month<input type="number" min="1" max="12" data-bind="runBegin.0"></label>
+        <label>End month<input type="number" min="1" max="12" data-bind="runEnd.0"></label>
+        <label>End day<input type="number" min="1" max="31" data-bind="runEnd.1"></label>
+        <label>Timesteps/h<input type="number" min="1" max="60" data-bind="timestep"></label>
+        <label>North axis (°)<input type="number" step="1" data-bind="northAxis"></label>
+        <label>Terrain<select data-bind="terrain"><option>City</option><option>Suburbs</option><option value="Country">Country (rural)</option><option>Ocean</option><option>Urban</option></select></label>
+      </div>
+      <div class="sub">Location (design days &amp; sun)</div>
+      <div class="grid3">
+        <label>Name<input type="text" data-bind="location.name"></label>
+        <label>Latitude<input type="number" step="0.01" data-bind="location.lat"></label>
+        <label>Longitude<input type="number" step="0.01" data-bind="location.lon"></label>
+        <label>Time zone<input type="number" step="0.5" data-bind="location.tz"></label>
+        <label>Cool DB (°C)<input type="number" step="0.1" data-bind="designDays.coolDB"></label>
+        <label>Cool WB (°C)<input type="number" step="0.1" data-bind="designDays.coolWB"></label>
+        <label>Heat DB (°C)<input type="number" step="0.1" data-bind="designDays.heatDB"></label>
+        <label>Daily range (K)<input type="number" step="0.1" data-bind="designDays.range"></label>
+      </div>
+      <div class="sub">Envelope</div>
+      <p class="small i18n long" id="envNote"><span class="zh">外殼構造目前取自<a href="#" data-cmd="materials">「材料與構造」面板</a>；下方 U 值僅在「簡易 U 值」模式下使用。</span><span class="en">Envelope constructions come from the <a href="#" data-cmd="materials">Materials &amp; Constructions</a> panel. The U-values below are used only in “Simple U-values” mode.</span></p>
+      <div class="grid3">
+        <label>Wall U<input type="number" step="0.05" min="0.1" data-bind="constructions.wallU"></label>
+        <label>Roof U<input type="number" step="0.05" min="0.1" data-bind="constructions.roofU"></label>
+        <label>Ground floor U<input type="number" step="0.05" min="0.1" data-bind="constructions.groundU"></label>
+        <label>Window U<input type="number" step="0.1" min="0.3" data-bind="constructions.winU"></label>
+        <label>SHGC<input type="number" step="0.01" min="0.05" max="0.95" data-bind="constructions.shgc"></label>
+        <label>VT<input type="number" step="0.01" min="0.05" max="0.95" data-bind="constructions.vt"></label>
+      </div>
+      <p class="muted small">U-values in W/m²·K (incl. surface films). Opaque layers: 150 mm concrete + a resistive layer sized to hit the U-value.</p>
+      <div class="sub">Glazing</div>
+      <div class="grid2">
+        <label>Source<select data-bind="glazingMode"><option value="ifc">From IFC windows</option><option value="wwr">Fixed window-to-wall ratio</option></select></label>
+      </div>
+      <div class="grid4" id="wwrRow">
+        <label>N %<input type="number" min="0" max="95" data-bind="wwr.N"></label>
+        <label>E %<input type="number" min="0" max="95" data-bind="wwr.E"></label>
+        <label>S %<input type="number" min="0" max="95" data-bind="wwr.S"></label>
+        <label>W %<input type="number" min="0" max="95" data-bind="wwr.W"></label>
+      </div>
+      <div class="sub">Internal loads</div>
+      <div class="grid4">
+        <label>m²/person<input type="number" step="0.5" min="1" data-bind="loads.m2PerPerson"></label>
+        <label>Lights W/m²<input type="number" step="0.5" min="0" data-bind="loads.lpd"></label>
+        <label>Equip W/m²<input type="number" step="0.5" min="0" data-bind="loads.epd"></label>
+        <label>Infil. ACH<input type="number" step="0.05" min="0" data-bind="loads.ach"></label>
+      </div>
+      <div class="sub">HVAC (ideal loads) &amp; schedule</div>
+      <div class="grid4">
+        <label>Heat SP °C<input type="number" step="0.5" data-bind="hvac.heatSP"></label>
+        <label>Cool SP °C<input type="number" step="0.5" data-bind="hvac.coolSP"></label>
+        <label>Heat setback<input type="number" step="0.5" data-bind="hvac.heatSB"></label>
+        <label>Cool setback<input type="number" step="0.5" data-bind="hvac.coolSB"></label>
+        <label>Cooling COP<input type="number" step="0.1" min="0.5" data-bind="hvac.coolCOP"></label>
+        <label>Heating COP<input type="number" step="0.1" min="0.5" data-bind="hvac.heatCOP"></label>
+        <label>Occupied from<input type="number" min="0" max="23" data-bind="schedule.start"></label>
+        <label>Occupied to<input type="number" min="1" max="24" data-bind="schedule.end"></label>
+      </div>
+      <label class="small"><input type="checkbox" data-bind="schedule.saturday" data-type="bool"> Occupied on Saturdays</label>
+      <div class="row end"><button class="btn" data-cmd="export-idf">Export IDF</button><button class="btn primary run" data-cmd="run">Run EnergyPlus</button></div>
+    </div></section>
+
+    <section class="panel" id="pResults"><h3>Results</h3><div class="body" id="results"><p class="muted">Run a simulation to see results.</p></div></section>
+  </aside>
+</main>
+
+<!-- ================= Status bar ================= -->
+<footer class="statusbar">
+  <div id="hint">Ready.</div>
+  <div class="vcb"><label for="vcb" id="vcbLabel">Measurements</label><input id="vcb" autocomplete="off" spellcheck="false"></div>
+</footer>
+
+<input type="file" id="fileIfc" accept=".ifc" hidden>
+<input type="file" id="fileEpw" accept=".epw" hidden>
+<input type="file" id="fileJson" accept=".json" hidden>
+
+<dialog id="helpDlg">
+  <h2>BIM Energy Studio — quick guide</h2>
+  <ol>
+    <li class="i18n long"><span class="zh"><b>瀏覽模型</b>：按住中鍵拖曳＝環繞觀察，Shift＋中鍵或右鍵拖曳＝平移，滾輪＝以游標為中心縮放。工具：環繞觀察 (O)、平移 (H)、充滿視窗 (Shift+Z)。</span><span class="en"><b>Look around</b>: middle-drag = orbit, Shift + middle-drag or right-drag = pan, wheel = zoom to cursor. Tools: Orbit (O), Pan (H), Zoom extents (Shift+Z).</span></li>
+    <li class="i18n long"><span class="zh"><b>檢視</b> IFC：使用選取工具（空白鍵），「圖元資訊」會顯示構件的 IFC 屬性。可用隱藏工具 (E) 或「標記」面板隱藏雜物。</span><span class="en"><b>Inspect</b> the IFC with Select (Space). Entity Info shows the element's IFC properties. Hide clutter with the Hide tool (E) or the Tags panel.</span></li>
+    <li class="i18n long"><span class="zh"><b>產生熱區</b>（能源模型面板）：勾選要納入的樓層並調整樓高後產生，每個樓層一個熱區。</span><span class="en"><b>Generate zones</b> (Energy Model panel): choose the storeys to include and adjust heights, then generate. One thermal zone per storey.</span></li>
+    <li class="i18n long"><span class="zh"><b>編輯</b>熱區：使用推/拉 (P)，拖曳牆面可移動該立面，拖曳屋頂／天花板可調整樓高。開始拖曳牆面時按住 <kbd>Shift</kbd> 可同時移動所有樓層的同一立面。在「測量」框輸入精確距離後按 Enter。</span><span class="en"><b>Edit</b> zones with Push/Pull (P): drag a wall to move that facade, drag a roof/ceiling to change the floor-to-floor height. Hold <kbd>Shift</kbd> when you start dragging a wall to move the same facade on all floors. Type an exact distance in the Measurements box and press Enter.</span></li>
+    <li class="i18n long"><span class="zh"><b>模擬</b>：選擇氣象檔（可從「氣象資料」下載全球測站或上傳 .epw，或使用設計日模式），設定外殼／負載／空調後執行 EnergyPlus (F5)。</span><span class="en"><b>Simulate</b>: pick a weather file (download one in Weather Data, upload an .epw, or use design-day mode), set envelope / loads / HVAC, then Run EnergyPlus (F5).</span></li>
+    <li class="i18n long"><span class="zh"><b>結果</b>：EUI、逐月各用途用電、各熱區強度；可依負載強度為 3D 熱區著色，並開啟完整的 EnergyPlus HTML 報告。</span><span class="en"><b>Results</b>: EUI, monthly end uses, per-zone intensities; colour the 3D zones by load intensity; open the full EnergyPlus HTML report.</span></li>
+  </ol>
+  <p class="muted small">Tape measure (T): click two points; snaps to vertices. Section cut (S) slices the model horizontally. Ctrl+Z / Ctrl+Y undo energy-model edits.</p>
+  <form method="dialog"><button class="btn">Close</button></form>
+</dialog>
+
+<script type="module" src="js/main.js"></script>
+<script>
+  // Startup guard (classic script, so it runs even when the module cannot load).
+  (function () {
+    function show(zh, en) {
+      var box = document.getElementById('loading');
+      box.innerHTML = '<div class="startup-msg" data-noi18n>' + zh + '<hr>' + en + '</div>';
+    }
+    var steps = '<ol><li>雙擊專案資料夾中的 <b>start.bat</b>（會開啟伺服器視窗，請勿關閉）。</li>' +
+      '<li>瀏覽器會自動開啟 <b>http://localhost:8765/</b>；若沒有，請手動輸入此網址。</li></ol>';
+    var stepsEn = '<ol><li>Double-click <b>start.bat</b> in the project folder (it opens a server window — keep it open).</li>' +
+      '<li>The browser opens <b>http://localhost:8765/</b>; if not, type that address yourself.</li></ol>';
+    if (location.protocol === 'file:') {
+      // file:// blocks ES modules: start the self-contained build instead (tools/build-standalone.ps1)
+      var s = document.createElement('script');
+      s.src = 'standalone.js';
+      s.onerror = function () { showFileHelp(); };
+      document.body.appendChild(s);
+      setTimeout(function () { if (!window.__bes) showFileHelp(); }, 60000);
+      return;
+    }
+    function showFileHelp() {
+      show('<h3>獨立版無法啟動</h3><p>找不到或無法執行 standalone.js。請執行 tools\\build-standalone.ps1 重新產生，或改用本機伺服器（完整功能）：</p>' + steps,
+           '<h3>The standalone version could not start</h3><p>standalone.js is missing or failed. Rebuild it with tools\\build-standalone.ps1, or use the local server (all features):</p>' + stepsEn);
+    }
+    if (location.protocol === 'file:') return;
+    setTimeout(function () {
+      if (window.__bes) return; // app module started
+      show('<h3>程式無法啟動</h3><p>程式模組未能載入（函式庫已改為本機 app/lib，不需網路）。請確認伺服器視窗仍在執行，然後重新整理；若問題持續，請重新執行 start.bat。</p>',
+           '<h3>The app could not start</h3><p>The app modules did not load (libraries are local in app/lib; no internet needed). Check that the server window is still running and reload; if it persists, run start.bat again.</p>');
+    }, 20000);
+  })();
+</script>
+</body>
+</html>

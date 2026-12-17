@@ -13,6 +13,24 @@ QUICK START (any computer)                       快速開始（任何電腦）
    kg CO2e. The right panel shows the total           右側顯示總碳排放（kg CO2e）
    and any missing data.                              與缺少的資料。
 
+TWO ESTIMATE TYPES (bar at the top)              兩種估算方式（頂端列）
+1 Quick image estimate: upload site photos.       1 快速照片估算：上傳現場照片，
+  A local AI scans them and lists the building     本機 AI 自動辨識照片中的建材，
+  materials it sees, with kg CO2e per 1 kg of      顯示每 1 kg 建材的碳排（kg CO2e/kg）。
+  each. A total only if you add the size           只有輸入建物尺寸（選填）才計算總量。
+  (optional). The first scan downloads the AI      第一次辨識需上網下載約 130 MB 模型。
+  model once (about 130 MB). Photos stay on        照片不會上傳。
+  your PC.
+2 Detailed 3D model estimate: the model import     2 詳細 3D 模型估算：下方的模型匯入流程。
+  workflow below.
+
+CAMERA: "Take a photo" opens the phone, tablet       相機：「拍照」可直接開啟手機、平板或
+  or webcam camera. Capture, then Retake or          電腦的相機。拍攝後可「重拍」或「使用
+  Use this photo. The browser asks for camera        這張照片」。瀏覽器會詢問相機權限。
+  permission.
+LANGUAGE: EN / 繁中 switch at the top right.         語言：右上角 EN / 繁中 切換，
+  Inputs and results are kept.                       輸入與結果不會消失。
+
 Needs an internet connection (the 3D and file libraries load from cdn.jsdelivr.net).
 Your model files are NOT uploaded - everything runs on your computer.
 需要網路連線（3D 與檔案函式庫從 cdn.jsdelivr.net 載入）。模型檔案不會上傳。
@@ -46,13 +64,42 @@ Archicad .pln：無法直接讀取。請在 Archicad 匯出 IFC，再用 Import 
 
 TRY THE SAMPLES                                   試用範例
 ---------------                                   --------
-samples\test_model.obj / .3dm / .skp -> 19,090.4 kg CO2e
-samples\test_model.dxf               -> 19,576.1 kg CO2e
+samples\test_model.obj / .3dm / .skp -> 16,128.8 kg CO2e
+samples\test_model.dxf               -> 16,614.5 kg CO2e
 
 GOOD TO KNOW                                      注意事項
 ------------                                      --------
 - Name materials/layers with the material (Concrete / 混凝土, Steel / 鋼, Glass / 玻璃,
   Brick / 磚, Timber / 木) - that is how elements are classified.
   材料或圖層名稱請包含材料名稱（例如 Concrete/混凝土、Steel/鋼、Glass/玻璃），程式依此分類。
-- Emission factors are generic defaults (not EPDs): results are design-stage estimates.
-  碳排放係數為一般預設值（非 EPD），結果為設計階段估算。
+- Default emission factors: Taiwan MOENV cradle-to-gate values (concrete, rebar, glass,
+  aluminium...) and ICE averages where MOENV has none. Not project EPDs: design-stage estimates.
+  預設係數：環境部碳足跡排放係數（搖籃到大門），無資料者採 ICE 平均值；非專案 EPD，為設計階段估算。
+- Better factors: right panel > Emission factors > "Edit & sources..." shows each factor's
+  source, year, unit and A1-A3 boundary. Enter EPD values there, or import the MOENV
+  碳足跡排放係數 dataset (CSV/JSON from data.moenv.gov.tw) and "Pick from MOENV data".
+  Export the factor set (CSV) to share it with your group.
+  改善係數：右側「Emission factors」>「Edit & sources...」可查看每個係數的來源、年份、單位與
+  A1–A3 邊界；可輸入 EPD 數值，或匯入環境部「碳足跡排放係數」資料集再選用。可匯出 CSV 分享。
+- factors_taiwan_moenv.csv (this folder) is the default factor set with all its sources;
+  import it under "Import factors or MOENV data..." to restore it after edits.
+  factors_taiwan_moenv.csv 為預設係數組（含來源），修改後可再匯入以還原。
+- Building information is read from the model: total GFA, floor area per storey and room,
+  air-conditioned / non-air-conditioned area, number of storeys. Click a storey to highlight
+  it in 3D. The floor area used for kg CO2e/m2 (and EUI) is chosen under the total:
+  Total GFA or air-conditioned area, both from the model; type one only if the model has none.
+  建築資訊自動由模型讀取：總樓地板面積、各樓層與各空間面積、空調/非空調面積、樓層數；點選樓層可在
+  3D 中標示。碳排放強度（及 EUI）的分母在總量下方選擇。
+- "assumed data" marks every value the app had to assume (AC status from a room name,
+  concrete grade, rebar, glass thickness, location...). "Colour by > Data" paints elements
+  green when their data comes from the model and yellow when something was assumed.
+  標示「assumed data」者為推定值；「Colour by > Data」以綠色表示模型資料、黃色表示含推定值。
+- Doors and windows are shown and counted over their opening size with an assumed make-up
+  (windows: 80% glass + aluminium frame; doors: 40 mm timber, or glass / steel from the type
+  name), marked "assumed data". 門窗依開口尺寸計入，材料組成為推定值（assumed data）。
+- Project location comes from IfcSite latitude/longitude or the address; it is never assumed.
+  Under "Project location" set or correct it yourself: choose a city, type coordinates or an
+  address, or click the map (needs internet). A site outside Taiwan is flagged, because the
+  default factors are Taiwan MOENV values.
+  專案位置取自 IfcSite 經緯度或地址，不做推定；可在「Project location」自行設定（選縣市、輸入
+  經緯度或地址，或在地圖上點選）。若不在台灣會提示，因預設係數為台灣環境部資料。
